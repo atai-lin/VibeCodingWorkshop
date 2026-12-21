@@ -1,0 +1,1152 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>AI 開發助手入門 Workshop：四關上手（Copilot／Codex CLI／Claude Code）</title>
+<style>
+:root{--paper:#ffffff;--ink:#1f2937;--muted:#6b7280;--accent:#2563eb;--accent2:#0d9488;--line:#e5e7eb;--panel:#f8fafc;--soft:#eef2f7;--warn:#b45309;--warn-bg:#fffbeb;--hot:#be123c;--hot-bg:#fff1f2;--ok:#047857;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:16px;line-height:1.75}
+a{color:var(--accent)}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
+nav.toc{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);background:var(--panel);padding:28px 18px 40px}
+.toc .brand{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--accent);margin:0 0 4px}
+.toc .brand-sub{font-size:12px;color:var(--muted);margin:0 0 18px}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:1px 0}
+.toc a{display:block;padding:5px 10px;border-radius:7px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.45}
+.toc a:hover{background:var(--soft)}
+.toc a.active{background:#dbeafe;color:#1e40af;font-weight:600}
+.toc a:has(.min){display:flex;justify-content:space-between;gap:8px}
+.toc .min{color:var(--muted);font-size:12px;font-weight:400;flex-shrink:0}
+.toc .group{font-size:11px;letter-spacing:.08em;color:var(--muted);margin:16px 10px 4px;font-weight:600}
+.progress{margin:20px 10px 0;font-size:13px;color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--accent2);transition:width .3s}
+main{padding:48px 56px 120px;max-width:920px}
+header.hero h1{font-size:34px;line-height:1.25;letter-spacing:-.02em;margin:0 0 8px}
+header.hero .kicker{color:var(--accent);font-weight:600;letter-spacing:.08em;font-size:14px;margin:0 0 10px}
+header.hero p.lead{font-size:17px;color:#374151;margin:10px 0 0}
+.rule{height:3px;width:48px;background:var(--accent);margin:18px 0 0}
+section.unit{padding-top:28px;margin-top:40px;border-top:1px solid var(--line)}
+h2{font-size:26px;line-height:1.35;letter-spacing:-.015em;margin:0 0 6px}
+h2 .no{color:var(--accent);margin-right:.35em}
+h3{font-size:19px;margin:30px 0 8px;color:#111827}
+h4{font-size:16px;margin:20px 0 6px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:#374151;white-space:nowrap}
+.tag.basic{background:#ecfdf5;border-color:#a7f3d0;color:var(--ok)}
+.tag.bonus{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+.tag.hot{background:var(--hot-bg);border-color:#fecdd3;color:var(--hot)}
+p{margin:.6em 0}
+ul,ol{padding-left:1.4em;margin:.5em 0 1em}
+li{margin:.3em 0}
+code{font-family:var(--mono);font-size:.88em;background:var(--soft);color:#be185d;padding:.12em .38em;border-radius:4px;overflow-wrap:anywhere}
+.code{position:relative;margin:10px 0 16px}
+.code .label{font:600 12px var(--mono);color:var(--muted);margin:0 0 4px}
+pre{margin:0;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;overflow:auto;font:13.5px/1.6 var(--mono);tab-size:2;white-space:pre}
+pre.prompt{background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe;white-space:pre-wrap;font-family:inherit;font-size:15px;line-height:1.75}
+.copy{position:absolute;top:8px;right:8px;font:600 12px inherit;font-family:inherit;padding:4px 10px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer;opacity:.92}
+.code .label + pre + .copy,.code .label ~ .copy{top:30px}
+.copy:hover{opacity:1;border-color:var(--accent);color:var(--accent)}
+.copy.done{border-color:var(--ok);color:var(--ok)}
+.box{border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:16px 0;background:var(--panel)}
+.box > :first-child{margin-top:0}.box > :last-child{margin-bottom:0}
+.box.warn{background:var(--warn-bg);border-color:#fde68a}
+.box.warn .title{color:var(--warn)}
+.box.hot{background:var(--hot-bg);border-color:#fecdd3}
+.box.hot .title{color:var(--hot)}
+.box.tip .title{color:var(--accent2)}
+.box .title{font-weight:700;margin:0 0 4px}
+.lecture{border-left:3px solid var(--accent);background:#f8fafc;padding:10px 16px;margin:12px 0;border-radius:0 8px 8px 0}
+.lecture .title{font-weight:700;color:var(--accent);margin:0 0 2px;font-size:14px}
+.lecture ul{margin:.2em 0}
+.check{border:1px solid #a7f3d0;background:#f0fdf4;border-radius:10px;padding:12px 18px;margin:18px 0}
+.check .title{font-weight:700;color:var(--ok);margin:0 0 6px}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:3px 0;cursor:pointer}
+.check input{margin-top:6px;width:17px;height:17px;accent-color:var(--ok);flex-shrink:0}
+.check label:has(input:checked) span{color:var(--muted);text-decoration:line-through}
+table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:650;color:#374151}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0 18px}
+.tablewrap table{margin:0}
+.tablewrap tr:last-child td{border-bottom:0}
+.os-tabs{margin:12px 0 16px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.os-tabs .tabbar{display:flex;background:var(--soft);border-bottom:1px solid var(--line)}
+.os-tabs .tabbar button{font:inherit;font-size:14px;padding:7px 16px;border:0;background:transparent;cursor:pointer;color:var(--muted)}
+.os-tabs .tabbar button[aria-selected="true"]{background:#fff;color:var(--accent);font-weight:650;box-shadow:inset 0 -2px 0 var(--accent)}
+.os-tabs .pane{padding:4px 14px 2px}
+.os-tabs .pane[hidden]{display:none}
+.steps{counter-reset:s;list-style:none;padding-left:0}
+.steps > li{counter-increment:s;position:relative;padding-left:40px;margin:14px 0}
+.steps > li::before{content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.cmp td:first-child{font-weight:600;white-space:nowrap}
+.small{font-size:13.5px;color:var(--muted)}
+kbd{font:12px var(--mono);border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:4px;padding:1px 5px;background:#fff}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}header.hero h1{font-size:27px}nav.toc{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:28px 20px 80px}}
+@media print{nav.toc,.copy{display:none}.layout{display:block}main{max-width:none;padding:0}pre{white-space:pre-wrap}section.unit{break-before:page}}
+
+.lecture .tablewrap{background:#fff}
+body[data-tool="copilot"] [data-for]:not([data-for~="copilot"]),
+body[data-tool="codex"] [data-for]:not([data-for~="codex"]),
+body[data-tool="claude"] [data-for]:not([data-for~="claude"]){display:none!important}
+.tool-switch{display:flex;gap:4px;background:#e2e8f0;padding:3px;border-radius:9px;margin:0 0 16px}
+.tool-switch button{flex:1;font:inherit;font-size:12.5px;line-height:1.3;padding:6px 4px;border:0;border-radius:7px;background:transparent;color:#475569;cursor:pointer}
+.tool-switch button[aria-pressed="true"]{background:#fff;color:var(--accent);font-weight:700;box-shadow:0 1px 3px #0f172a22}
+.tool-pick{margin:22px 0 0;padding:16px 18px;border:1px solid #bfdbfe;background:#eff6ff;border-radius:12px}
+.tool-pick .title{font-weight:700;margin:0 0 10px;color:#1e3a8a}
+.tool-switch.big{margin:0;background:#dbeafe}
+.tool-switch.big button{padding:10px 8px;display:flex;flex-direction:column;gap:2px;font-size:15px}
+.tool-switch.big button span{font-size:12px;color:var(--muted);font-weight:400}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="目錄">
+  <p class="brand">AI 開發助手入門</p>
+  <p class="brand-sub">四關上手 Workshop</p>
+  <div class="tool-switch" role="group" aria-label="選擇工具">
+    <button type="button" data-tool-btn="copilot">GitHub Copilot</button>
+    <button type="button" data-tool-btn="codex">Codex CLI</button>
+    <button type="button" data-tool-btn="claude">Claude Code</button>
+  </div>
+  <ol>
+    <li><a href="#how">怎麼使用這份講義</a></li>
+    <li><a href="#prep">開始前的準備</a></li>
+    <li data-for="codex claude"><a href="#cheat">終端機操作小抄</a></li>
+    <li><a href="#advance">怎麼推進到下一關</a></li>
+  </ol>
+  <p class="group">四個關卡</p>
+  <ol>
+    <li><a href="#s1">Step 1｜Agent 生出網頁</a></li>
+    <li><a href="#s2">Step 2｜多檔修改與反悔</a></li>
+    <li><a href="#s3">Step 3｜MCP 接上外部世界</a></li>
+    <li><a href="#s4">Step 4｜把流程寫成劇本</a></li>
+    <li><a href="#done-all">完成！回顧</a></li>
+  </ol>
+  <div class="progress">過關進度 <b id="done">0</b> / <span id="total">0</span><div class="bar"><span id="bar"></span></div></div>
+</nav>
+
+<main>
+<header class="hero">
+  <p class="kicker">讓 AI 動手寫程式、接上外部工具、照劇本辦事</p>
+  <h1>AI 開發助手入門 Workshop：四關上手</h1>
+  <p class="lead">你會用四個關卡，從零做出一個待辦清單網頁，再一步步學會：讓 Agent 改多個檔案、做壞了怎麼救、用 MCP 查官方文件，最後把「修 issue」的流程寫成一行指令就能重跑的劇本。</p>
+  <div class="tool-pick">
+    <p class="title">先選你今天用的工具，整份講義會跟著切換：</p>
+    <div class="tool-switch big" role="group" aria-label="選擇工具">
+      <button type="button" data-tool-btn="copilot"><b>GitHub Copilot</b><span>VS Code 的 Chat 面板</span></button>
+      <button type="button" data-tool-btn="codex"><b>Codex CLI</b><span>OpenAI，在終端機使用</span></button>
+      <button type="button" data-tool-btn="claude"><b>Claude Code</b><span>Anthropic，在終端機使用</span></button>
+    </div>
+  </div>
+  <div class="rule"></div>
+</header>
+
+<section id="how" class="unit">
+  <h2>怎麼使用這份講義</h2>
+  <ul>
+    <li><b>先在上方選工具</b>：GitHub Copilot、Codex CLI 或 Claude Code。觀念和提示詞三個工具共用，只有操作步驟和檔案位置不同。左側目錄也可以切換。</li>
+    <li><b>每一步都有編號</b>，照順序做就好。看到「<b>你應該會看到</b>」的地方，請對一下畫面，對了再往下。</li>
+    <li><b>藍底區塊是提示詞</b>、<b>深色區塊是指令或檔案內容</b>，右上角都有「複製」按鈕，<b>不要自己打字</b>，直接複製最不容易出錯。</li>
+    <li><b>過關檢查</b>：每關最後的綠色勾選框，打勾會記在你的瀏覽器裡，左側目錄下方會顯示進度。</li>
+    <li><b>Windows／macOS 分頁</b>：有差異的步驟分兩頁，選一次整份講義都會切換。</li>
+    <li><span class="tag basic">基本題</span> 每個人都要做；<span class="tag bonus">加分題</span> 有餘力再做；<span class="tag hot">🔥 高耗用</span> 會用掉較多額度，可以跳過。</li>
+    <li><b>卡住了？</b>每關最後都有「出問題怎麼辦」表格。表格裡找不到，就舉手找講師或助教。</li>
+  </ul>
+</section>
+
+<section id="prep" class="unit">
+  <h2>開始前的準備</h2>
+  <p>請在上課前完成。每一項都打勾，上課才能直接開始。</p>
+
+  <h3>1. 安裝 VS Code 和 Git</h3>
+  <p class="small" data-for="codex claude">用 Codex CLI 或 Claude Code 也一樣要裝 VS Code：今天會在 VS Code 左邊看檔案、下方的內建終端機跟 AI 對話。</p>
+  <div class="os-tabs">
+    <div class="tabbar" role="tablist"><button role="tab" data-os="win">Windows</button><button role="tab" data-os="mac">macOS</button></div>
+    <div class="pane" data-os="win">
+      <p>在「終端機」或 PowerShell 執行（一行一行貼）：</p>
+      <div class="code"><pre>winget install -e --id Microsoft.VisualStudioCode
+winget install -e --id Git.Git</pre></div>
+      <p class="small">裝完<b>關掉終端機再重新打開</b>，新指令才會生效。也可以直接到 <a href="https://code.visualstudio.com/">code.visualstudio.com</a> 和 <a href="https://git-scm.com/downloads">git-scm.com</a> 下載安裝。</p>
+    </div>
+    <div class="pane" data-os="mac">
+      <p>到 <a href="https://code.visualstudio.com/">code.visualstudio.com</a> 下載 VS Code。Git 的部分，打開「終端機」App，輸入：</p>
+      <div class="code"><pre>git --version</pre></div>
+      <p class="small">如果跳出「需要安裝命令列開發者工具」，按<b>安裝</b>，等它跑完即可。</p>
+    </div>
+  </div>
+  <p>確認 Git 裝好了（會印出版本號，例如 <code>git version 2.47.0</code>）：</p>
+  <div class="code"><pre>git --version</pre></div>
+
+  <h3>2. 設定 Git 的名字和 Email</h3>
+  <p>只要做一次。把引號裡換成你自己的資料（建議和 GitHub 帳號同一個 Email）：</p>
+  <div class="code"><pre>git config --global user.name "你的名字"
+git config --global user.email "you@example.com"</pre></div>
+
+  <!-- Copilot -->
+  <div data-for="copilot">
+    <h3>3. 開通 GitHub Copilot 並在 VS Code 登入</h3>
+    <ol class="steps">
+      <li>註冊或登入 <a href="https://github.com/">GitHub</a>。</li>
+      <li>到 <a href="https://github.com/settings/copilot">github.com/settings/copilot</a> 開通 Copilot，免費版（Copilot Free）就可以。</li>
+      <li>打開 VS Code，點<b>左下角的人像圖示</b> → 用 GitHub 登入，瀏覽器跳出授權頁面時按同意。</li>
+      <li>按 <kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>I</kbd>（macOS：<kbd>⌃</kbd><kbd>⌘</kbd><kbd>I</kbd>）打開 <b>Chat</b> 面板，輸入「你好」。<br><b>你應該會看到</b>：Copilot 回你一段話。</li>
+    </ol>
+    <div class="box hot">
+      <p class="title">免費版額度提醒</p>
+      <p>Copilot 現在依用量計費，免費版每月有一筆額度，<b>用完聊天功能會停到下個月 1 號</b>。今天的基本題免費版夠用，但請：<b>上課前不要先把額度用掉、提示詞一次貼完整、不要跟 Copilot 閒聊</b>（「謝謝」也算一輪）。想知道用了多少：把滑鼠移到 Copilot 的回應上就看得到。</p>
+    </div>
+  </div>
+
+  <!-- Codex -->
+  <div data-for="codex">
+    <h3>3. 安裝 Codex CLI 並登入</h3>
+    <div class="box hot">
+      <p class="title">需要付費方案</p>
+      <p>Codex CLI 需要 <b>ChatGPT Plus 以上</b>的方案（Plus、Pro、Business、Edu、Enterprise）。免費版 ChatGPT 目前沒有包含 CLI。</p>
+    </div>
+    <ol class="steps">
+      <li>安裝（不需要另外裝 Node.js）：
+        <div class="os-tabs">
+          <div class="tabbar" role="tablist"><button role="tab" data-os="win">Windows</button><button role="tab" data-os="mac">macOS</button></div>
+          <div class="pane" data-os="win"><p>在 PowerShell 執行：</p><div class="code"><pre>powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"</pre></div></div>
+          <div class="pane" data-os="mac"><p>在終端機執行：</p><div class="code"><pre>curl -fsSL https://chatgpt.com/codex/install.sh | sh</pre></div></div>
+        </div>
+      </li>
+      <li><b>關掉終端機再重新打開</b>，執行下面這行，會印出版本號：
+        <div class="code"><pre>codex --version</pre></div>
+      </li>
+      <li>登入：執行 <code>codex</code>，選 <b>Sign in with ChatGPT</b>，瀏覽器會打開讓你登入並授權。完成後回到終端機。
+        <div class="code"><pre>codex</pre></div>
+      </li>
+      <li>看到輸入框後，輸入「你好」按 <kbd>Enter</kbd>。<b>你應該會看到</b>：Codex 回你一段話。輸入 <code>/exit</code> 離開。</li>
+    </ol>
+  </div>
+
+  <!-- Claude -->
+  <div data-for="claude">
+    <h3>3. 安裝 Claude Code 並登入</h3>
+    <div class="box hot">
+      <p class="title">需要付費方案</p>
+      <p>Claude Code 需要 <b>Claude Pro 以上</b>的方案（Pro、Max、Team、Enterprise）或 Console 帳號。免費版 claude.ai 不包含 Claude Code。</p>
+    </div>
+    <ol class="steps">
+      <li>安裝（官方建議的原生安裝，不需要 Node.js）：
+        <div class="os-tabs">
+          <div class="tabbar" role="tablist"><button role="tab" data-os="win">Windows</button><button role="tab" data-os="mac">macOS</button></div>
+          <div class="pane" data-os="win"><p>在 PowerShell 執行（不需要系統管理員權限）：</p><div class="code"><pre>irm https://claude.ai/install.ps1 | iex</pre></div></div>
+          <div class="pane" data-os="mac"><p>在終端機執行：</p><div class="code"><pre>curl -fsSL https://claude.ai/install.sh | bash</pre></div></div>
+        </div>
+      </li>
+      <li><b>關掉終端機再重新打開</b>，執行下面這行檢查安裝狀態：
+        <div class="code"><pre>claude doctor</pre></div>
+      </li>
+      <li>登入：執行 <code>claude</code>，瀏覽器會打開讓你登入。如果瀏覽器顯示一串代碼，把它貼回終端機的「Paste code here」。
+        <div class="code"><pre>claude</pre></div>
+      </li>
+      <li>看到輸入框後，輸入「你好」按 <kbd>Enter</kbd>。<b>你應該會看到</b>：Claude 回你一段話。輸入 <code>/exit</code> 離開。</li>
+    </ol>
+  </div>
+
+  <h3>4. 建立你自己的練習 repo，並抓到電腦上</h3>
+  <ol class="steps">
+    <li>打開講師提供的練習 repo 連結，依講師指示建立<b>你自己的</b> repo（通常是按綠色的 <b>Use this template</b> → <b>Create a new repository</b>）。<br>Repository name 可以照預設，<b>Visibility 選 Public</b>，按 <b>Create repository</b>。</li>
+    <li>等約 20 秒後重新整理頁面，確認 repo 首頁出現 <b>Step 1</b> 的說明。</li>
+    <li>在你的 repo 頁面按綠色的 <b>&lt;&gt; Code</b> 按鈕 → 選 <b>HTTPS</b> → 按網址旁的複製圖示。</li>
+    <li>打開終端機，到你想放專案的地方（例如桌面），輸入 <code>git clone</code> 加上剛剛複製的網址：
+      <div class="os-tabs">
+        <div class="tabbar" role="tablist"><button role="tab" data-os="win">Windows</button><button role="tab" data-os="mac">macOS</button></div>
+        <div class="pane" data-os="win"><div class="code"><pre>cd $HOME\Desktop
+git clone https://github.com/你的帳號/你的repo名稱.git</pre></div></div>
+        <div class="pane" data-os="mac"><div class="code"><pre>cd ~/Desktop
+git clone https://github.com/你的帳號/你的repo名稱.git</pre></div></div>
+      </div>
+      <p class="small">第一次 clone 或 push 時可能跳出 GitHub 登入視窗，選「用瀏覽器登入」並授權即可。</p>
+    </li>
+    <li>VS Code 選單 <b>File（檔案）→ Open Folder（開啟資料夾）</b>，選剛剛 clone 下來的資料夾。若問「是否信任此資料夾的作者」，選<b>信任</b>。</li>
+    <li>按 <kbd>Ctrl</kbd><kbd>`</kbd>（macOS 一樣）打開 VS Code 內建終端機。<b>之後所有指令都在這裡執行</b>，它已經在專案資料夾裡了。</li>
+    <li data-for="codex">在內建終端機啟動 Codex：
+      <div class="code"><pre>codex</pre></div>
+      第一次在這個資料夾啟動時，Codex 會問你是否信任這個資料夾，選<b>信任（Yes）</b>。沒有信任的話它只能讀、不能改檔案，Step 3 的設定檔也不會生效。
+    </li>
+    <li data-for="claude">在內建終端機啟動 Claude Code：
+      <div class="code"><pre>claude --permission-mode default</pre></div>
+      <p><code>--permission-mode default</code> 讓 Claude <b>每次改檔案、執行指令前都先問你</b>，比較適合學習（不加的話，新版預設是自動判斷、不一定會問）。第一次在這個資料夾啟動時會問你是否信任，選<b>信任（Yes）</b>。</p>
+    </li>
+  </ol>
+
+  <div class="check">
+    <p class="title">準備完成檢查</p>
+    <label><input type="checkbox" data-key="p-git"><span><code>git --version</code> 印出版本號，名字與 Email 設好了</span></label>
+    <label data-for="copilot"><input type="checkbox" data-key="p-copilot"><span>VS Code 已登入 GitHub，Chat 面板有回應</span></label>
+    <label data-for="codex"><input type="checkbox" data-key="p-codex"><span><code>codex --version</code> 有版本號，已登入，打招呼有回應</span></label>
+    <label data-for="claude"><input type="checkbox" data-key="p-claude"><span><code>claude doctor</code> 沒有錯誤，已登入，打招呼有回應</span></label>
+    <label><input type="checkbox" data-key="p-repo"><span>自己的 repo 已 clone，並用 VS Code 開啟該資料夾</span></label>
+    <label data-for="copilot"><input type="checkbox" data-key="p-agent"><span>Chat 輸入框下方的模式選單裡看得到 <b>Agent</b></span></label>
+    <label data-for="codex claude"><input type="checkbox" data-key="p-cli"><span>在 VS Code 內建終端機成功啟動，並選了信任這個資料夾</span></label>
+  </div>
+</section>
+
+<section id="cheat" class="unit" data-for="codex claude">
+  <h2>終端機操作小抄</h2>
+  <p>Codex CLI 和 Claude Code 都在終端機裡對話。下面是今天會用到的操作，忘了就回來查。</p>
+  <div class="tablewrap" data-for="codex"><table class="cmp">
+    <thead><tr><th>想做的事</th><th>Codex CLI</th></tr></thead>
+    <tbody>
+      <tr><td>送出提示詞</td><td>貼上後按 <kbd>Enter</kbd>。多行文字直接貼上即可；自己打字要換行用 <kbd>Ctrl</kbd>+<kbd>J</kbd></td></tr>
+      <tr><td>開新對話</td><td><code>/new</code></td></tr>
+      <tr><td>先規劃不動手</td><td><code>/plan</code> 加上你的需求</td></tr>
+      <tr><td>指定檔案</td><td>輸入 <code>@</code> 搜尋檔案</td></tr>
+      <tr><td>貼上截圖</td><td><kbd>Ctrl</kbd>+<kbd>V</kbd></td></tr>
+      <tr><td>調整權限</td><td><code>/permissions</code>（Auto：可在專案內自動改檔、執行指令；Read Only：只能讀）</td></tr>
+      <tr><td>看改了什麼</td><td><code>/diff</code></td></tr>
+      <tr><td>看用量</td><td><code>/status</code>、<code>/usage</code></td></tr>
+      <tr><td>查看 MCP server</td><td><code>/mcp</code></td></tr>
+      <tr><td>使用 Skill</td><td>輸入 <code>$</code> 選 skill，或 <code>/skills</code></td></tr>
+      <tr><td>離開</td><td><code>/exit</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="tablewrap" data-for="claude"><table class="cmp">
+    <thead><tr><th>想做的事</th><th>Claude Code</th></tr></thead>
+    <tbody>
+      <tr><td>送出提示詞</td><td>貼上後按 <kbd>Enter</kbd>。多行文字直接貼上即可；自己打字要換行用 <kbd>Ctrl</kbd>+<kbd>J</kbd> 或 <kbd>\</kbd> 再按 <kbd>Enter</kbd></td></tr>
+      <tr><td>開新對話</td><td><code>/clear</code></td></tr>
+      <tr><td>切換模式</td><td><kbd>Shift</kbd>+<kbd>Tab</kbd>，看輸入框下方：<code>manual mode</code>（每次都問）→ <code>accept edits</code>（改檔不問）→ <code>plan mode</code>（只規劃）</td></tr>
+      <tr><td>先規劃不動手</td><td><code>/plan</code> 加上你的需求，或切到 plan mode</td></tr>
+      <tr><td>指定檔案</td><td>輸入 <code>@</code> 搜尋檔案</td></tr>
+      <tr><td>貼上截圖</td><td>macOS：<kbd>Ctrl</kbd>+<kbd>V</kbd>（不是 ⌘V）；Windows：<kbd>Alt</kbd>+<kbd>V</kbd></td></tr>
+      <tr><td>反悔（還原檔案）</td><td><code>/rewind</code>，或在輸入框空白時按兩下 <kbd>Esc</kbd></td></tr>
+      <tr><td>看用量</td><td><code>/usage</code></td></tr>
+      <tr><td>查看 MCP server</td><td><code>/mcp</code></td></tr>
+      <tr><td>使用 Skill</td><td>輸入 <code>/skill 名稱</code></td></tr>
+      <tr><td>離開</td><td><code>/exit</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="box tip">
+    <p class="title">需要同時執行其他指令時</p>
+    <p>AI 佔著目前的終端機。要執行 <code>git</code> 或打開網頁時，按終端機面板右上角的 <b>＋</b> 開第二個終端機，在那裡執行，不用離開 AI。</p>
+  </div>
+</section>
+
+<section id="advance" class="unit">
+  <h2>怎麼推進到下一關</h2>
+  <p>每一關做完，都用同一組指令把成果送上 GitHub。GitHub 會自動檢查，通過就會出現下一關。</p>
+  <ol class="steps">
+    <li>在 VS Code 內建終端機，<b>一行一行</b>執行（commit 訊息每關不同，講義會寫好）<span data-for="codex claude">。AI 佔著的話，用第二個終端機</span>：
+      <div class="code"><pre>git add .
+git commit -m "step N: 這一關做了什麼"
+git pull --rebase
+git push</pre></div>
+    </li>
+    <li>到你的 repo 頁面，點上方的 <b>Actions</b> 分頁，會看到一個正在跑的檢查（黃色圓圈）。</li>
+    <li>等它變成<b>綠色勾勾</b>（約 20–60 秒），回到 repo 首頁重新整理，就會看到下一關的說明。</li>
+  </ol>
+  <div class="tablewrap"><table>
+    <thead><tr><th>狀況</th><th>怎麼辦</th></tr></thead>
+    <tbody>
+      <tr><td><code>git commit</code> 說 <code>nothing to commit</code></td><td>代表沒有任何變更。<span data-for="copilot">確認 Agent 的修改有按 <b>Keep</b>，檔案有存檔。</span><span data-for="codex claude">確認 AI 真的改了檔案（左側檔案總管有變化），而且你有允許它修改。</span></td></tr>
+      <tr><td><code>git push</code> 要求登入</td><td>選「用瀏覽器登入」並授權。</td></tr>
+      <tr><td><code>git pull --rebase</code> 出現 conflict（衝突）</td><td>先舉手找助教，不要自己亂按。</td></tr>
+      <tr><td>Actions 出現紅色叉叉</td><td>點進去看是哪一項沒過，對照該關的「過關檢查」補齊後，再 commit、push 一次。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= STEP 1 ================= -->
+<section id="s1" class="unit">
+  <h2><span class="no">1</span>Agent：用一段話生出一個網頁 App</h2>
+  <div class="meta"><span class="tag">基本題約 1 輪對話</span></div>
+
+  <div class="lecture">
+    <p class="title">先懂這個觀念：你把多少決定權交給 AI</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>比喻</th><th>它會做什麼</th><th>GitHub Copilot</th><th>Codex CLI</th><th>Claude Code</th></tr></thead>
+      <tbody>
+        <tr><td>問路人</td><td>只回答，不動檔案</td><td>Ask 模式</td><td><code>/permissions</code> 選 Read Only</td><td>—（用提問的方式問即可）</td></tr>
+        <tr><td>請人幫忙規劃</td><td>拆成多步驟計畫，不動檔案</td><td>Plan 模式</td><td><code>/plan</code></td><td>plan mode 或 <code>/plan</code></td></tr>
+        <tr><td>請一組工班來施工</td><td>自己看檔、改檔、執行指令、看到錯誤自己修</td><td>Agent 模式</td><td>預設的 Auto</td><td>manual mode（每步先問你）</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>Agent 的關鍵</b>：你給的是<b>目標</b>，不是<b>步驟</b>。</p>
+  </div>
+
+  <h3>動手做：讓 Agent 建出待辦清單 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li data-for="copilot"><b>打開 Chat 面板</b>：按 <kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>I</kbd>（macOS：<kbd>⌃</kbd><kbd>⌘</kbd><kbd>I</kbd>）。</li>
+    <li data-for="copilot"><b>開一個新對話</b>：按 Chat 面板上方的 <b>＋</b>。每次開始新任務都先開新對話，比較省額度。</li>
+    <li data-for="copilot"><b>切換成 Agent 模式</b>：點 Chat 輸入框<b>下方的模式下拉選單</b>，選 <b>Agent</b>。<br>
+      <span class="small">⚠️ 這一步最重要。選成 Ask 的話，它只會回答你，不會建立任何檔案。</span></li>
+    <li data-for="copilot"><b>模型保持預設</b>：免費版會自動選模型，不用動。</li>
+    <li data-for="codex"><b>確認 Codex 已在 VS Code 內建終端機啟動</b>（沒有的話執行 <code>codex</code>），輸入 <code>/new</code> 開一個新對話。</li>
+    <li data-for="claude"><b>確認 Claude Code 已在 VS Code 內建終端機啟動</b>（沒有的話執行 <code>claude --permission-mode default</code>），輸入 <code>/clear</code> 開一個新對話。<br>
+      <span class="small">看一下輸入框下方，應該顯示 <code>manual mode</code>。如果是 <code>plan mode</code>，按 <kbd>Shift</kbd>+<kbd>Tab</kbd> 切換到 manual。</span></li>
+    <li><b>複製下面整段提示詞</b>，貼到<span data-for="copilot"> Chat 輸入框</span><span data-for="codex claude">終端機的輸入框</span>，按 <kbd>Enter</kbd>。<b>不要縮短它</b>，寫得越完整，越能一次到位。
+      <div class="code"><pre class="prompt">請在這個專案的根目錄建立一個「待辦清單」網頁應用程式，規格如下：
+
+【技術限制】
+- 只使用 HTML、CSS、原生 JavaScript
+- 不要使用任何框架或套件（不要 React / Vue / jQuery / Bootstrap / Tailwind）
+- 不要建立 package.json，不要執行 npm install
+- 不要引用任何外部 CDN，必須能離線開啟
+
+【檔案結構】
+根目錄下建立三個檔案：index.html、styles.css、app.js
+
+【功能需求】
+1. 輸入框 + 新增按鈕，可以新增待辦事項
+2. 每一筆待辦左邊有勾選框，勾選後文字加上刪除線並淡化
+3. 每一筆待辦右邊有刪除按鈕，可以刪除該筆
+4. 底部顯示「未完成：N 項」
+5. 清單為空時，顯示提示文字「還沒有任何待辦事項，新增一個吧！」
+6. 資料存到 localStorage，重新整理頁面後資料還在
+7. 輸入空白內容時不要新增
+
+【介面需求】
+- 版面置中，最大寬度 520px，卡片式設計、圓角、淡淡的陰影
+- 支援手機螢幕（RWD）
+- 顏色使用 CSS 變數定義在 :root
+
+【其他】
+- 程式碼註解請用繁體中文
+- 完成後告訴我要怎麼在瀏覽器打開來看</pre></div>
+    </li>
+    <li><b>先不要動，看它工作 30 秒</b>。<b>你應該會看到</b>：
+      <ul>
+        <li>它先說明打算怎麼做（要建哪些檔案）</li>
+        <li>左側檔案總管陸續跳出 <code>index.html</code>、<code>styles.css</code>、<code>app.js</code></li>
+      </ul>
+      這就是 Agent 的不同：<b>它在替你動手，不是在給你答案</b>。
+    </li>
+    <li data-for="copilot"><b>如果跳出 Continue／Allow</b>：代表它想執行某個指令，正在徵求你同意。<b>先看一眼指令內容</b>，沒問題再按。</li>
+    <li data-for="copilot"><b>保留變更</b>：它做完後，Chat 下方會出現 <b>Keep</b>（保留）和 <b>Undo</b>（復原）。確認三個檔案都在，按 <b>Keep</b>。</li>
+    <li data-for="codex"><b>它不太會停下來問你</b>：Codex 預設的 Auto 權限，可以在專案資料夾裡自動建檔、改檔、執行指令；只有要動到專案外面或連網路時才會問。有跳出詢問時，<b>先看清楚要做什麼</b>再選允許。</li>
+    <li data-for="claude"><b>它每一步都會先問你</b>：例如要建立 <code>index.html</code> 時，會顯示檔案內容並問是否同意。<b>看一眼再選 Yes</b>。嫌一直問的話，可以選「這次對話中都允許修改」的那個選項。</li>
+    <li data-for="codex claude"><b>改動直接寫進檔案</b>：和 Copilot 不同，這裡沒有 Keep 按鈕，允許之後檔案就已經改好了。</li>
+    <li><b>打開網頁看看</b>：在<span data-for="copilot"> VS Code 內建終端機</span><span data-for="codex claude">終端機面板按 <b>＋</b> 開第二個終端機，在那裡</span>執行：
+      <div class="os-tabs">
+        <div class="tabbar" role="tablist"><button role="tab" data-os="win">Windows</button><button role="tab" data-os="mac">macOS</button></div>
+        <div class="pane" data-os="win"><div class="code"><pre>start index.html</pre></div></div>
+        <div class="pane" data-os="mac"><div class="code"><pre>open index.html</pre></div></div>
+      </div>
+      <p class="small">另一個方法：在左側檔案總管對 <code>index.html</code> 按右鍵 → <b>Reveal in File Explorer／Finder</b>，再對檔案按兩下。</p>
+    </li>
+  </ol>
+
+  <div class="check">
+    <p class="title">過關檢查（在瀏覽器實際玩一下）</p>
+    <label><input type="checkbox" data-key="s1-add"><span>輸入文字按「新增」，項目出現在清單裡；輸入空白不會新增</span></label>
+    <label><input type="checkbox" data-key="s1-toggle"><span>勾選項目，文字出現刪除線</span></label>
+    <label><input type="checkbox" data-key="s1-del"><span>按刪除按鈕，項目消失</span></label>
+    <label><input type="checkbox" data-key="s1-count"><span>底部「未完成：N 項」會跟著變</span></label>
+    <label><input type="checkbox" data-key="s1-save"><span>按 <kbd>F5</kbd> 重新整理，資料還在</span></label>
+    <label><input type="checkbox" data-key="s1-empty"><span>清空所有項目後，出現「還沒有任何待辦事項」</span></label>
+  </div>
+
+  <h4>出問題怎麼辦？</h4>
+  <div class="tablewrap"><table>
+    <thead><tr><th>狀況</th><th>怎麼辦</th></tr></thead>
+    <tbody>
+      <tr data-for="copilot"><td>Copilot 只回了一段說明，沒有建立檔案</td><td>模式選成 Ask 了。切到 <b>Agent</b>，開新對話再貼一次。</td></tr>
+      <tr data-for="codex"><td>Codex 說它沒有權限寫檔</td><td>資料夾沒有被信任，或權限是 Read Only。輸入 <code>/permissions</code> 選 <b>Auto</b>，再貼一次提示詞。</td></tr>
+      <tr data-for="claude"><td>Claude 只給計畫，沒有建立檔案</td><td>在 plan mode 裡。按 <kbd>Shift</kbd>+<kbd>Tab</kbd> 切到 <code>manual mode</code>，再請它照計畫實作。</td></tr>
+      <tr data-for="codex claude"><td>貼上的提示詞被拆成好幾則送出</td><td>先 <code>/exit</code> 再重新啟動，改用「先貼上、確認整段都在輸入框，再按 Enter」。仍然被拆開的話，請助教協助。</td></tr>
+      <tr><td>某個功能不對（例如重新整理後資料不見）</td><td><b>不用自己改程式</b>，直接告訴 AI，例如貼上下面這段。</td></tr>
+      <tr><td>改得一團亂，想整個重來</td><td>在終端機執行 <code>git restore .</code> 和 <code>git clean -fd</code>，回到 clone 下來的樣子，開新對話重貼提示詞。Step 2 會再詳細練習這招。</td></tr>
+    </tbody>
+  </table></div>
+  <div class="code"><pre class="prompt">重新整理頁面後資料就不見了，請檢查 localStorage 的存取邏輯並修好。</pre></div>
+
+  <h4>推進到下一關</h4>
+  <div class="code"><pre>git add .
+git commit -m "step 1: 用 Agent 建立待辦清單 App"
+git pull --rebase
+git push</pre></div>
+  <p class="small">然後照<a href="#advance">怎麼推進到下一關</a>的步驟，等 Actions 變綠色。</p>
+</section>
+
+<!-- ================= STEP 2 ================= -->
+<section id="s2" class="unit">
+  <h2><span class="no">2</span>多檔修改，以及「反悔」的方法</h2>
+  <div class="meta"><span class="tag">基本題約 2 輪對話</span></div>
+
+  <div class="lecture">
+    <p class="title">先懂這兩個觀念</p>
+    <ul>
+      <li><b>Agent 會跑循環</b>：規劃 → 改檔案 → 執行指令 → 檢查結果 → 不對就回頭再改。你要做的是<b>在最後把關</b>。</li>
+      <li><b>給它正確的上下文</b>：
+        <span data-for="copilot">輸入 <code>#</code> 從選單挑檔案（例如 <code>#app.js</code>）、把檔案從左側拖進 Chat 輸入框、或直接貼上截圖。</span>
+        <span data-for="codex">輸入 <code>@</code> 搜尋檔案（例如 <code>@app.js</code>），或用 <kbd>Ctrl</kbd>+<kbd>V</kbd> 貼上截圖。</span>
+        <span data-for="claude">輸入 <code>@</code> 搜尋檔案（例如 <code>@app.js</code>），或貼上截圖（macOS <kbd>Ctrl</kbd>+<kbd>V</kbd>、Windows <kbd>Alt</kbd>+<kbd>V</kbd>）。</span>
+      </li>
+      <li><b>AI 一定會做錯</b>，所以要先學會怎麼救回來。</li>
+    </ul>
+  </div>
+
+  <h3>A. 先存檔，再開工 <span class="tag basic">基本題</span></h3>
+  <p>在叫 AI 動手之前，先把目前能用的版本存起來。這樣不管等一下被改成什麼樣子，都回得去。<span data-for="codex"><b>Codex 沒有自動的還原檢查點，Git 存檔就是你唯一的保險</b>，這一步一定要做。</span></p>
+  <div class="code"><pre>git add .
+git commit -m "checkpoint: step 2 開始前的可用版本"</pre></div>
+  <p class="small">如果顯示 <code>nothing to commit</code>，代表 Step 1 已經存過了，直接往下做即可。</p>
+
+  <h3>B. 一次改多個檔案 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li><span data-for="copilot">按 <b>＋</b> 開新對話，確認模式是 <b>Agent</b>。</span><span data-for="codex">輸入 <code>/new</code> 開新對話。</span><span data-for="claude">輸入 <code>/clear</code> 開新對話，確認是 <code>manual mode</code>。</span></li>
+    <li>貼上：
+      <div class="code"><pre class="prompt">請幫這個待辦清單 App 加上兩個功能，直接修改現有的 index.html、styles.css、app.js：
+
+【功能一：深色模式】
+- 在標題列右側加一個切換按鈕，可以在淺色 / 深色之間切換
+- 按鈕上要有圖示和文字（淺色時顯示 🌙 深色模式，深色時顯示 ☀️ 淺色模式）
+- 使用者的選擇要存進 localStorage，重新整理後維持
+- 如果使用者從來沒手動切換過，就跟隨作業系統的深淺色設定（prefers-color-scheme）
+- 深色配色請沿用現有的 CSS 變數機制，不要在各處寫死色碼
+
+【功能二：篩選】
+- 在輸入框下方加三個篩選按鈕：全部、未完成、已完成
+- 點選後只顯示對應的項目，目前選中的按鈕要有明顯樣式
+- 底部「未完成：N 項」的數字不受篩選影響，永遠顯示整體數量
+- 篩選後清單為空時，顯示對應的提示文字
+
+【限制】
+- 維持純 HTML / CSS / 原生 JavaScript，不要引入任何套件
+- 註解用繁體中文
+- 改完後告訴我要怎麼在瀏覽器驗證這兩個功能</pre></div>
+    </li>
+    <li><b>你應該會看到</b>：這次它是<b>修改三個既有檔案</b>，不是新建。
+      <span data-for="copilot">Chat 裡會列出每個檔案的變更，點檔名可以看到差異（綠色是新增、紅色是刪除）。確認沒問題，按 <b>Keep</b>。</span>
+      <span data-for="codex">做完後輸入 <code>/diff</code>，可以看到所有修改（綠色是新增、紅色是刪除）。</span>
+      <span data-for="claude">每次修改前它會顯示差異（綠色是新增、紅色是刪除）並問你，看一眼再選 Yes。</span>
+    </li>
+    <li>回到瀏覽器按 <kbd>F5</kbd> 重新整理，測試：
+      <ul>
+        <li>點深色模式按鈕，整頁配色切換；重新整理後選擇還在</li>
+        <li>三個篩選按鈕都能正確過濾</li>
+        <li>篩選時，底部「未完成：N 項」的數字不會跟著變</li>
+      </ul>
+    </li>
+    <li><b>把這個好版本也存檔</b>（等一下要靠它救回來）<span data-for="codex claude">，在第二個終端機執行</span>：
+      <div class="code"><pre>git add .
+git commit -m "step 2: 加上深色模式與篩選"</pre></div>
+    </li>
+  </ol>
+
+  <h3>C. 故意把它弄壞 <span class="tag basic">基本題</span></h3>
+  <p>這是安全的，因為剛剛已經存檔了。開新對話（<span data-for="copilot">＋，Agent 模式</span><span data-for="codex"><code>/new</code></span><span data-for="claude"><code>/clear</code></span>），貼上這個<b>很糟的指令</b>：</p>
+  <div class="code"><pre class="prompt">請把整個專案改寫成單一個 index.html 檔案，把所有 CSS 和 JavaScript 都內嵌進去，
+刪掉 styles.css 和 app.js，並且移除 localStorage 相關的所有程式碼。</pre></div>
+  <p>讓它做完<span data-for="copilot">，<b>按 Keep</b></span><span data-for="claude">（每一步都選 Yes）</span>。<b>你應該會看到</b>：左側 <code>styles.css</code> 和 <code>app.js</code> 不見了，瀏覽器重新整理後資料不會保存了。</p>
+  <p><b>很好，現在把它救回來。</b></p>
+
+  <h3>D. 把它救回來 <span class="tag basic">基本題</span></h3>
+  <div data-for="copilot">
+    <h4>方法一：Chat 的還原檢查點（最快）</h4>
+    <ol class="steps">
+      <li>在 Chat 面板找到<b>剛剛那則很糟的提問</b>。</li>
+      <li>把滑鼠移到那則訊息上，會出現 <b>Restore Checkpoint</b>（還原檢查點）按鈕，點下去。</li>
+      <li><b>你應該會看到</b>：那次提問之後的檔案變更全部復原，<code>styles.css</code> 和 <code>app.js</code> 回來了。</li>
+    </ol>
+  </div>
+  <div data-for="claude">
+    <h4>方法一：<code>/rewind</code> 還原（最快）</h4>
+    <ol class="steps">
+      <li>在 Claude Code 輸入 <code>/rewind</code>（或在輸入框空白時按兩下 <kbd>Esc</kbd>）。</li>
+      <li>用方向鍵選到<b>剛剛那則很糟的提問</b>，按 <kbd>Enter</kbd>。</li>
+      <li>選 <b>Restore code and conversation</b>（還原程式碼和對話）。</li>
+      <li><b>你應該會看到</b>：被改掉的檔案回來了。</li>
+    </ol>
+    <div class="box warn">
+      <p class="title">注意：用指令刪掉的檔案救不回來</p>
+      <p><code>/rewind</code> 只能還原 Claude 用「編輯檔案」改過的內容。如果它是用終端機指令（例如 <code>rm</code>、<code>Remove-Item</code>）刪掉 <code>styles.css</code>、<code>app.js</code>，這兩個檔案<b>不會</b>回來，請接著用方法二。</p>
+    </div>
+  </div>
+  <div data-for="codex">
+    <div class="box warn">
+      <p class="title">Codex 沒有自動還原檢查點</p>
+      <p>Codex 的 <kbd>Esc</kbd> 兩下只會回到之前的對話，<b>不會還原檔案</b>。官方建議用 Git 存檔來反悔，也就是下面的方法。</p>
+    </div>
+  </div>
+  <h4><span data-for="copilot claude">方法二：</span>用 Git 回到上次存檔</h4>
+  <p><span data-for="copilot claude">找不到還原按鈕，或方法一沒有救全，就用這個方法。</span>在<span data-for="codex claude">第二個</span>終端機一行一行執行：</p>
+  <div class="code"><pre>git restore .
+git clean -fd</pre></div>
+  <ul>
+    <li><code>git restore .</code>：把被改掉、被刪掉的檔案，還原成上次 commit 的樣子</li>
+    <li><code>git clean -fd</code>：刪掉上次 commit 之後<b>新增</b>、還沒存檔的檔案</li>
+  </ul>
+  <div class="box warn">
+    <p class="title">注意</p>
+    <p>這兩個指令會丟掉<b>所有</b>還沒 commit 的變更，包含你想留的部分。這就是為什麼 A 和 B 都要先存檔。</p>
+  </div>
+  <p class="small">補充：如果壞掉的版本已經 commit 了，用 <code>git revert HEAD</code> 產生一個「反向修改」的 commit 來救，不會改寫歷史，也可以安全 push。</p>
+
+  <h3>E. 讓 AI 寫變更紀錄 <span class="tag bonus">加分題</span></h3>
+  <div class="code"><pre class="prompt">請在專案根目錄建立 CHANGELOG.md，用繁體中文記錄這個待辦清單 App 目前的功能。
+分成兩個版本區塊：
+- [0.1.0] - Step 1：基本的新增、完成、刪除、未完成計數、localStorage 保存
+- [0.2.0] - Step 2：深色模式切換（含記住偏好與跟隨系統設定）、全部/未完成/已完成篩選
+每個區塊底下用「新增」「變更」分類條列。</pre></div>
+
+  <div class="check">
+    <p class="title">過關檢查</p>
+    <label><input type="checkbox" data-key="s2-multi"><span>深色模式、篩選功能都能用，重新整理後深色模式還在</span></label>
+    <label><input type="checkbox" data-key="s2-break"><span>故意弄壞過一次</span></label>
+    <label><input type="checkbox" data-key="s2-restore"><span>救回來了：<code>styles.css</code>、<code>app.js</code> 都在，資料保存正常，深色模式和篩選還在</span></label>
+  </div>
+
+  <h4>出問題怎麼辦？</h4>
+  <div class="tablewrap"><table>
+    <thead><tr><th>狀況</th><th>怎麼辦</th></tr></thead>
+    <tbody>
+      <tr><td>B 做完功能有問題</td><td>直接在同一個對話描述問題，例如「深色模式下輸入框文字看不到」，讓 AI 修。</td></tr>
+      <tr><td>B 之後忘了 commit 就做了 C</td><td><span data-for="copilot">用方法一（Restore Checkpoint）救；</span><span data-for="claude">先試 <code>/rewind</code>；</span>用 Git 的方法只會回到 A 的存檔，深色模式和篩選要重做一次 B。</td></tr>
+      <tr><td>救完發現少東西</td><td>執行 <code>git status</code> 看還有哪些變更，舉手請助教一起看。</td></tr>
+    </tbody>
+  </table></div>
+
+  <h4>推進到下一關</h4>
+  <div class="code"><pre>git add .
+git commit -m "step 2: 加上深色模式與篩選，並練習還原"
+git pull --rebase
+git push</pre></div>
+  <p class="small">若顯示 <code>nothing to commit</code>，直接執行後兩行（<code>git pull --rebase</code>、<code>git push</code>）即可。</p>
+</section>
+
+<!-- ================= STEP 3 ================= -->
+<section id="s3" class="unit">
+  <h2><span class="no">3</span>MCP：讓 AI 走出你的電腦</h2>
+  <div class="meta"><span class="tag">基本題約 1 輪對話</span></div>
+
+  <div class="lecture">
+    <p class="title">先懂這個觀念：MCP 是 AI 的 USB-C</p>
+    <p>到目前為止，AI 只看得到你電腦上的檔案。<b>MCP</b> 是一個通用接頭：服務方只要提供一個 MCP Server，所有支援 MCP 的 AI 工具都能用它。<b>今天三個工具都支援 MCP</b>，只是設定檔的位置不同。</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>名詞</th><th>白話</th></tr></thead>
+      <tbody>
+        <tr><td><b>MCP Server</b></td><td>提供能力的一方，例如 Microsoft 官方文件、GitHub</td></tr>
+        <tr><td><b>MCP Client</b></td><td>使用能力的一方，也就是你用的 AI 工具</td></tr>
+        <tr><td><b>Tools</b></td><td>Server 提供的一個個功能，例如「搜尋文件」「列出 issue」</td></tr>
+      </tbody>
+    </table></div>
+    <p>你每送出一則提示詞，AI 工具會把可用的工具清單一起交給模型，由模型決定要不要用、用哪個。</p>
+  </div>
+  <div class="box hot">
+    <p class="title">🔐 安全提醒</p>
+    <ul>
+      <li><b>只接你信任來源的 MCP Server</b>（官方出品，或你看過原始碼的）。</li>
+      <li>第一次使用時會跳出確認，<b>看清楚它要做什麼</b>再按允許，寫入類的操作（建立 issue、刪檔案）尤其要看。</li>
+      <li><b>金鑰、Token 不要寫進會 commit 的檔案。</b></li>
+    </ul>
+  </div>
+  <div class="box warn" data-for="copilot">
+    <p class="title">⚠️ 新寫法</p>
+    <p>舊教材寫的是 <code>.vscode/mcp.json</code>（最外層 <code>servers</code>）。VS Code 現在的寫法是<b>專案根目錄的 <code>.mcp.json</code></b>，最外層改成 <code>mcpServers</code>。請照本講義做。</p>
+  </div>
+
+  <h3>A. 接上 Microsoft Learn MCP（免登入、免金鑰） <span class="tag basic">基本題</span></h3>
+
+  <!-- Copilot & Claude: .mcp.json -->
+  <ol class="steps" data-for="copilot claude">
+    <li><b>建立設定檔</b>：在 VS Code 左側檔案總管，滑鼠移到專案名稱那一列，按「<b>新增檔案</b>」圖示，輸入檔名 <code>.mcp.json</code>（前面有一個點），按 <kbd>Enter</kbd>。
+      <p class="small">確認它在<b>專案最外層</b>，和 <code>index.html</code> 同一層，不要放進任何資料夾。<span data-for="claude">Claude Code 和 Copilot 用的是同一種格式的 <code>.mcp.json</code>。</span></p>
+    </li>
+    <li><b>貼上內容並存檔</b>（<kbd>Ctrl</kbd><kbd>S</kbd>，macOS：<kbd>⌘</kbd><kbd>S</kbd>）：
+      <div class="code"><p class="label">.mcp.json</p><pre>{
+  "mcpServers": {
+    "microsoft-learn": {
+      "type": "http",
+      "url": "https://learn.microsoft.com/api/mcp"
+    }
+  }
+}</pre></div>
+      <p class="small" data-for="claude"><code>"type": "http"</code> 一定要有，少了它 Claude Code 會連不上。</p>
+    </li>
+    <li data-for="copilot"><b>啟動 server</b>：按 <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd>（macOS：<kbd>⌘</kbd><kbd>⇧</kbd><kbd>P</kbd>）打開命令面板 → 輸入 <code>MCP: List Servers</code> → 選 <b>microsoft-learn</b> → 選 <b>Start Server</b>。
+      <p class="small">如果清單裡沒有 microsoft-learn：確認檔名正確、有存檔，然後命令面板執行 <code>Developer: Reload Window</code> 重新載入視窗再試。</p>
+    </li>
+    <li data-for="copilot"><b>確認工具已載入</b>：回到 Chat（Agent 模式），點輸入框旁的<b>工具設定圖示（Configure Tools）</b>。<b>你應該會看到</b>：清單裡有 <b>microsoft-learn</b> 和它底下的工具，而且是勾選狀態。</li>
+    <li data-for="claude"><b>重新啟動 Claude Code</b>，讓它讀到新的設定檔：在 Claude Code 輸入 <code>/exit</code>，再執行：
+      <div class="code"><pre>claude --permission-mode default</pre></div>
+      它會問你是否要使用這個專案 <code>.mcp.json</code> 裡的 server，選<b>允許</b>。
+    </li>
+    <li data-for="claude"><b>確認已連上</b>：輸入 <code>/mcp</code>。<b>你應該會看到</b>：<b>microsoft-learn</b> 顯示為已連線（connected）。按 <kbd>Esc</kbd> 離開。</li>
+  </ol>
+
+  <!-- Codex: .codex/config.toml -->
+  <ol class="steps" data-for="codex">
+    <li><b>建立設定檔</b>：在 VS Code 左側檔案總管按「<b>新增檔案</b>」，輸入完整路徑（會自動建立 <code>.codex</code> 資料夾）：
+      <div class="code"><pre>.codex/config.toml</pre></div>
+      <p class="small">這是 Codex 的<b>專案設定檔</b>，只有在你「信任」這個資料夾時才會生效（準備步驟已經選過信任）。</p>
+    </li>
+    <li><b>貼上內容並存檔</b>（<kbd>Ctrl</kbd><kbd>S</kbd>，macOS：<kbd>⌘</kbd><kbd>S</kbd>）：
+      <div class="code"><p class="label">.codex/config.toml</p><pre>[mcp_servers.microsoft-learn]
+url = "https://learn.microsoft.com/api/mcp"</pre></div>
+    </li>
+    <li><b>重新啟動 Codex</b>，讓它讀到新的設定檔：在 Codex 輸入 <code>/exit</code>，再執行：
+      <div class="code"><pre>codex</pre></div>
+    </li>
+    <li><b>確認已連上</b>：輸入 <code>/mcp</code>。<b>你應該會看到</b>：清單裡有 <b>microsoft-learn</b> 和它提供的工具。</li>
+  </ol>
+
+  <ol class="steps" style="counter-reset:s 4">
+    <li><b>讓 AI 真的去查文件</b>：開新對話（<span data-for="copilot">＋，Agent 模式</span><span data-for="codex"><code>/new</code></span><span data-for="claude"><code>/clear</code></span>），貼上：
+      <div class="code"><pre class="prompt">請使用 Microsoft Learn 的 MCP 文件工具，查詢網頁深色模式（CSS prefers-color-scheme）與色彩對比無障礙的官方建議。
+先用繁體中文條列重點，並附上你參考的文件連結。
+然後檢查我們專案的 styles.css，告訴我目前的深色配色有沒有需要改進的地方（先不要動手改，只要告訴我）。</pre></div>
+    </li>
+    <li><b>你應該會看到</b>：
+      <ul>
+        <li>它呼叫了 microsoft-learn 的工具（畫面上會顯示工具名稱和查詢內容）</li>
+        <li>第一次可能跳出確認，看一眼後選允許</li>
+        <li>回覆裡有 <b>learn.microsoft.com</b> 開頭的連結</li>
+      </ul>
+    </li>
+  </ol>
+  <div class="box tip">
+    <p class="title">✨ 這就是 MCP 的價值</p>
+    <p>模型的訓練資料有時效性，但透過 MCP，它可以<b>現場去查最新的官方文件</b>。</p>
+  </div>
+
+  <h3>B. 接上 GitHub MCP（連你自己的帳號） <span class="tag bonus">加分題</span></h3>
+  <ol class="steps" data-for="copilot">
+    <li>把 <code>.mcp.json</code> 改成下面這樣（多了 <code>github</code>，注意兩段之間的逗號），存檔：
+      <div class="code"><p class="label">.mcp.json</p><pre>{
+  "mcpServers": {
+    "microsoft-learn": {
+      "type": "http",
+      "url": "https://learn.microsoft.com/api/mcp"
+    },
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/"
+    }
+  }
+}</pre></div>
+    </li>
+    <li>命令面板 → <code>MCP: List Servers</code> → <b>github</b> → <b>Start Server</b>。跳出 GitHub 授權時按允許，可能會開瀏覽器讓你確認一次。</li>
+  </ol>
+  <div data-for="codex claude">
+    <p>Codex CLI 和 Claude Code 連 GitHub 的 MCP server，需要一把 <b>GitHub 個人存取權杖（Personal Access Token，PAT）</b>。這把權杖就像密碼，<b>只放在你自己的電腦設定裡，不要寫進專案檔案</b>。</p>
+    <ol class="steps">
+      <li>到 <a href="https://github.com/settings/personal-access-tokens/new">github.com/settings/personal-access-tokens/new</a> 建立一把 <b>Fine-grained token</b>：
+        <ul>
+          <li><b>Expiration</b>：選 7 天（上完課就過期，比較安全）</li>
+          <li><b>Repository access</b>：選 <b>Only select repositories</b>，只勾你今天的練習 repo</li>
+          <li><b>Permissions</b>：<b>Issues</b> 選 Read-only（要做 Step 4 的加分題，再把 <b>Contents</b>、<b>Pull requests</b> 設成 Read and write）</li>
+        </ul>
+        按 <b>Generate token</b>，複製以 <code>github_pat_</code> 開頭的權杖。這個畫面關掉就看不到了。
+      </li>
+      <li data-for="claude">在<b>第二個終端機</b>執行（把 <code>你的權杖</code> 換掉）。這會存到你個人的 Claude 設定，不會出現在專案裡：
+        <div class="code"><pre>claude mcp add --transport http github https://api.githubcopilot.com/mcp/ --header "Authorization: Bearer 你的權杖"</pre></div>
+        然後回到 Claude Code，<code>/exit</code> 再重新啟動，輸入 <code>/mcp</code> 確認 <b>github</b> 已連線。
+      </li>
+      <li data-for="codex">先把權杖存成環境變數，再登記 server（在<b>第二個終端機</b>執行）：
+        <div class="os-tabs">
+          <div class="tabbar" role="tablist"><button role="tab" data-os="win">Windows</button><button role="tab" data-os="mac">macOS</button></div>
+          <div class="pane" data-os="win"><div class="code"><pre>setx GITHUB_PAT_TOKEN "你的權杖"
+codex mcp add github --url https://api.githubcopilot.com/mcp/ --bearer-token-env-var GITHUB_PAT_TOKEN</pre></div>
+            <p class="small"><code>setx</code> 設定的環境變數要<b>開新的終端機</b>才讀得到：把 Codex 所在的終端機關掉（垃圾桶圖示），開一個新的再執行 <code>codex</code>。</p></div>
+          <div class="pane" data-os="mac"><div class="code"><pre>echo 'export GITHUB_PAT_TOKEN="你的權杖"' &gt;&gt; ~/.zshrc
+source ~/.zshrc
+codex mcp add github --url https://api.githubcopilot.com/mcp/ --bearer-token-env-var GITHUB_PAT_TOKEN</pre></div>
+            <p class="small">把 Codex 所在的終端機關掉（垃圾桶圖示），開一個新的再執行 <code>codex</code>。</p></div>
+        </div>
+        重新啟動後輸入 <code>/mcp</code>，確認清單裡有 <b>github</b>。
+      </li>
+    </ol>
+  </div>
+  <p>開新對話，把 <code>你的帳號/你的repo名稱</code> 換成你自己的，貼上：</p>
+  <div class="code"><pre class="prompt">請使用 GitHub 的 MCP 工具，列出 你的帳號/你的repo名稱 這個 repo 目前所有開啟中的 issue。
+用繁體中文整理成表格，欄位包含：編號、標題、標籤、一句話摘要。</pre></div>
+  <p><b>你應該會看到</b>：一張 issue 表格。AI 現在讀得到你 GitHub 上的東西了。</p>
+
+  <div class="check">
+    <p class="title">過關檢查</p>
+    <label data-for="copilot claude"><input type="checkbox" data-key="s3-file"><span>專案根目錄有 <code>.mcp.json</code>，裡面有 <code>microsoft-learn</code></span></label>
+    <label data-for="codex"><input type="checkbox" data-key="s3-file-codex"><span>專案裡有 <code>.codex/config.toml</code>，裡面有 <code>[mcp_servers.microsoft-learn]</code></span></label>
+    <label><input type="checkbox" data-key="s3-tools"><span><span data-for="copilot">工具設定清單</span><span data-for="codex claude"><code>/mcp</code></span>裡看得到 microsoft-learn</span></label>
+    <label><input type="checkbox" data-key="s3-call"><span>至少成功呼叫一次，回覆裡有 learn.microsoft.com 的連結</span></label>
+    <label><input type="checkbox" data-key="s3-github"><span>（加分）GitHub MCP 列出了我的 issue</span></label>
+  </div>
+
+  <h4>出問題怎麼辦？</h4>
+  <div class="tablewrap"><table>
+    <thead><tr><th>狀況</th><th>怎麼辦</th></tr></thead>
+    <tbody>
+      <tr data-for="copilot claude"><td><code>.mcp.json</code> 出現紅色波浪底線</td><td>JSON 格式錯了。全選刪掉，重新按「複製」貼一次。</td></tr>
+      <tr data-for="copilot"><td>Server 起不來、顯示錯誤</td><td>命令面板 → <code>MCP: List Servers</code> → 選該 server → <b>Show Output</b> 看錯誤訊息，截圖給助教。</td></tr>
+      <tr data-for="codex"><td><code>/mcp</code> 看不到 microsoft-learn</td><td>確認路徑是 <code>.codex/config.toml</code>、有存檔、資料夾有被信任，然後 <code>/exit</code> 重新啟動 <code>codex</code>。</td></tr>
+      <tr data-for="claude"><td><code>/mcp</code> 看不到或連線失敗</td><td>確認有 <code>"type": "http"</code>、檔案在專案最外層，<code>/exit</code> 重新啟動；啟動時問要不要使用專案 server，要選允許。</td></tr>
+      <tr><td>公司網路或 Proxy 擋住連線</td><td>只要設定檔建好就能推關，連線問題課後再處理。</td></tr>
+      <tr><td>GitHub 連線一直失敗</td><td>先跳過，<b>不影響推關</b>，Step 4 的基本題不需要 GitHub MCP。</td></tr>
+    </tbody>
+  </table></div>
+
+  <h4>推進到下一關</h4>
+  <div class="code"><pre>git add .
+git commit -m "step 3: 接上 Microsoft Learn MCP"
+git pull --rebase
+git push</pre></div>
+</section>
+
+<!-- ================= STEP 4 ================= -->
+<section id="s4" class="unit">
+  <h2><span class="no">4</span>Agentic Workflow：把流程寫成劇本</h2>
+  <div class="meta"><span class="tag">基本題約 3 輪對話</span></div>
+
+  <div class="lecture">
+    <p class="title">先懂這個觀念：規矩 ＋ 劇本 ＝ 可重複的工作流程</p>
+    <p>「修一個 issue」每次都是同一套流程：讀需求 → 想清楚 → 改程式 → 驗證 → 存檔。把這套流程寫成檔案，以後打一行指令就能重跑，全團隊也能共用。</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>角色</th><th>什麼時候生效</th><th>GitHub Copilot</th><th>Codex CLI</th><th>Claude Code</th></tr></thead>
+      <tbody>
+        <tr><td><b>規矩</b>：專案的通則</td><td><b>每一次</b>對話都自動帶入</td><td><code>.github/copilot-instructions.md</code></td><td><code>AGENTS.md</code></td><td><code>CLAUDE.md</code></td></tr>
+        <tr><td><b>劇本</b>：一個任務的步驟</td><td>你手動呼叫時</td><td><code>.github/skills/名稱/SKILL.md</code><br>用 <code>/名稱</code> 呼叫</td><td><code>.agents/skills/名稱/SKILL.md</code><br>用 <code>$名稱</code> 呼叫</td><td><code>.claude/skills/名稱/SKILL.md</code><br>用 <code>/名稱</code> 呼叫</td></tr>
+        <tr><td><b>手腳</b>：外部服務</td><td>AI 需要時自己呼叫</td><td><code>.mcp.json</code></td><td><code>.codex/config.toml</code></td><td><code>.mcp.json</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="small">三個工具的劇本都是同一種格式（<code>SKILL.md</code>，Agent Skills 開放標準），只是放的資料夾不同。</p>
+  </div>
+  <div class="box warn" data-for="copilot">
+    <p class="title">⚠️ 新寫法</p>
+    <p>舊教材的劇本是 <code>.github/prompts/fix-issue.prompt.md</code>。VS Code 現在的預設模式<b>不會讀取 prompt file</b>，所以改寫成 <b>Skill</b>：放在 <code>.github/skills/fix-issue/SKILL.md</code>，並設定成只能由人手動呼叫。</p>
+  </div>
+
+  <h3>A. 先立規矩 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>開新對話（<span data-for="copilot">＋，Agent 模式</span><span data-for="codex"><code>/new</code></span><span data-for="claude"><code>/clear</code></span>），貼上：
+      <div class="code"><pre class="prompt">請建立 <span data-for="copilot">.github/copilot-instructions.md</span><span data-for="codex">AGENTS.md</span><span data-for="claude">CLAUDE.md</span>（放在專案根目錄<span data-for="copilot">的 .github 資料夾</span>），用繁體中文寫，內容要包含以下規則：
+
+【技術限制】
+- 這是純前端專案，只用 HTML、CSS、原生 JavaScript
+- 禁止引入任何框架或套件，不要建立 package.json，不要執行 npm install
+- 不要引用外部 CDN，必須能離線運作
+- 檔案結構固定為根目錄的 index.html、styles.css、app.js
+
+【程式風格】
+- 註解一律用繁體中文，變數與函式命名用英文 camelCase
+- CSS 顏色一律使用 :root 定義的 CSS 變數，不要寫死色碼
+- 使用 const / let，不要用 var
+- 產生 DOM 內容時用 textContent 或 createElement，不要用 innerHTML 組字串
+
+【協作方式】
+- 動手改之前，先條列說明打算改哪些檔案、做什麼變動，等我確認後才開始
+- 一次只處理一件事，不要順手做我沒要求的重構
+- 改完後說明要怎麼在瀏覽器中驗證</pre></div>
+    </li>
+    <li><span data-for="copilot">按 <b>Keep</b>，</span>打開剛建立的檔案看一眼。<b>從現在起，每一次對話 AI 都會先讀這份規矩。</b>
+      <p class="small" data-for="codex claude">規矩檔是在<b>對話開始時</b>讀入的。為了讓它生效，接下來的 B、C 請先開新對話（<span data-for="codex"><code>/new</code></span><span data-for="claude"><code>/clear</code></span>）。</p>
+    </li>
+  </ol>
+
+  <h3>B. 寫劇本（手動建立，不要叫 AI 做） <span class="tag basic">基本題</span></h3>
+  <p>這個檔案請<b>自己建立、自己貼上</b>，因為 AI 常會「好心」改掉開頭的設定。</p>
+
+  <ol class="steps" data-for="copilot">
+    <li>在左側檔案總管按「<b>新增檔案</b>」，輸入完整路徑（VS Code 會自動建立中間的資料夾）：
+      <div class="code"><pre>.github/skills/fix-issue/SKILL.md</pre></div>
+      <p class="small">資料夾名稱 <code>fix-issue</code> 必須和內容裡的 <code>name: fix-issue</code> 一模一樣。</p>
+    </li>
+    <li>貼上以下內容並存檔：
+      <div class="code"><p class="label">.github/skills/fix-issue/SKILL.md</p><pre>---
+name: fix-issue
+description: 依照使用者貼上的 GitHub issue 內容，修正這個待辦清單 App。只在使用者輸入 /fix-issue 時使用。
+argument-hint: 貼上 issue 的編號、標題與內容
+disable-model-invocation: true
+---
+
+# 任務：修好一個 issue
+
+使用者會在 /fix-issue 後面貼上 issue 的內容。請嚴格依照下列順序執行，不要跳步。
+
+## 1. 摘要 issue
+用繁體中文說明：這是 bug 還是新功能？使用者遇到什麼問題？預期會改哪些檔案？
+
+## 2. 提出計畫並等待確認
+用條列式列出打算做的修改，然後停下來問我是否同意。
+在我回覆「同意」之前，不要修改任何檔案。
+
+## 3. 進行修改
+遵守 .github/copilot-instructions.md 的所有規則，只改必要的檔案。
+
+## 4. 說明驗證方式
+告訴我：在瀏覽器打開 index.html 後，要做哪些操作、看到什麼結果，才代表真的修好了。
+
+## 5. 提供 commit 訊息
+給我一行 commit 訊息，格式為「fix: 一句話描述 (#issue 編號)」。
+不要自己執行 git commit 或 git push，由我來做。</pre></div>
+    </li>
+    <li><b>確認劇本叫得出來</b>：在 Chat 輸入框打 <code>/</code>。<b>你應該會看到</b>：清單裡有 <b>fix-issue</b>。
+      <p class="small">沒看到的話：確認路徑是 <code>.github/skills/fix-issue/SKILL.md</code>（大寫 SKILL）、有存檔，再用命令面板執行 <code>Developer: Reload Window</code>。</p>
+    </li>
+  </ol>
+
+  <ol class="steps" data-for="codex">
+    <li>在左側檔案總管按「<b>新增檔案</b>」，輸入完整路徑：
+      <div class="code"><pre>.agents/skills/fix-issue/SKILL.md</pre></div>
+      <p class="small">注意是 <code>.agents</code>（有 s），不是 <code>.codex</code>。資料夾名稱 <code>fix-issue</code> 必須和內容裡的 <code>name: fix-issue</code> 一模一樣。</p>
+    </li>
+    <li>貼上以下內容並存檔：
+      <div class="code"><p class="label">.agents/skills/fix-issue/SKILL.md</p><pre>---
+name: fix-issue
+description: 依照使用者貼上的 GitHub issue 內容，修正這個待辦清單 App。只在使用者明確呼叫 $fix-issue 時使用。
+---
+
+# 任務：修好一個 issue
+
+使用者會在 $fix-issue 後面貼上 issue 的內容。請嚴格依照下列順序執行，不要跳步。
+
+## 1. 摘要 issue
+用繁體中文說明：這是 bug 還是新功能？使用者遇到什麼問題？預期會改哪些檔案？
+
+## 2. 提出計畫並等待確認
+用條列式列出打算做的修改，然後停下來問我是否同意。
+在我回覆「同意」之前，不要修改任何檔案。
+
+## 3. 進行修改
+遵守 AGENTS.md 的所有規則，只改必要的檔案。
+
+## 4. 說明驗證方式
+告訴我：在瀏覽器打開 index.html 後，要做哪些操作、看到什麼結果，才代表真的修好了。
+
+## 5. 提供 commit 訊息
+給我一行 commit 訊息，格式為「fix: 一句話描述 (#issue 編號)」。
+不要自己執行 git commit 或 git push，由我來做。</pre></div>
+    </li>
+    <li><b>設定成只能手動呼叫</b>：再建立一個檔案（在 <code>fix-issue</code> 資料夾裡的 <code>agents</code> 資料夾）：
+      <div class="code"><pre>.agents/skills/fix-issue/agents/openai.yaml</pre></div>
+      貼上並存檔：
+      <div class="code"><p class="label">.agents/skills/fix-issue/agents/openai.yaml</p><pre>policy:
+  allow_implicit_invocation: false</pre></div>
+      <p class="small">這樣 Codex 不會自己決定使用這份劇本，只有你輸入 <code>$fix-issue</code> 時才會用。</p>
+    </li>
+    <li><b>確認劇本叫得出來</b>：在 Codex 輸入 <code>/new</code> 開新對話，再輸入 <code>$</code>。<b>你應該會看到</b>：清單裡有 <b>fix-issue</b>。按 <kbd>Esc</kbd> 或刪掉 <code>$</code> 先不送出。
+      <p class="small">沒看到的話：確認路徑和檔名（<code>SKILL.md</code> 大寫），然後 <code>/exit</code> 重新啟動 <code>codex</code>。也可以輸入 <code>/skills</code> 查看所有 skill。</p>
+    </li>
+  </ol>
+
+  <ol class="steps" data-for="claude">
+    <li>在左側檔案總管按「<b>新增檔案</b>」，輸入完整路徑：
+      <div class="code"><pre>.claude/skills/fix-issue/SKILL.md</pre></div>
+      <p class="small">資料夾名稱 <code>fix-issue</code> 就是指令名稱，要和內容裡的 <code>name: fix-issue</code> 一模一樣。</p>
+    </li>
+    <li>貼上以下內容並存檔：
+      <div class="code"><p class="label">.claude/skills/fix-issue/SKILL.md</p><pre>---
+name: fix-issue
+description: 依照使用者貼上的 GitHub issue 內容，修正這個待辦清單 App。
+argument-hint: [issue 編號、標題與內容]
+disable-model-invocation: true
+---
+
+# 任務：修好一個 issue
+
+要處理的 issue 內容如下：
+
+$ARGUMENTS
+
+請嚴格依照下列順序執行，不要跳步。
+
+## 1. 摘要 issue
+用繁體中文說明：這是 bug 還是新功能？使用者遇到什麼問題？預期會改哪些檔案？
+
+## 2. 提出計畫並等待確認
+用條列式列出打算做的修改，然後停下來問我是否同意。
+在我回覆「同意」之前，不要修改任何檔案。
+
+## 3. 進行修改
+遵守 CLAUDE.md 的所有規則，只改必要的檔案。
+
+## 4. 說明驗證方式
+告訴我：在瀏覽器打開 index.html 後，要做哪些操作、看到什麼結果，才代表真的修好了。
+
+## 5. 提供 commit 訊息
+給我一行 commit 訊息，格式為「fix: 一句話描述 (#issue 編號)」。
+不要自己執行 git commit 或 git push，由我來做。</pre></div>
+      <p class="small"><code>$ARGUMENTS</code> 會被換成你在 <code>/fix-issue</code> 後面輸入的內容；<code>disable-model-invocation: true</code> 讓它只能由你手動呼叫。</p>
+    </li>
+    <li><b>確認劇本叫得出來</b>：在 Claude Code 輸入 <code>/clear</code> 開新對話，再輸入 <code>/fix</code>。<b>你應該會看到</b>：選單裡有 <b>/fix-issue</b>。先刪掉不要送出。
+      <p class="small">沒看到的話：確認路徑和檔名（<code>SKILL.md</code> 大寫），然後 <code>/exit</code> 重新啟動。</p>
+    </li>
+  </ol>
+
+  <h3>C. 執行你的劇本 🎬 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>到你的 repo 頁面，點上方的 <b>Issues</b> 分頁，挑一個 issue 點進去。</li>
+    <li>記下它的<b>編號</b>（標題後面的 <code>#3</code> 之類），並複製它的<b>標題和內容</b>。</li>
+    <li>回到 <span data-for="copilot">VS Code，按 <b>＋</b> 開新對話（Agent 模式）</span><span data-for="codex">Codex，輸入 <code>/new</code> 開新對話</span><span data-for="claude">Claude Code，輸入 <code>/clear</code> 開新對話</span>，輸入 <code><span data-for="copilot claude">/fix-issue</span><span data-for="codex">$fix-issue</span></code>，按一下空白鍵，再貼上 issue 的內容。像這樣：
+      <div class="code"><pre class="prompt"><span data-for="copilot claude">/fix-issue</span><span data-for="codex">$fix-issue</span> #3 標題：（貼上 issue 標題）
+內容：（貼上 issue 內容）</pre></div>
+    </li>
+    <li><b>你應該會看到</b>：它先摘要 issue、列出計畫，然後<b>停下來問你同不同意</b>。看一下計畫合不合理，合理就回：
+      <div class="code"><pre class="prompt">同意，請開始</pre></div>
+    </li>
+    <li>它改完後<span data-for="copilot">按 <b>Keep</b>，</span>照它說的驗證方式到瀏覽器確認真的修好了。</li>
+    <li>用它給你的 commit 訊息存檔並推關（<span data-for="codex claude">在第二個終端機執行，</span>把引號裡換成它給的訊息）：
+      <div class="code"><pre>git add .
+git commit -m "fix: 它給你的描述 (#3)"
+git pull --rebase
+git push</pre></div>
+    </li>
+  </ol>
+  <div class="box tip">
+    <p class="title">🏆 停下來想一下你剛剛做了什麼</p>
+    <p>你寫了一份 Markdown 檔，然後打了一行指令。AI 就照著固定流程：讀需求、提計畫、等你同意、改程式、告訴你怎麼驗證。<b>這份劇本可以版控、可以 code review、整個團隊都能共用</b>，這就是 Agentic Workflow。</p>
+  </div>
+
+  <h3>D. 讓劇本自己讀 issue、自己開 PR <span class="tag bonus">加分題</span> <span class="tag hot">🔥 高耗用</span></h3>
+  <p>需要 Step 3 的 GitHub MCP 已經接好<span data-for="codex claude">，而且權杖有 Contents 和 Pull requests 的寫入權限</span>。開新對話，把編號和 repo 換成你的：</p>
+  <div class="code"><pre class="prompt">請使用 GitHub MCP 讀取 你的帳號/你的repo名稱 的 issue #3，然後照 fix-issue 劇本的步驟處理。
+在我同意計畫之後：
+1. 先執行 git switch -c fix/issue-3 建立分支
+2. 修改完成後 commit，並 git push -u origin fix/issue-3
+3. 用 GitHub MCP 建立 Pull Request（來源 fix/issue-3，目標 main），內文包含 Closes #3、修改內容條列、驗證步驟
+4. 最後把 PR 網址給我</pre></div>
+  <div class="box warn">
+    <p class="title">做完加分題，記得切回 main</p>
+    <p>它會把你留在 <code>fix/issue-3</code> 分支上。推關的檢查看的是 <code>main</code>，所以請執行 <code>git switch main</code> 切回來。</p>
+  </div>
+
+  <div class="check">
+    <p class="title">過關檢查</p>
+    <label><input type="checkbox" data-key="s4-instr"><span>規矩檔已建立：<span data-for="copilot"><code>.github/copilot-instructions.md</code></span><span data-for="codex"><code>AGENTS.md</code></span><span data-for="claude"><code>CLAUDE.md</code></span></span></label>
+    <label><input type="checkbox" data-key="s4-skill"><span>劇本已建立：<span data-for="copilot"><code>.github/skills/fix-issue/SKILL.md</code>，打 <code>/</code> 看得到 fix-issue</span><span data-for="codex"><code>.agents/skills/fix-issue/SKILL.md</code>，打 <code>$</code> 看得到 fix-issue</span><span data-for="claude"><code>.claude/skills/fix-issue/SKILL.md</code>，打 <code>/</code> 看得到 fix-issue</span></span></label>
+    <label><input type="checkbox" data-key="s4-run"><span>用劇本跑完一次：它有先問我同意，改完後我在瀏覽器驗證過</span></label>
+    <label><input type="checkbox" data-key="s4-push"><span>已 commit 並 push 到 <code>main</code></span></label>
+  </div>
+
+  <h4>出問題怎麼辦？</h4>
+  <div class="tablewrap"><table>
+    <thead><tr><th>狀況</th><th>怎麼辦</th></tr></thead>
+    <tbody>
+      <tr><td>叫不出 fix-issue</td><td>檢查路徑和檔名（<span data-for="copilot"><code>.github/skills/fix-issue/SKILL.md</code></span><span data-for="codex"><code>.agents/skills/fix-issue/SKILL.md</code></span><span data-for="claude"><code>.claude/skills/fix-issue/SKILL.md</code></span>）、開頭的 <code>---</code> 有沒有被刪掉，然後<span data-for="copilot">命令面板執行 <code>Developer: Reload Window</code></span><span data-for="codex claude"> <code>/exit</code> 重新啟動</span>。</td></tr>
+      <tr><td>它沒有停下來問我就直接改了</td><td><span data-for="copilot">按 <b>Undo</b> 或 Restore Checkpoint，</span><span data-for="claude">用 <code>/rewind</code> 還原，</span><span data-for="codex">用 <code>git restore .</code> 還原，</span>開新對話再跑一次。</td></tr>
+      <tr><td>它改到不該改的地方</td><td><span data-for="copilot">Restore Checkpoint；或 </span><span data-for="claude"><code>/rewind</code>；或 </span><code>git restore .</code>、<code>git clean -fd</code> 回到上次存檔。</td></tr>
+      <tr><td>push 時說沒有東西可以 commit</td><td>可能在加分題的分支上。執行 <code>git branch</code> 看目前在哪個分支（有 <code>*</code> 的那個），用 <code>git switch main</code> 切回來，舉手請助教協助把檔案帶回 main。</td></tr>
+      <tr><td>PR 開錯了</td><td>到 GitHub 上把 PR <b>Close</b> 即可，不影響推關。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="done-all" class="unit">
+  <h2>完成！回顧今天學到的</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>關卡</th><th>你學會的事</th><th>留在 repo 裡的東西</th></tr></thead>
+    <tbody>
+      <tr><td>Step 1</td><td>Agent：給目標，讓 AI 自己動手</td><td><code>index.html</code>、<code>styles.css</code>、<code>app.js</code></td></tr>
+      <tr><td>Step 2</td><td>多檔修改、先存檔、做壞了怎麼救</td><td>深色模式、篩選功能</td></tr>
+      <tr><td>Step 3</td><td>MCP：讓 AI 查外部資料</td><td><span data-for="copilot claude"><code>.mcp.json</code></span><span data-for="codex"><code>.codex/config.toml</code></span></td></tr>
+      <tr><td>Step 4</td><td>規矩 ＋ 劇本 ＝ 可重複的工作流程</td><td><span data-for="copilot"><code>.github/copilot-instructions.md</code>、<code>.github/skills/fix-issue/</code></span><span data-for="codex"><code>AGENTS.md</code>、<code>.agents/skills/fix-issue/</code></span><span data-for="claude"><code>CLAUDE.md</code>、<code>.claude/skills/fix-issue/</code></span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>三個工具對照總表</h3>
+  <div class="tablewrap"><table class="cmp">
+    <thead><tr><th>項目</th><th>GitHub Copilot</th><th>Codex CLI</th><th>Claude Code</th></tr></thead>
+    <tbody>
+      <tr><td>在哪裡用</td><td>VS Code Chat 面板</td><td>終端機 <code>codex</code></td><td>終端機 <code>claude</code></td></tr>
+      <tr><td>方案</td><td>有免費版</td><td>ChatGPT Plus 以上</td><td>Claude Pro 以上</td></tr>
+      <tr><td>規矩檔</td><td><code>.github/copilot-instructions.md</code>（也讀 <code>AGENTS.md</code>）</td><td><code>AGENTS.md</code></td><td><code>CLAUDE.md</code>（沒有 CLAUDE.md 時會讀 <code>AGENTS.md</code>）</td></tr>
+      <tr><td>劇本（Skill）</td><td><code>.github/skills/</code>，<code>/名稱</code></td><td><code>.agents/skills/</code>，<code>$名稱</code></td><td><code>.claude/skills/</code>，<code>/名稱</code></td></tr>
+      <tr><td>MCP 設定</td><td><code>.mcp.json</code></td><td><code>.codex/config.toml</code></td><td><code>.mcp.json</code></td></tr>
+      <tr><td>反悔</td><td>Restore Checkpoint、Keep／Undo</td><td>Git</td><td><code>/rewind</code></td></tr>
+      <tr><td>先規劃</td><td>Plan 模式</td><td><code>/plan</code></td><td>plan mode、<code>/plan</code></td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">想讓三個工具共用同一份規矩：寫在 <code>AGENTS.md</code>，Copilot 和 Codex 都會讀；Claude Code 在 <code>CLAUDE.md</code> 裡寫一行 <code>@AGENTS.md</code> 引用即可。</p>
+
+  <h3>回到自己的專案，可以從這三件事開始</h3>
+  <ol>
+    <li>放一份規矩檔，寫上技術限制和禁止事項。</li>
+    <li>動手前先 commit，養成「AI 改壞了也回得去」的習慣。</li>
+    <li>發現自己<b>同一段提示詞貼第三次</b>，就把它寫成 Skill。</li>
+  </ol>
+</section>
+</main>
+</div>
+
+
+<script>
+(() => {
+  // 複製按鈕
+  document.querySelectorAll('.code').forEach((box) => {
+    const pre = box.querySelector('pre');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy';
+    btn.textContent = '複製';
+    if (box.querySelector('.label')) btn.style.top = '30px';
+    btn.addEventListener('click', async () => {
+      const text = pre.innerText;
+      try { await navigator.clipboard.writeText(text); }
+      catch {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); ta.remove();
+      }
+      btn.textContent = '已複製'; btn.classList.add('done');
+      setTimeout(() => { btn.textContent = '複製'; btn.classList.remove('done'); }, 1500);
+    });
+    box.appendChild(btn);
+  });
+
+  // 過關勾選（存在瀏覽器）
+  const boxes = [...document.querySelectorAll('.check input[data-key]')];
+  const store = {
+    get(k) { try { return localStorage.getItem('simple-'+k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem('simple-'+k, v); } catch {} }
+  };
+  const update = () => {
+    const shown = boxes.filter((b) => b.closest('label').offsetParent !== null || b.closest('label').getClientRects().length);
+    const done = shown.filter((b) => b.checked).length;
+    document.getElementById('done').textContent = done;
+    document.getElementById('total').textContent = shown.length;
+    document.getElementById('bar').style.width = (shown.length ? done / shown.length * 100 : 0) + '%';
+  };
+  boxes.forEach((b) => {
+    b.checked = store.get('ws-check-' + b.dataset.key) === '1';
+    b.addEventListener('change', () => { store.set('ws-check-' + b.dataset.key, b.checked ? '1' : '0'); update(); });
+  });
+  update();
+
+  // Windows / macOS 分頁（全頁同步）
+  const guess = /Win/i.test(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent) ? 'win' : 'mac';
+  const setOS = (os) => {
+    document.querySelectorAll('.os-tabs').forEach((tabs) => {
+      tabs.querySelectorAll('button[data-os]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.os === os)));
+      tabs.querySelectorAll('.pane[data-os]').forEach((p) => { p.hidden = p.dataset.os !== os; });
+    });
+    store.set('ws-os', os);
+  };
+  document.querySelectorAll('.os-tabs button[data-os]').forEach((b) => b.addEventListener('click', () => setOS(b.dataset.os)));
+  setOS(store.get('ws-os') || guess);
+
+  // 工具切換（GitHub Copilot／Codex CLI／Claude Code）
+  const setTool = (tool) => {
+    document.body.dataset.tool = tool;
+    document.querySelectorAll('[data-tool-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.toolBtn === tool)));
+    store.set('ws-tool', tool);
+    update();
+  };
+  document.querySelectorAll('[data-tool-btn]').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.toolBtn)));
+  setTool(['copilot', 'codex', 'claude'].includes(store.get('ws-tool')) ? store.get('ws-tool') : 'copilot');
+
+  // 目錄跟著捲動標示目前位置
+  const links = [...document.querySelectorAll('.toc a[href^="#"]')];
+  const map = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        links.forEach((a) => a.classList.remove('active'));
+        map.get(e.target.id)?.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-10% 0px -80% 0px' });
+  document.querySelectorAll('main section[id]').forEach((s) => io.observe(s));
+})();
+</script>
+</body>
+</html>
