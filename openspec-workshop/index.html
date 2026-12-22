@@ -150,9 +150,9 @@ body[data-tool="copilot"] [data-for]:not([data-for~="copilot"]){display:none!imp
   <div class="tool-pick">
     <p class="title">先選你今天用的 AI 工具，整份講義的指令會跟著切換：</p>
     <div class="tool-switch big" role="group" aria-label="選擇工具">
-      <button type="button" data-tool-btn="claude"><b>Claude Code</b><span>指令：/opsx:propose</span></button>
+      <button type="button" data-tool-btn="claude"><b>Claude Code</b><span>指令：/openspec-propose</span></button>
       <button type="button" data-tool-btn="codex"><b>Codex CLI</b><span>指令：$openspec-propose</span></button>
-      <button type="button" data-tool-btn="copilot"><b>GitHub Copilot</b><span>指令：/opsx-propose</span></button>
+      <button type="button" data-tool-btn="copilot"><b>GitHub Copilot</b><span>指令：/openspec-propose</span></button>
     </div>
   </div>
   <div class="rule"></div>
@@ -190,14 +190,14 @@ body[data-tool="copilot"] [data-for]:not([data-for~="copilot"]){display:none!imp
 │       └── tasks.md       # 實作檢查清單 [ ]
 └── config.yaml            # 專案上下文與規則</pre></div>
   <p>基礎關卡會用到四個核心指令，形成一個循環（進階關卡再加 7 個延伸指令）：</p>
-  <div class="flow"><span><span data-cmd="propose">/opsx:propose</span></span><i>→ 審查、修改規格 →</i><span><span data-cmd="apply">/opsx:apply</span></span><i>→</i><span><span data-cmd="archive">/opsx:archive</span></span><i>→ 下一個變更</i></div>
+  <div class="flow"><span><span data-cmd="propose">/openspec-propose</span></span><i>→ 審查、修改規格 →</i><span><span data-cmd="apply">/openspec-apply-change</span></span><i>→</i><span><span data-cmd="archive">/openspec-archive-change</span></span><i>→ 下一個變更</i></div>
   <div class="tablewrap"><table>
     <thead><tr><th>指令</th><th>做什麼</th><th>結果</th></tr></thead>
     <tbody>
-      <tr><td><code data-cmd="explore">/opsx:explore</code></td><td>先聊、先調查，不產生任何檔案</td><td>想清楚要做什麼</td></tr>
-      <tr><td><code data-cmd="propose">/opsx:propose</code></td><td>建立變更資料夾，產生 proposal、specs、design、tasks</td><td>可審查的規格</td></tr>
-      <tr><td><code data-cmd="apply">/opsx:apply</code></td><td>照 tasks.md 逐項實作並打勾</td><td>程式碼</td></tr>
-      <tr><td><code data-cmd="archive">/opsx:archive</code></td><td>把增量規格合併進 <code>openspec/specs/</code>，變更移到 archive</td><td>更新後的真實來源</td></tr>
+      <tr><td><code data-cmd="explore">/openspec-explore</code></td><td>先聊、先調查，不產生任何檔案</td><td>想清楚要做什麼</td></tr>
+      <tr><td><code data-cmd="propose">/openspec-propose</code></td><td>建立變更資料夾，產生 proposal、specs、design、tasks</td><td>可審查的規格</td></tr>
+      <tr><td><code data-cmd="apply">/openspec-apply-change</code></td><td>照 tasks.md 逐項實作並打勾</td><td>程式碼</td></tr>
+      <tr><td><code data-cmd="archive">/openspec-archive-change</code></td><td>把增量規格合併進 <code>openspec/specs/</code>，變更移到 archive</td><td>更新後的真實來源</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -251,7 +251,7 @@ git config --global user.email "you@example.com"</pre></div>
     </ol>
     <div class="box warn">
       <p class="title">只能用 VS Code 等 IDE 的 Chat</p>
-      <p>OpenSpec 為 Copilot 產生的是 <code>.github/prompts/opsx-*.prompt.md</code>，只有 IDE 擴充套件（VS Code、JetBrains、Visual Studio）會把它們當成斜線指令。<b>Copilot CLI 目前不支援</b>。</p>
+      <p>OpenSpec 為 Copilot 產生的是 <code>.github/skills/openspec-*</code> 技能，請在 IDE 擴充套件（VS Code、JetBrains、Visual Studio）的 Chat 用斜線指令呼叫。</p>
     </div>
   </div>
 
@@ -435,7 +435,7 @@ git commit -m "init: 待辦清單起始版本"</pre></div>
     <p class="title">先懂這個觀念：init 做了兩件事</p>
     <ul>
       <li>在專案建立 <code>openspec/</code> 資料夾（specs、changes、config.yaml）。</li>
-      <li>替你選的 AI 工具安裝<b>技能（Skills）</b>和<b>斜線指令</b>，AI 才認得 <code data-cmd="propose">/opsx:propose</code> 這些指令。</li>
+      <li>替你選的 AI 工具安裝<b>技能（Skills）</b>和<b>斜線指令</b>，AI 才認得 <code data-cmd="propose">/openspec-propose</code> 這些指令。</li>
     </ul>
     <p><code>config.yaml</code> 的 <code>context</code> 會在<b>每次</b>產生產出物時送給 AI，是讓規格寫成繁體中文、符合技術限制的關鍵。</p>
   </div>
@@ -449,9 +449,9 @@ git commit -m "init: 待辦清單起始版本"</pre></div>
     <li><b>你應該會看到</b>左側檔案總管多了這些東西：
       <ul>
         <li><code>openspec/</code>：裡面有 <code>specs/</code>、<code>changes/</code>、<code>config.yaml</code></li>
-        <li data-for="claude"><code>.claude/skills/openspec-*</code> 和 <code>.claude/commands/opsx/</code></li>
+        <li data-for="claude"><code>.claude/skills/openspec-*</code>（技能，用 <code>/openspec-*</code> 呼叫，沒有 commands 資料夾）</li>
         <li data-for="codex"><code>.codex/skills/openspec-*</code>（技能）；指令檔放在全域的 <code>~/.codex/prompts/</code>，不在專案裡</li>
-        <li data-for="copilot"><code>.github/skills/openspec-*</code> 和 <code>.github/prompts/opsx-*.prompt.md</code></li>
+        <li data-for="copilot"><code>.github/skills/openspec-*</code>（技能，用 <code>/openspec-*</code> 呼叫，沒有 prompts 資料夾）</li>
       </ul>
     </li>
     <li>確認 CLI 看得到這個專案（目前還沒有任何變更）：
@@ -488,13 +488,13 @@ rules:
       <div class="code"><pre>claude --permission-mode default</pre></div>
       <p class="small"><code>--permission-mode default</code> 讓 Claude 改檔前先問你，適合學習。第一次在這個資料夾啟動時選<b>信任</b>。</p>
     </li>
-    <li data-for="claude">輸入 <code>/opsx</code>（先不要按 Enter）。<b>你應該會看到</b>選單出現 <code>/opsx:propose</code>、<code>/opsx:explore</code>、<code>/opsx:apply</code>、<code>/opsx:archive</code>。按 <kbd>Esc</kbd> 清掉。</li>
+    <li data-for="claude">輸入 <code>/openspec</code>（先不要按 Enter）。<b>你應該會看到</b>選單出現 <code>/openspec-propose</code>、<code>/openspec-explore</code>、<code>/openspec-apply-change</code>、<code>/openspec-archive-change</code>。按 <kbd>Esc</kbd> 清掉。</li>
     <li data-for="codex">在內建終端機啟動 Codex（已經開著的話先 <code>/exit</code> 再重開），選<b>信任</b>這個資料夾：
       <div class="code"><pre>codex</pre></div>
     </li>
     <li data-for="codex">輸入 <code>$openspec</code>（先不要按 Enter）。<b>你應該會看到</b>技能選單出現 <code>openspec-propose</code>、<code>openspec-explore</code>、<code>openspec-apply-change</code>、<code>openspec-archive-change</code>。按 <kbd>Esc</kbd> 清掉。</li>
     <li data-for="copilot">按 <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd>（macOS：<kbd>⌘</kbd><kbd>⇧</kbd><kbd>P</kbd>），執行 <b>Developer: Reload Window</b> 重新載入 VS Code。</li>
-    <li data-for="copilot">打開 Chat，模式切到 <b>Agent</b>，在輸入框輸入 <code>/opsx</code>。<b>你應該會看到</b>選單出現 <code>/opsx-propose</code>、<code>/opsx-explore</code>、<code>/opsx-apply</code>、<code>/opsx-archive</code>。</li>
+    <li data-for="copilot">打開 Chat，模式切到 <b>Agent</b>，在輸入框輸入 <code>/openspec</code>。<b>你應該會看到</b>選單出現 <code>/openspec-propose</code>、<code>/openspec-explore</code>、<code>/openspec-apply-change</code>、<code>/openspec-archive-change</code>。</li>
   </ol>
 
   <p>存檔：</p>
@@ -505,7 +505,7 @@ git commit -m "step 1: 初始化 OpenSpec 並設定專案上下文"</pre></div>
     <p class="title">過關檢查</p>
     <label><input type="checkbox" data-key="s1-dir"><span>專案裡有 <code>openspec/specs/</code>、<code>openspec/changes/</code>、<code>openspec/config.yaml</code></span></label>
     <label><input type="checkbox" data-key="s1-config"><span><code>config.yaml</code> 已換成講義的 context 和 rules</span></label>
-    <label><input type="checkbox" data-key="s1-cmd"><span>在 AI 工具裡打得出 <code data-cmd="propose">/opsx:propose</code> 等指令</span></label>
+    <label><input type="checkbox" data-key="s1-cmd"><span>在 AI 工具裡打得出 <code data-cmd="propose">/openspec-propose</code> 等指令</span></label>
   </div>
 
   <h4>出問題怎麼辦？</h4>
@@ -538,7 +538,7 @@ git commit -m "step 1: 初始化 OpenSpec 並設定專案上下文"</pre></div>
   <ol class="steps">
     <li>開一個新對話：<span data-for="claude">輸入 <code>/clear</code>。</span><span data-for="codex">輸入 <code>/new</code>。</span><span data-for="copilot">按 Chat 面板上方的 <b>＋</b>，確認模式是 <b>Agent</b>。</span></li>
     <li>複製下面整段貼上，按 <kbd>Enter</kbd>：
-      <div class="code"><pre class="prompt"><span data-cmd="propose">/opsx:propose</span> add-dark-mode
+      <div class="code"><pre class="prompt"><span data-cmd="propose">/openspec-propose</span> add-dark-mode
 幫待辦清單加上深色模式：
 - 頁面右上角放一個切換按鈕，在淺色和深色之間切換
 - 記住使用者的選擇，重新整理後維持
@@ -633,7 +633,7 @@ git commit -m "step 2: 提出 add-dark-mode 變更並審查規格"</pre></div>
   <ol class="steps">
     <li>開一個新對話：<span data-for="claude">輸入 <code>/clear</code>。</span><span data-for="codex">輸入 <code>/new</code>。</span><span data-for="copilot">按 Chat 面板上方的 <b>＋</b>，確認模式是 <b>Agent</b>。</span></li>
     <li>貼上：
-      <div class="code"><pre class="prompt"><span data-cmd="apply">/opsx:apply</span> add-dark-mode</pre></div>
+      <div class="code"><pre class="prompt"><span data-cmd="apply">/openspec-apply-change</span> add-dark-mode</pre></div>
     </li>
     <li><b>看它工作，同時打開 <code>tasks.md</code></b>。<b>你應該會看到</b>任務一項一項被打勾，<code>styles.css</code>、<code>app.js</code>、<code>index.html</code> 跟著被修改。
       <span data-for="claude">每次改檔都會先問你；嫌一直問，可以選「這次對話中都允許修改」。</span>
@@ -671,7 +671,7 @@ git commit -m "step 3: 依規格實作深色模式"</pre></div>
     <thead><tr><th>狀況</th><th>怎麼辦</th></tr></thead>
     <tbody>
       <tr><td>出現 "Change not found"</td><td>名稱打錯了。執行 <code>openspec list</code> 看正確名稱，再 apply 一次。</td></tr>
-      <tr><td>做到一半中斷了</td><td>再執行一次 <code><span data-cmd="apply">/opsx:apply</span> add-dark-mode</code>，它會從沒打勾的任務繼續。</td></tr>
+      <tr><td>做到一半中斷了</td><td>再執行一次 <code><span data-cmd="apply">/openspec-apply-change</span> add-dark-mode</code>，它會從沒打勾的任務繼續。</td></tr>
       <tr><td>改得一團亂，想整個重來</td><td><code>git restore index.html styles.css app.js</code>，把 <code>tasks.md</code> 的 <code>[x]</code> 改回 <code>[ ]</code>，開新對話再 apply。</td></tr>
       <tr><td>做的東西和規格不一樣，但你覺得這樣比較好</td><td>那就<b>先改規格</b>，讓規格和程式一致，再繼續。規格是真實來源。</td></tr>
     </tbody>
@@ -695,7 +695,7 @@ git commit -m "step 3: 依規格實作深色模式"</pre></div>
   <h3>A. 歸檔 <span class="tag basic">基本題</span></h3>
   <ol class="steps">
     <li>在同一個對話（或新對話）貼上：
-      <div class="code"><pre class="prompt"><span data-cmd="archive">/opsx:archive</span> add-dark-mode</pre></div>
+      <div class="code"><pre class="prompt"><span data-cmd="archive">/openspec-archive-change</span> add-dark-mode</pre></div>
     </li>
     <li>它會檢查產出物與任務，然後問要不要把增量規格同步到主規格，回答 <b>Yes</b>。<b>你應該會看到</b>類似：
       <div class="code"><pre class="out">✓ Synced specs to openspec/specs/ui/spec.md
@@ -735,21 +735,21 @@ git commit -m "step 4: 歸檔 add-dark-mode，規格併入主規格"</pre></div>
     <ul>
       <li>現在主規格已經寫著「在淺色和深色之間切換」。如果要改成三段，正確的增量是 <code>## MODIFIED Requirements</code>：用新版本<b>取代</b>舊需求。</li>
       <li>歸檔時，MODIFIED 會取代主規格裡的同名需求；REMOVED 會刪掉；ADDED 會加到最後。</li>
-      <li>需求還沒想清楚時，先用 <code data-cmd="explore">/opsx:explore</code> 聊，它<b>不會產生任何檔案</b>。</li>
+      <li>需求還沒想清楚時，先用 <code data-cmd="explore">/openspec-explore</code> 聊，它<b>不會產生任何檔案</b>。</li>
     </ul>
   </div>
 
   <h3>A. 先探索，再提案 <span class="tag basic">基本題</span></h3>
   <ol class="steps">
     <li>開新對話<span data-for="claude">（<code>/clear</code>）</span><span data-for="codex">（<code>/new</code>）</span><span data-for="copilot">（按 <b>＋</b>，Agent 模式）</span>，貼上：
-      <div class="code"><pre class="prompt"><span data-cmd="explore">/opsx:explore</span> 我想把主題切換改成三段：淺色、深色、跟隨系統。
+      <div class="code"><pre class="prompt"><span data-cmd="explore">/openspec-explore</span> 我想把主題切換改成三段：淺色、深色、跟隨系統。
 請先讀 openspec/specs 裡現有的規格和目前的程式，告訴我：
 1. 哪些既有需求會被改到
 2. 介面上用一顆按鈕循環切換，還是三個選項，各有什麼優缺點
 先不要建立任何檔案。</pre></div>
     </li>
     <li>看完它的分析，選一個方案，然後貼上（把「三個選項」換成你選的）：
-      <div class="code"><pre class="prompt"><span data-cmd="propose">/opsx:propose</span> theme-three-way
+      <div class="code"><pre class="prompt"><span data-cmd="propose">/openspec-propose</span> theme-three-way
 依剛剛的討論，把主題切換改成淺色／深色／跟隨系統三段，介面用三個選項。
 這是修改既有行為，請在規格中用 MODIFIED 取代原本的需求。</pre></div>
     </li>
@@ -760,8 +760,8 @@ git commit -m "step 4: 歸檔 add-dark-mode，規格併入主規格"</pre></div>
 
   <h3>B. 實作、驗收、歸檔 <span class="tag basic">基本題</span></h3>
   <ol class="steps">
-    <li>開新對話，貼上 <code><span data-cmd="apply">/opsx:apply</span> theme-three-way</code>，完成後打開網頁照規格驗收三種模式。</li>
-    <li>貼上 <code><span data-cmd="archive">/opsx:archive</span> theme-three-way</code>，同步時回答 Yes。</li>
+    <li>開新對話，貼上 <code><span data-cmd="apply">/openspec-apply-change</span> theme-three-way</code>，完成後打開網頁照規格驗收三種模式。</li>
+    <li>貼上 <code><span data-cmd="archive">/openspec-archive-change</span> theme-three-way</code>，同步時回答 Yes。</li>
     <li>看主規格到底被改了什麼：
       <div class="code"><pre>git diff -- openspec/specs</pre></div>
       <b>你應該會看到</b>原本「淺色和深色之間切換」的需求被<b>改寫</b>，而不是多出一條重複的需求。
@@ -773,14 +773,14 @@ git commit -m "step 5: 主題改為三段並更新主規格"</pre></div>
   </ol>
 
   <h3>C. 歸檔前先做健康檢查：verify <span class="tag bonus">加分題</span> <span class="tag hot">🔥 高耗用</span></h3>
-  <p><code data-cmd="verify">/opsx:verify</code> 會從<b>完整性、正確性、一致性</b>三個面向，比對程式和規格是否相符。它屬於擴展流程，預設沒有安裝，要先打開（Step 6 會一次打開所有延伸指令，已經做過 Step 6 的話可以跳過這兩步）：</p>
+  <p><code data-cmd="verify">/openspec-verify-change</code> 會從<b>完整性、正確性、一致性</b>三個面向，比對程式和規格是否相符。它屬於擴展流程，預設沒有安裝，要先打開（Step 6 會一次打開所有延伸指令，已經做過 Step 6 的話可以跳過這兩步）：</p>
   <ol class="steps">
     <li>在終端機執行，依選單把工作流程加上 <b>verify</b>（也可以順便加上 new、continue、ff）：
       <div class="code"><pre>openspec config profile
 openspec update</pre></div>
     </li>
     <li><span data-for="claude">重開 Claude Code。</span><span data-for="codex">重開 Codex。</span><span data-for="copilot">執行 <b>Developer: Reload Window</b>。</span>下次做新變更時，在 archive 之前先執行：
-      <div class="code"><pre class="prompt"><span data-cmd="verify">/opsx:verify</span> 變更名稱</pre></div>
+      <div class="code"><pre class="prompt"><span data-cmd="verify">/openspec-verify-change</span> 變更名稱</pre></div>
       <p class="small">報告的 Critical 是一定要修的；Warning 不會擋住歸檔，但值得看一下。</p>
     </li>
   </ol>
@@ -801,9 +801,9 @@ openspec update</pre></div>
     <thead><tr><th>關卡</th><th>新指令</th><th>什麼時候用</th></tr></thead>
     <tbody>
       <tr><td>Step 6</td><td>（設定）</td><td>讓 AI 工具看得到更多指令</td></tr>
-      <tr><td>Step 7</td><td><code data-cmd="new">/opsx:new</code>、<code data-cmd="continue">/opsx:continue</code></td><td>想一份一份審查產出物的複雜變更</td></tr>
-      <tr><td>Step 8</td><td><code data-cmd="ff">/opsx:ff</code>、<code data-cmd="verify">/opsx:verify</code></td><td>需求清楚、要快速推進；歸檔前做品質檢查</td></tr>
-      <tr><td>Step 9</td><td><code data-cmd="sync">/opsx:sync</code>、<code data-cmd="bulkarchive">/opsx:bulk-archive</code></td><td>同時進行多個變更，最後一次歸檔</td></tr>
+      <tr><td>Step 7</td><td><code data-cmd="new">/openspec-new-change</code>、<code data-cmd="continue">/openspec-continue-change</code></td><td>想一份一份審查產出物的複雜變更</td></tr>
+      <tr><td>Step 8</td><td><code data-cmd="ff">/openspec-ff-change</code>、<code data-cmd="verify">/openspec-verify-change</code></td><td>需求清楚、要快速推進；歸檔前做品質檢查</td></tr>
+      <tr><td>Step 9</td><td><code data-cmd="sync">/openspec-sync-specs</code>、<code data-cmd="bulkarchive">/openspec-bulk-archive-change</code></td><td>同時進行多個變更，最後一次歸檔</td></tr>
     </tbody>
   </table></div>
   <div class="box tip">
@@ -820,8 +820,8 @@ openspec update</pre></div>
   <div class="lecture">
     <p class="title">先懂這個觀念：兩種設定檔（Profile）</p>
     <ul>
-      <li><b>核心（Core）</b>：新安裝的預設，只裝 4 個指令：<code data-cmd="propose">/opsx:propose</code>、<code data-cmd="explore">/opsx:explore</code>、<code data-cmd="apply">/opsx:apply</code>、<code data-cmd="archive">/opsx:archive</code>。</li>
-      <li><b>擴展（Expanded）</b>：再加 7 個延伸指令：<code>new</code>、<code>continue</code>、<code>ff</code>、<code>verify</code>、<code>sync</code>、<code>bulk-archive</code>、<code>onboard</code>，共 11 個。</li>
+      <li><b>核心（Core）</b>：新安裝的預設，只裝 4 個指令：<code data-cmd="propose">/openspec-propose</code>、<code data-cmd="explore">/openspec-explore</code>、<code data-cmd="apply">/openspec-apply-change</code>、<code data-cmd="archive">/openspec-archive-change</code>。</li>
+      <li><b>擴展（Expanded）</b>：再加 7 個延伸指令：<code>new</code>、<code>continue</code>、<code>ff</code>、<code>verify</code>、<code>sync</code>、<code>bulk-archive</code>、<code>update</code>，共 11 個。</li>
       <li>OpenSpec <b>只安裝你選的流程</b>，AI 工具才不會被一堆用不到的指令塞滿。切換方式是兩步：<code>openspec config profile</code>（選）→ <code>openspec update</code>（重新產生檔案）。</li>
     </ul>
   </div>
@@ -832,7 +832,7 @@ openspec update</pre></div>
       <div class="code"><pre>openspec config profile</pre></div>
     </li>
     <li>它會先顯示目前狀態的摘要，再問你要改什麼。選 <b>Change workflows only</b>（只變更工作流程）；如果選單有「交付方式（delivery）」相關問題，保持預設即可。</li>
-    <li>在工作流程清單中，用方向鍵移動、<kbd>Space</kbd> 勾選，<b>把全部都勾起來</b>：<code>propose</code>、<code>explore</code>、<code>apply</code>、<code>archive</code>、<code>new</code>、<code>continue</code>、<code>ff</code>、<code>verify</code>、<code>sync</code>、<code>bulk-archive</code>、<code>onboard</code>，按 <kbd>Enter</kbd> 確認。</li>
+    <li>在工作流程清單中，用方向鍵移動、<kbd>Space</kbd> 勾選，<b>把全部都勾起來</b>：<code>propose</code>、<code>explore</code>、<code>apply</code>、<code>archive</code>、<code>new</code>、<code>continue</code>、<code>ff</code>、<code>verify</code>、<code>sync</code>、<code>bulk-archive</code>、<code>update</code>，按 <kbd>Enter</kbd> 確認。</li>
     <li>把設定套用到這個專案，重新產生技能與指令檔：
       <div class="code"><pre>openspec update</pre></div>
     </li>
@@ -841,20 +841,20 @@ openspec update</pre></div>
 
   <h3>B. 重新載入，確認指令出現了 <span class="tag basic">基本題</span></h3>
   <ol class="steps">
-    <li data-for="claude">重開 Claude Code（<code>/exit</code> 後再執行 <code>claude --permission-mode default</code>），輸入 <code>/opsx</code>（先不要按 Enter）。</li>
+    <li data-for="claude">重開 Claude Code（<code>/exit</code> 後再執行 <code>claude --permission-mode default</code>），輸入 <code>/openspec</code>（先不要按 Enter）。</li>
     <li data-for="codex">重開 Codex（<code>/exit</code> 後再執行 <code>codex</code>），輸入 <code>$openspec</code>（先不要按 Enter）。</li>
-    <li data-for="copilot">按 <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd>（macOS：<kbd>⌘</kbd><kbd>⇧</kbd><kbd>P</kbd>），執行 <b>Developer: Reload Window</b>，然後在 Agent 模式的 Chat 輸入 <code>/opsx</code>。</li>
+    <li data-for="copilot">按 <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd>（macOS：<kbd>⌘</kbd><kbd>⇧</kbd><kbd>P</kbd>），執行 <b>Developer: Reload Window</b>，然後在 Agent 模式的 Chat 輸入 <code>/openspec</code>。</li>
     <li><b>你應該會看到</b>選單從 4 個變成 <b>11 個</b>：
-      <div class="code"><pre class="out" data-for="claude">/opsx:propose      /opsx:explore      /opsx:apply        /opsx:archive
-/opsx:new          /opsx:continue     /opsx:ff           /opsx:verify
-/opsx:sync         /opsx:bulk-archive /opsx:onboard</pre><pre class="out" data-for="codex">openspec-propose          openspec-explore        openspec-apply-change   openspec-archive-change
+      <div class="code"><pre class="out" data-for="claude">/openspec-propose      /openspec-explore      /openspec-apply-change        /openspec-archive-change
+/openspec-new-change          /openspec-continue-change     /openspec-ff-change           /openspec-verify-change
+/openspec-sync-specs         /openspec-bulk-archive-change /openspec-update-change</pre><pre class="out" data-for="codex">openspec-propose          openspec-explore        openspec-apply-change   openspec-archive-change
 openspec-new-change       openspec-continue-change  openspec-ff-change    openspec-verify-change
-openspec-sync-specs       openspec-bulk-archive-change  openspec-onboard</pre><pre class="out" data-for="copilot">/opsx-propose      /opsx-explore      /opsx-apply        /opsx-archive
-/opsx-new          /opsx-continue     /opsx-ff           /opsx-verify
-/opsx-sync         /opsx-bulk-archive /opsx-onboard</pre></div>
+openspec-sync-specs       openspec-bulk-archive-change  openspec-update-change</pre><pre class="out" data-for="copilot">/openspec-propose      /openspec-explore      /openspec-apply-change        /openspec-archive-change
+/openspec-new-change          /openspec-continue-change     /openspec-ff-change           /openspec-verify-change
+/openspec-sync-specs         /openspec-bulk-archive-change /openspec-update-change</pre></div>
       按 <kbd>Esc</kbd> 清掉。
     </li>
-    <li>也看一下檔案多了什麼：<span data-for="claude"><code>.claude/commands/opsx/</code> 裡多了 7 個檔案、<code>.claude/skills/</code> 多了 7 個 <code>openspec-*</code> 資料夾。</span><span data-for="codex"><code>.codex/skills/</code> 多了 7 個 <code>openspec-*</code> 資料夾。</span><span data-for="copilot"><code>.github/prompts/</code> 多了 7 個 <code>opsx-*.prompt.md</code>、<code>.github/skills/</code> 多了 7 個 <code>openspec-*</code> 資料夾。</span></li>
+    <li>也看一下檔案多了什麼：<span data-for="claude"><code>.claude/skills/</code> 多了 7 個 <code>openspec-*</code> 資料夾。</span><span data-for="codex"><code>.codex/skills/</code> 多了 7 個 <code>openspec-*</code> 資料夾。</span><span data-for="copilot"><code>.github/skills/</code> 多了 7 個 <code>openspec-*</code> 資料夾。</span></li>
   </ol>
 
   <p>存檔：</p>
@@ -864,7 +864,7 @@ git commit -m "step 6: 開啟 OpenSpec 延伸指令"</pre></div>
   <div class="check">
     <p class="title">過關檢查</p>
     <label><input type="checkbox" data-key="s6-update"><span>執行過 <code>openspec config profile</code> 並勾選全部工作流程，再執行 <code>openspec update</code></span></label>
-    <label><input type="checkbox" data-key="s6-cmds"><span>AI 工具的選單看得到 <code data-cmd="new">/opsx:new</code>、<code data-cmd="ff">/opsx:ff</code>、<code data-cmd="bulkarchive">/opsx:bulk-archive</code> 等共 11 個指令</span></label>
+    <label><input type="checkbox" data-key="s6-cmds"><span>AI 工具的選單看得到 <code data-cmd="new">/openspec-new-change</code>、<code data-cmd="ff">/openspec-ff-change</code>、<code data-cmd="bulkarchive">/openspec-bulk-archive-change</code> 等共 11 個指令</span></label>
   </div>
 
   <h4>出問題怎麼辦？</h4>
@@ -886,8 +886,8 @@ git commit -m "step 6: 開啟 OpenSpec 延伸指令"</pre></div>
   <div class="lecture">
     <p class="title">先懂這個觀念：propose 其實是 new ＋ ff 的合體</p>
     <ul>
-      <li><code data-cmd="new">/opsx:new</code> 只建立變更資料夾和 <code>.openspec.yaml</code>，<b>一個產出物都還沒寫</b>。</li>
-      <li><code data-cmd="continue">/opsx:continue</code> <b>每次只建立一個</b>產出物，而且只會建立「相依都完成、已就緒」的那一個。順序是 proposal →（specs、design）→ tasks。</li>
+      <li><code data-cmd="new">/openspec-new-change</code> 只建立變更資料夾和 <code>.openspec.yaml</code>，<b>一個產出物都還沒寫</b>。</li>
+      <li><code data-cmd="continue">/openspec-continue-change</code> <b>每次只建立一個</b>產出物，而且只會建立「相依都完成、已就緒」的那一個。順序是 proposal →（specs、design）→ tasks。</li>
       <li>兩次 continue 之間，你可以<b>手動修改</b>剛產生的檔案，下一個產出物會讀你改過的版本。這就是「逐步審查、逐步修正」。</li>
     </ul>
     <div class="tablewrap"><table>
@@ -904,7 +904,7 @@ git commit -m "step 6: 開啟 OpenSpec 延伸指令"</pre></div>
   <ol class="steps">
     <li>開一個新對話：<span data-for="claude">輸入 <code>/clear</code>。</span><span data-for="codex">輸入 <code>/new</code>。</span><span data-for="copilot">按 Chat 面板上方的 <b>＋</b>，確認模式是 <b>Agent</b>。</span></li>
     <li>貼上：
-      <div class="code"><pre class="prompt"><span data-cmd="new">/opsx:new</span> add-task-filter
+      <div class="code"><pre class="prompt"><span data-cmd="new">/openspec-new-change</span> add-task-filter
 幫待辦清單加上篩選功能：
 - 清單上方有三個選項：全部、未完成、已完成
 - 預設顯示「全部」
@@ -923,7 +923,7 @@ Ready to create: proposal</pre></div>
 
   <h3>B. 逐步建立，中間插手修改 <span class="tag basic">基本題</span></h3>
   <ol class="steps">
-    <li>貼上 <code data-cmd="continue">/opsx:continue</code>。它會建立 <code>proposal.md</code>，並說明現在有哪些產出物就緒了。</li>
+    <li>貼上 <code data-cmd="continue">/openspec-continue-change</code>。它會建立 <code>proposal.md</code>，並說明現在有哪些產出物就緒了。</li>
     <li><b>先不要再 continue。</b>讓 AI 針對剛產生的提案追問你，把想不清楚的地方問出來：
       <div class="code"><pre class="prompt">/grill-me 請讀 openspec/changes/add-task-filter/proposal.md，
 針對這份提案的範圍、邊界情況和沒說清楚的地方，一次問我一個問題，直到沒有疑點為止。
@@ -935,12 +935,12 @@ Ready to create: proposal</pre></div>
 篩選狀態只記在 localStorage，不用 URL 參數。</pre></div>
       <p class="small">內容依你剛才的回答調整。重點是示範「人工介入」：你改了提案，後面的產出物都要照你改過的版本寫。</p>
     </li>
-    <li>貼上 <code data-cmd="continue">/opsx:continue</code>。<b>你應該會看到</b>它讀了你改過的 proposal，建立 <code>specs/…/spec.md</code>。再執行一次狀態檢查：
+    <li>貼上 <code data-cmd="continue">/openspec-continue-change</code>。<b>你應該會看到</b>它讀了你改過的 proposal，建立 <code>specs/…/spec.md</code>。再執行一次狀態檢查：
       <div class="code"><pre>openspec status --change add-task-filter</pre></div>
       <b>你應該會看到</b> proposal、specs 完成，design 就緒，tasks 還是 blocked。
     </li>
     <li>打開 <code>spec.md</code>，確認你在追問中決定「不做」的東西（例如搜尋、排序）<b>沒有</b>被偷加進需求裡。</li>
-    <li>再貼兩次 <code data-cmd="continue">/opsx:continue</code>，依序建立 <code>design.md</code> 和 <code>tasks.md</code>。最後一次它會說所有規劃產出物都完成了。
+    <li>再貼兩次 <code data-cmd="continue">/openspec-continue-change</code>，依序建立 <code>design.md</code> 和 <code>tasks.md</code>。最後一次它會說所有規劃產出物都完成了。
       <div class="code"><pre>openspec status --change add-task-filter
 openspec validate add-task-filter</pre></div>
       <b>你應該會看到</b>四個產出物都打勾、驗證沒有錯誤。
@@ -955,10 +955,10 @@ openspec validate add-task-filter</pre></div>
   <h3>C. 實作、驗收、歸檔 <span class="tag basic">基本題</span></h3>
   <ol class="steps">
     <li>開新對話<span data-for="claude">（<code>/clear</code>）</span><span data-for="codex">（<code>/new</code>）</span><span data-for="copilot">（按 <b>＋</b>，Agent 模式）</span>，貼上：
-      <div class="code"><pre class="prompt"><span data-cmd="apply">/opsx:apply</span> add-task-filter</pre></div>
+      <div class="code"><pre class="prompt"><span data-cmd="apply">/openspec-apply-change</span> add-task-filter</pre></div>
     </li>
     <li>打開網頁，照 spec 的情境驗收：三個篩選都能用、重新整理後維持、沒有多出搜尋或排序。</li>
-    <li>貼上 <code><span data-cmd="archive">/opsx:archive</span> add-task-filter</code>，同步時回答 Yes。</li>
+    <li>貼上 <code><span data-cmd="archive">/openspec-archive-change</span> add-task-filter</code>，同步時回答 Yes。</li>
     <li>存檔：
       <div class="code"><pre>git add .
 git commit -m "step 7: 用 new 與 continue 逐步建立並完成 add-task-filter"</pre></div>
@@ -967,8 +967,8 @@ git commit -m "step 7: 用 new 與 continue 逐步建立並完成 add-task-filte
 
   <div class="check">
     <p class="title">過關檢查</p>
-    <label><input type="checkbox" data-key="s7-new"><span>執行 <code data-cmd="new">/opsx:new</code> 後，資料夾裡一開始還沒有 proposal.md</span></label>
-    <label><input type="checkbox" data-key="s7-step"><span>用 <code data-cmd="continue">/opsx:continue</code> 一次建一個產出物，共 4 次，並在中間用 <code>openspec status</code> 看過 blocked 狀態</span></label>
+    <label><input type="checkbox" data-key="s7-new"><span>執行 <code data-cmd="new">/openspec-new-change</code> 後，資料夾裡一開始還沒有 proposal.md</span></label>
+    <label><input type="checkbox" data-key="s7-step"><span>用 <code data-cmd="continue">/openspec-continue-change</code> 一次建一個產出物，共 4 次，並在中間用 <code>openspec status</code> 看過 blocked 狀態</span></label>
     <label><input type="checkbox" data-key="s7-edit"><span>用 /grill-me 追問過提案、補寫進 proposal，後面的規格沒有出現你排除的功能</span></label>
     <label><input type="checkbox" data-key="s7-done"><span>篩選功能可用，且已歸檔（<code>openspec list</code> 沒有進行中的變更）</span></label>
   </div>
@@ -993,8 +993,8 @@ git commit -m "step 7: 用 new 與 continue 逐步建立並完成 add-task-filte
   <div class="lecture">
     <p class="title">先懂這個觀念：快轉前進，歸檔前把關</p>
     <ul>
-      <li><code data-cmd="ff">/opsx:ff</code>（fast-forward）<b>一次產生全部規劃產出物</b>，依相依順序一份讀完再寫下一份。和 propose 的差別：它接在 <code data-cmd="new">/opsx:new</code> 之後，你可以先決定名稱與範圍。</li>
-      <li><code data-cmd="verify">/opsx:verify</code> 從三個面向比對「程式」和「規格」：
+      <li><code data-cmd="ff">/openspec-ff-change</code>（fast-forward）<b>一次產生全部規劃產出物</b>，依相依順序一份讀完再寫下一份。和 propose 的差別：它接在 <code data-cmd="new">/openspec-new-change</code> 之後，你可以先決定名稱與範圍。</li>
+      <li><code data-cmd="verify">/openspec-verify-change</code> 從三個面向比對「程式」和「規格」：
         <ul>
           <li><b>完整性</b>：任務都完成了嗎？每個需求、每個情境都有實作嗎？</li>
           <li><b>正確性</b>：實作符合規格的意圖嗎？邊界情況、錯誤狀態處理了嗎？</li>
@@ -1008,14 +1008,14 @@ git commit -m "step 7: 用 new 與 continue 逐步建立並完成 add-task-filte
   <h3>A. 快轉建立規劃 <span class="tag basic">基本題</span></h3>
   <ol class="steps">
     <li>開新對話<span data-for="claude">（<code>/clear</code>）</span><span data-for="codex">（<code>/new</code>）</span><span data-for="copilot">（按 <b>＋</b>，Agent 模式）</span>，貼上：
-      <div class="code"><pre class="prompt"><span data-cmd="new">/opsx:new</span> add-clear-completed
+      <div class="code"><pre class="prompt"><span data-cmd="new">/openspec-new-change</span> add-clear-completed
 幫待辦清單加上「清除已完成」功能：
 - 清單下方放一顆「清除已完成」按鈕
 - 按下後，一次刪除所有已完成的待辦
 - 沒有已完成的待辦時，按鈕不可按</pre></div>
     </li>
     <li>它說下一個就緒的是 proposal 後，直接快轉：
-      <div class="code"><pre class="prompt"><span data-cmd="ff">/opsx:ff</span></pre></div>
+      <div class="code"><pre class="prompt"><span data-cmd="ff">/openspec-ff-change</span></pre></div>
     </li>
     <li><b>你應該會看到</b>它依序建立四份產出物，最後說可以 apply 了。對照 Step 7：同樣的結果，這次一個指令就完成。
       <div class="code"><pre>openspec validate add-clear-completed</pre></div>
@@ -1024,7 +1024,7 @@ git commit -m "step 7: 用 new 與 continue 逐步建立並完成 add-task-filte
 
   <h3>B. 實作 <span class="tag basic">基本題</span></h3>
   <ol class="steps">
-    <li>開新對話，貼上 <code><span data-cmd="apply">/opsx:apply</span> add-clear-completed</code>。</li>
+    <li>開新對話，貼上 <code><span data-cmd="apply">/openspec-apply-change</span> add-clear-completed</code>。</li>
     <li>在網頁上勾幾個待辦，按「清除已完成」，確認只有已勾選的被刪掉、沒勾選的還在。</li>
     <li>存檔（這時<b>還不要歸檔</b>）：
       <div class="code"><pre>git add .
@@ -1035,7 +1035,7 @@ git commit -m "step 8: 實作 add-clear-completed（尚未歸檔）"</pre></div>
   <h3>C. 驗證實作品質 <span class="tag basic">基本題</span> <span class="tag hot">🔥 高耗用</span></h3>
   <ol class="steps">
     <li>開新對話，貼上：
-      <div class="code"><pre class="prompt"><span data-cmd="verify">/opsx:verify</span> add-clear-completed</pre></div>
+      <div class="code"><pre class="prompt"><span data-cmd="verify">/openspec-verify-change</span> add-clear-completed</pre></div>
     </li>
     <li><b>你應該會看到</b>類似這樣的報告（內容每個人不同）：
       <div class="code"><pre class="out">Verifying add-clear-completed...
@@ -1055,7 +1055,7 @@ Recommendations:
 - **WHEN** 使用者查看「清除已完成」按鈕
 - **THEN** 按鈕文字顯示「清除已完成（2）」</pre></div>
     </li>
-    <li>再執行一次 <code><span data-cmd="verify">/opsx:verify</span> add-clear-completed</code>。<b>你應該會看到</b>這次回報<b>規格裡有情境，程式裡找不到對應的實作</b>。</li>
+    <li>再執行一次 <code><span data-cmd="verify">/openspec-verify-change</span> add-clear-completed</code>。<b>你應該會看到</b>這次回報<b>規格裡有情境，程式裡找不到對應的實作</b>。</li>
     <li>選一種處理方式：
       <ul>
         <li>真的要這功能：回 AI「請依規格補上『按鈕顯示已完成數量』的實作，並在 tasks.md 補一項任務」。</li>
@@ -1065,13 +1065,13 @@ Recommendations:
   </ol>
 
   <h3>E. 歸檔 <span class="tag basic">基本題</span></h3>
-  <p>verify 沒有 Critical 後，貼上 <code><span data-cmd="archive">/opsx:archive</span> add-clear-completed</code>，同步時回答 Yes。</p>
+  <p>verify 沒有 Critical 後，貼上 <code><span data-cmd="archive">/openspec-archive-change</span> add-clear-completed</code>，同步時回答 Yes。</p>
   <div class="code"><pre>git add .
 git commit -m "step 8: 驗證並歸檔 add-clear-completed"</pre></div>
 
   <div class="check">
     <p class="title">過關檢查</p>
-    <label><input type="checkbox" data-key="s8-ff"><span>只用 <code data-cmd="new">/opsx:new</code> ＋ <code data-cmd="ff">/opsx:ff</code>，就產生了完整的四份產出物</span></label>
+    <label><input type="checkbox" data-key="s8-ff"><span>只用 <code data-cmd="new">/openspec-new-change</code> ＋ <code data-cmd="ff">/openspec-ff-change</code>，就產生了完整的四份產出物</span></label>
     <label><input type="checkbox" data-key="s8-works"><span>「清除已完成」只刪掉已勾選的項目</span></label>
     <label><input type="checkbox" data-key="s8-verify"><span>看過 verify 的報告，能說出完整性、正確性、一致性各檢查什麼</span></label>
     <label><input type="checkbox" data-key="s8-archive"><span>沒有 Critical 後歸檔，<code>openspec list</code> 沒有進行中的變更</span></label>
@@ -1081,7 +1081,7 @@ git commit -m "step 8: 驗證並歸檔 add-clear-completed"</pre></div>
   <div class="tablewrap"><table>
     <thead><tr><th>狀況</th><th>怎麼辦</th></tr></thead>
     <tbody>
-      <tr><td><code>ff</code> 沒有反應或說找不到變更</td><td>確認 <code>new</code> 已建立資料夾（<code>openspec list</code>），或在指令後面加變更名稱：<code data-cmd="ff">/opsx:ff</code> add-clear-completed。</td></tr>
+      <tr><td><code>ff</code> 沒有反應或說找不到變更</td><td>確認 <code>new</code> 已建立資料夾（<code>openspec list</code>），或在指令後面加變更名稱：<code data-cmd="ff">/openspec-ff-change</code> add-clear-completed。</td></tr>
       <tr><td>verify 報了很多 Warning，不知道哪些重要</td><td>請 AI：「依嚴重程度排序，只列出會影響使用者行為的項目」。</td></tr>
       <tr><td>verify 每次結果不太一樣</td><td>正常，它是 AI 在搜尋程式碼找證據。Critical 項目看出處（檔案與行數）是否站得住腳再決定要不要修。</td></tr>
       <tr><td>額度吃緊</td><td>D 是加分題，可以跳過；verify 只要在重要變更歸檔前跑一次就夠。</td></tr>
@@ -1098,8 +1098,8 @@ git commit -m "step 8: 驗證並歸檔 add-clear-completed"</pre></div>
     <p class="title">先懂這個觀念：變更是各自獨立的資料夾</p>
     <ul>
       <li>真實工作常常<b>同時有好幾件事</b>。每個變更都是 <code>openspec/changes/</code> 底下獨立的資料夾，互不干擾；用 <code>apply 變更名稱</code> 就能切換。</li>
-      <li><code data-cmd="sync">/opsx:sync</code>：把變更裡的增量規格<b>智慧合併</b>進主規格，但<b>不歸檔</b>，變更仍在進行中。適合長期變更，想讓其他人先看到新規格。</li>
-      <li><code data-cmd="bulkarchive">/opsx:bulk-archive</code>：一次歸檔多個已完成的變更。如果它們改到同一份規格，會先<b>偵測衝突</b>、檢查實際程式來決定怎麼合，再依時間順序歸檔。</li>
+      <li><code data-cmd="sync">/openspec-sync-specs</code>：把變更裡的增量規格<b>智慧合併</b>進主規格，但<b>不歸檔</b>，變更仍在進行中。適合長期變更，想讓其他人先看到新規格。</li>
+      <li><code data-cmd="bulkarchive">/openspec-bulk-archive-change</code>：一次歸檔多個已完成的變更。如果它們改到同一份規格，會先<b>偵測衝突</b>、檢查實際程式來決定怎麼合，再依時間順序歸檔。</li>
     </ul>
   </div>
 
@@ -1110,16 +1110,16 @@ git commit -m "step 8: 驗證並歸檔 add-clear-completed"</pre></div>
       記下待辦清單相關的那個領域名稱（例如 <code>todo-list</code>）。下面兩個變更的規格<b>要放在同一個領域</b>，這樣才會產生衝突可以練習。
     </li>
     <li>貼上第一個變更：
-      <div class="code"><pre class="prompt"><span data-cmd="new">/opsx:new</span> add-empty-state
+      <div class="code"><pre class="prompt"><span data-cmd="new">/openspec-new-change</span> add-empty-state
 清單沒有任何待辦時，在清單位置顯示提示文字「目前沒有待辦事項」，有待辦時不顯示。
 規格請放在 openspec/specs 已有的待辦清單領域，用 ADDED 新增需求。</pre></div>
-      接著貼 <code data-cmd="ff">/opsx:ff</code>。
+      接著貼 <code data-cmd="ff">/openspec-ff-change</code>。
     </li>
     <li>同一個對話，貼上第二個變更：
-      <div class="code"><pre class="prompt"><span data-cmd="new">/opsx:new</span> limit-todo-length
+      <div class="code"><pre class="prompt"><span data-cmd="new">/openspec-new-change</span> limit-todo-length
 新增待辦時，文字超過 50 個字就不新增，並在輸入框下方顯示「最多 50 個字」。
 規格請放在 openspec/specs 已有的待辦清單領域，用 ADDED 新增需求。</pre></div>
-      接著貼 <code data-cmd="ff">/opsx:ff</code>。若它問你要處理哪個變更，回答 <code>limit-todo-length</code>。
+      接著貼 <code data-cmd="ff">/openspec-ff-change</code>。若它問你要處理哪個變更，回答 <code>limit-todo-length</code>。
     </li>
     <li>確認兩個變更同時存在：
       <div class="code"><pre>openspec list</pre></div>
@@ -1129,8 +1129,8 @@ git commit -m "step 8: 驗證並歸檔 add-clear-completed"</pre></div>
 
   <h3>B. 各自實作，指名切換 <span class="tag basic">基本題</span></h3>
   <ol class="steps">
-    <li>開新對話，貼上 <code><span data-cmd="apply">/opsx:apply</span> add-empty-state</code>，完成後驗收（把所有待辦刪光，看有沒有提示文字）。</li>
-    <li>再開新對話，貼上 <code><span data-cmd="apply">/opsx:apply</span> limit-todo-length</code>，完成後驗收（貼上 51 個字試試）。</li>
+    <li>開新對話，貼上 <code><span data-cmd="apply">/openspec-apply-change</span> add-empty-state</code>，完成後驗收（把所有待辦刪光，看有沒有提示文字）。</li>
+    <li>再開新對話，貼上 <code><span data-cmd="apply">/openspec-apply-change</span> limit-todo-length</code>，完成後驗收（貼上 51 個字試試）。</li>
     <li>存檔：
       <div class="code"><pre>git add .
 git commit -m "step 9: 並行實作 add-empty-state 與 limit-todo-length（尚未歸檔）"</pre></div>
@@ -1144,7 +1144,7 @@ git commit -m "step 9: 並行實作 add-empty-state 與 limit-todo-length（尚�
   <h3>C. 先把其中一個同步進主規格 <span class="tag basic">基本題</span></h3>
   <ol class="steps">
     <li>貼上：
-      <div class="code"><pre class="prompt"><span data-cmd="sync">/opsx:sync</span> add-empty-state</pre></div>
+      <div class="code"><pre class="prompt"><span data-cmd="sync">/openspec-sync-specs</span> add-empty-state</pre></div>
     </li>
     <li>看主規格多了什麼，以及變更還在不在：
       <div class="code"><pre>git diff -- openspec/specs
@@ -1156,7 +1156,7 @@ openspec list</pre></div>
   <h3>D. 批次歸檔 <span class="tag basic">基本題</span></h3>
   <ol class="steps">
     <li>貼上：
-      <div class="code"><pre class="prompt"><span data-cmd="bulkarchive">/opsx:bulk-archive</span></pre></div>
+      <div class="code"><pre class="prompt"><span data-cmd="bulkarchive">/openspec-bulk-archive-change</span></pre></div>
     </li>
     <li><b>你應該會看到</b>類似這樣的過程（它會列出所有已完成的變更、檢查衝突、依時間順序歸檔）：
       <div class="code"><pre class="out">Found 2 completed changes:
@@ -1184,8 +1184,8 @@ git commit -m "step 9: 批次歸檔並行變更"</pre></div>
   <div class="check">
     <p class="title">過關檢查</p>
     <label><input type="checkbox" data-key="s9-two"><span><code>openspec list</code> 同時看過兩個進行中的變更</span></label>
-    <label><input type="checkbox" data-key="s9-sync"><span><code data-cmd="sync">/opsx:sync</code> 後主規格有新需求，而且變更仍在進行中</span></label>
-    <label><input type="checkbox" data-key="s9-bulk"><span><code data-cmd="bulkarchive">/opsx:bulk-archive</code> 一次歸檔兩個變更</span></label>
+    <label><input type="checkbox" data-key="s9-sync"><span><code data-cmd="sync">/openspec-sync-specs</code> 後主規格有新需求，而且變更仍在進行中</span></label>
+    <label><input type="checkbox" data-key="s9-bulk"><span><code data-cmd="bulkarchive">/openspec-bulk-archive-change</code> 一次歸檔兩個變更</span></label>
     <label><input type="checkbox" data-key="s9-nodup"><span>主規格裡兩個新需求都在，沒有重複或遺失</span></label>
   </div>
 
@@ -1223,19 +1223,19 @@ git commit -m "step 9: 批次歸檔並行變更"</pre></div>
     <thead><tr><th>項目</th><th>Claude Code</th><th>Codex CLI</th><th>GitHub Copilot（IDE）</th></tr></thead>
     <tbody>
       <tr><td>init 的工具 ID</td><td><code>claude</code></td><td><code>codex</code></td><td><code>github-copilot</code></td></tr>
-      <tr><td>提案</td><td><code>/opsx:propose</code></td><td><code>$openspec-propose</code></td><td><code>/opsx-propose</code></td></tr>
-      <tr><td>探索</td><td><code>/opsx:explore</code></td><td><code>$openspec-explore</code></td><td><code>/opsx-explore</code></td></tr>
-      <tr><td>實作</td><td><code>/opsx:apply</code></td><td><code>$openspec-apply-change</code></td><td><code>/opsx-apply</code></td></tr>
-      <tr><td>歸檔</td><td><code>/opsx:archive</code></td><td><code>$openspec-archive-change</code></td><td><code>/opsx-archive</code></td></tr>
-      <tr><td>建立框架</td><td><code>/opsx:new</code></td><td><code>$openspec-new-change</code></td><td><code>/opsx-new</code></td></tr>
-      <tr><td>逐步建立</td><td><code>/opsx:continue</code></td><td><code>$openspec-continue-change</code></td><td><code>/opsx-continue</code></td></tr>
-      <tr><td>快轉</td><td><code>/opsx:ff</code></td><td><code>$openspec-ff-change</code></td><td><code>/opsx-ff</code></td></tr>
-      <tr><td>驗證</td><td><code>/opsx:verify</code></td><td><code>$openspec-verify-change</code></td><td><code>/opsx-verify</code></td></tr>
-      <tr><td>同步規格</td><td><code>/opsx:sync</code></td><td><code>$openspec-sync-specs</code></td><td><code>/opsx-sync</code></td></tr>
-      <tr><td>批次歸檔</td><td><code>/opsx:bulk-archive</code></td><td><code>$openspec-bulk-archive-change</code></td><td><code>/opsx-bulk-archive</code></td></tr>
-      <tr><td>互動式教學</td><td><code>/opsx:onboard</code></td><td><code>$openspec-onboard</code></td><td><code>/opsx-onboard</code></td></tr>
+      <tr><td>提案</td><td><code>/openspec-propose</code></td><td><code>$openspec-propose</code></td><td><code>/openspec-propose</code></td></tr>
+      <tr><td>探索</td><td><code>/openspec-explore</code></td><td><code>$openspec-explore</code></td><td><code>/openspec-explore</code></td></tr>
+      <tr><td>實作</td><td><code>/openspec-apply-change</code></td><td><code>$openspec-apply-change</code></td><td><code>/openspec-apply-change</code></td></tr>
+      <tr><td>歸檔</td><td><code>/openspec-archive-change</code></td><td><code>$openspec-archive-change</code></td><td><code>/openspec-archive-change</code></td></tr>
+      <tr><td>建立框架</td><td><code>/openspec-new-change</code></td><td><code>$openspec-new-change</code></td><td><code>/openspec-new-change</code></td></tr>
+      <tr><td>逐步建立</td><td><code>/openspec-continue-change</code></td><td><code>$openspec-continue-change</code></td><td><code>/openspec-continue-change</code></td></tr>
+      <tr><td>快轉</td><td><code>/openspec-ff-change</code></td><td><code>$openspec-ff-change</code></td><td><code>/openspec-ff-change</code></td></tr>
+      <tr><td>驗證</td><td><code>/openspec-verify-change</code></td><td><code>$openspec-verify-change</code></td><td><code>/openspec-verify-change</code></td></tr>
+      <tr><td>同步規格</td><td><code>/openspec-sync-specs</code></td><td><code>$openspec-sync-specs</code></td><td><code>/openspec-sync-specs</code></td></tr>
+      <tr><td>批次歸檔</td><td><code>/openspec-bulk-archive-change</code></td><td><code>$openspec-bulk-archive-change</code></td><td><code>/openspec-bulk-archive-change</code></td></tr>
+      <tr><td>修訂規劃</td><td><code>/openspec-update-change</code></td><td><code>$openspec-update-change</code></td><td><code>/openspec-update-change</code></td></tr>
       <tr><td>開新對話</td><td><code>/clear</code></td><td><code>/new</code></td><td>Chat 面板的 ＋</td></tr>
-      <tr><td>安裝位置</td><td><code>.claude/skills/</code>、<code>.claude/commands/opsx/</code></td><td><code>.codex/skills/</code>、<code>~/.codex/prompts/</code></td><td><code>.github/skills/</code>、<code>.github/prompts/</code></td></tr>
+      <tr><td>安裝位置</td><td><code>.claude/skills/</code></td><td><code>.codex/skills/</code>、<code>~/.codex/prompts/</code></td><td><code>.github/skills/</code></td></tr>
     </tbody>
   </table></div>
 
@@ -1257,7 +1257,7 @@ git commit -m "step 9: 批次歸檔並行變更"</pre></div>
     <li>在專案根目錄 <code>openspec init</code>，把技術棧和禁止事項寫進 <code>config.yaml</code> 的 context。</li>
     <li>下一個功能不要直接叫 AI 寫，先 propose，<b>花五分鐘讀規格</b>再 apply。</li>
     <li>每個變更都 archive，並把 <code>openspec/</code> 一起 commit，讓規格跟著程式碼長大。</li>
-    <li>需求不明確的大變更用 <code data-cmd="new">/opsx:new</code> ＋ <code data-cmd="continue">/opsx:continue</code> 逐步審查；歸檔前用 <code data-cmd="verify">/opsx:verify</code> 把關。</li>
+    <li>需求不明確的大變更用 <code data-cmd="new">/openspec-new-change</code> ＋ <code data-cmd="continue">/openspec-continue-change</code> 逐步審查；歸檔前用 <code data-cmd="verify">/openspec-verify-change</code> 把關。</li>
   </ol>
 </section>
 </main>
@@ -1273,9 +1273,9 @@ git commit -m "step 9: 批次歸檔並行變更"</pre></div>
 
   // 依工具切換的指令文字
   const COMMANDS = {
-    claude: { tool: 'claude', propose: '/opsx:propose', explore: '/opsx:explore', apply: '/opsx:apply', archive: '/opsx:archive', verify: '/opsx:verify', new: '/opsx:new', continue: '/opsx:continue', ff: '/opsx:ff', sync: '/opsx:sync', bulkarchive: '/opsx:bulk-archive', onboard: '/opsx:onboard' },
-    codex: { tool: 'codex', propose: '$openspec-propose', explore: '$openspec-explore', apply: '$openspec-apply-change', archive: '$openspec-archive-change', verify: '$openspec-verify-change', new: '$openspec-new-change', continue: '$openspec-continue-change', ff: '$openspec-ff-change', sync: '$openspec-sync-specs', bulkarchive: '$openspec-bulk-archive-change', onboard: '$openspec-onboard' },
-    copilot: { tool: 'github-copilot', propose: '/opsx-propose', explore: '/opsx-explore', apply: '/opsx-apply', archive: '/opsx-archive', verify: '/opsx-verify', new: '/opsx-new', continue: '/opsx-continue', ff: '/opsx-ff', sync: '/opsx-sync', bulkarchive: '/opsx-bulk-archive', onboard: '/opsx-onboard' }
+    claude: { tool: 'claude', propose: '/openspec-propose', explore: '/openspec-explore', apply: '/openspec-apply-change', archive: '/openspec-archive-change', verify: '/openspec-verify-change', new: '/openspec-new-change', continue: '/openspec-continue-change', ff: '/openspec-ff-change', sync: '/openspec-sync-specs', bulkarchive: '/openspec-bulk-archive-change', update: '/openspec-update-change' },
+    codex: { tool: 'codex', propose: '$openspec-propose', explore: '$openspec-explore', apply: '$openspec-apply-change', archive: '$openspec-archive-change', verify: '$openspec-verify-change', new: '$openspec-new-change', continue: '$openspec-continue-change', ff: '$openspec-ff-change', sync: '$openspec-sync-specs', bulkarchive: '$openspec-bulk-archive-change', update: '$openspec-update-change' },
+    copilot: { tool: 'github-copilot', propose: '/openspec-propose', explore: '/openspec-explore', apply: '/openspec-apply-change', archive: '/openspec-archive-change', verify: '/openspec-verify-change', new: '/openspec-new-change', continue: '/openspec-continue-change', ff: '/openspec-ff-change', sync: '/openspec-sync-specs', bulkarchive: '/openspec-bulk-archive-change', update: '/openspec-update-change' }
   };
 
   // 複製按鈕
