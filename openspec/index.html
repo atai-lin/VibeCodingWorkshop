@@ -1,0 +1,1356 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>OpenSpec 入門 Workshop：先寫規格，再讓 AI 動手</title>
+<style>
+:root{--paper:#ffffff;--ink:#1f2937;--muted:#6b7280;--accent:#2563eb;--accent2:#0d9488;--line:#e5e7eb;--panel:#f8fafc;--soft:#eef2f7;--warn:#b45309;--warn-bg:#fffbeb;--hot:#be123c;--hot-bg:#fff1f2;--ok:#047857;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:16px;line-height:1.75}
+a{color:var(--accent)}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
+nav.toc{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);background:var(--panel);padding:28px 18px 40px}
+.toc .brand{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--accent);margin:0 0 4px}
+.toc .brand-sub{font-size:12px;color:var(--muted);margin:0 0 18px}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:1px 0}
+.toc a{display:block;padding:5px 10px;border-radius:7px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.45}
+.toc a:hover{background:var(--soft)}
+.toc a.active{background:#dbeafe;color:#1e40af;font-weight:600}
+.toc a:has(.min){display:flex;justify-content:space-between;gap:8px}
+.toc .min{color:var(--muted);font-size:12px;font-weight:400;flex-shrink:0}
+.toc .group{font-size:11px;letter-spacing:.08em;color:var(--muted);margin:16px 10px 4px;font-weight:600}
+.progress{margin:20px 10px 0;font-size:13px;color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--accent2);transition:width .3s}
+main{padding:48px 56px 120px;max-width:920px}
+header.hero h1{font-size:34px;line-height:1.25;letter-spacing:-.02em;margin:0 0 8px}
+header.hero .kicker{color:var(--accent);font-weight:600;letter-spacing:.08em;font-size:14px;margin:0 0 10px}
+header.hero p.lead{font-size:17px;color:#374151;margin:10px 0 0}
+.rule{height:3px;width:48px;background:var(--accent);margin:18px 0 0}
+section.unit{padding-top:28px;margin-top:40px;border-top:1px solid var(--line)}
+h2{font-size:26px;line-height:1.35;letter-spacing:-.015em;margin:0 0 6px}
+h2 .no{color:var(--accent);margin-right:.35em}
+h3{font-size:19px;margin:30px 0 8px;color:#111827}
+h4{font-size:16px;margin:20px 0 6px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:#374151;white-space:nowrap}
+.tag.basic{background:#ecfdf5;border-color:#a7f3d0;color:var(--ok)}
+.tag.bonus{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+.tag.hot{background:var(--hot-bg);border-color:#fecdd3;color:var(--hot)}
+p{margin:.6em 0}
+ul,ol{padding-left:1.4em;margin:.5em 0 1em}
+li{margin:.3em 0}
+code{font-family:var(--mono);font-size:.88em;background:var(--soft);color:#be185d;padding:.12em .38em;border-radius:4px;overflow-wrap:anywhere}
+.code{position:relative;margin:10px 0 16px}
+.code .label{font:600 12px var(--mono);color:var(--muted);margin:0 0 4px}
+pre{margin:0;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;overflow:auto;font:13.5px/1.6 var(--mono);tab-size:2;white-space:pre}
+pre.prompt{background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe;white-space:pre-wrap;font-family:inherit;font-size:15px;line-height:1.75}
+pre.out{background:#f8fafc;color:#334155;border:1px dashed #cbd5e1}
+.copy{position:absolute;top:8px;right:8px;font:600 12px inherit;font-family:inherit;padding:4px 10px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer;opacity:.92}
+.copy:hover{opacity:1;border-color:var(--accent);color:var(--accent)}
+.copy.done{border-color:var(--ok);color:var(--ok)}
+.box{border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:16px 0;background:var(--panel)}
+.box > :first-child{margin-top:0}.box > :last-child{margin-bottom:0}
+.box.warn{background:var(--warn-bg);border-color:#fde68a}
+.box.warn .title{color:var(--warn)}
+.box.hot{background:var(--hot-bg);border-color:#fecdd3}
+.box.hot .title{color:var(--hot)}
+.box.tip .title{color:var(--accent2)}
+.box .title{font-weight:700;margin:0 0 4px}
+.lecture{border-left:3px solid var(--accent);background:#f8fafc;padding:10px 16px;margin:12px 0;border-radius:0 8px 8px 0}
+.lecture .title{font-weight:700;color:var(--accent);margin:0 0 2px;font-size:14px}
+.lecture ul{margin:.2em 0}
+.check{border:1px solid #a7f3d0;background:#f0fdf4;border-radius:10px;padding:12px 18px;margin:18px 0}
+.check .title{font-weight:700;color:var(--ok);margin:0 0 6px}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:3px 0;cursor:pointer}
+.check input{margin-top:6px;width:17px;height:17px;accent-color:var(--ok);flex-shrink:0}
+.check label:has(input:checked) span{color:var(--muted);text-decoration:line-through}
+table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:650;color:#374151}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0 18px}
+.tablewrap table{margin:0}
+.tablewrap tr:last-child td{border-bottom:0}
+.lecture .tablewrap{background:#fff}
+.os-tabs{margin:12px 0 16px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.os-tabs .tabbar{display:flex;background:var(--soft);border-bottom:1px solid var(--line)}
+.os-tabs .tabbar button{font:inherit;font-size:14px;padding:7px 16px;border:0;background:transparent;cursor:pointer;color:var(--muted)}
+.os-tabs .tabbar button[aria-selected="true"]{background:#fff;color:var(--accent);font-weight:650;box-shadow:inset 0 -2px 0 var(--accent)}
+.os-tabs .pane{padding:4px 14px 2px}
+.os-tabs .pane[hidden]{display:none}
+.steps{counter-reset:s;list-style:none;padding-left:0}
+.steps > li{counter-increment:s;position:relative;padding-left:40px;margin:14px 0}
+.steps > li::before{content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.cmp td:first-child{font-weight:600;white-space:nowrap}
+.small{font-size:13.5px;color:var(--muted)}
+kbd{font:12px var(--mono);border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:4px;padding:1px 5px;background:#fff}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 14px;font-size:14px}
+.flow span{padding:4px 10px;border-radius:999px;background:#fff;border:1px solid #bfdbfe;color:#1e3a8a;font-weight:600}
+.flow i{font-style:normal;color:var(--muted)}
+body[data-tool="claude"] [data-for]:not([data-for~="claude"]),
+body[data-tool="codex"] [data-for]:not([data-for~="codex"]),
+body[data-tool="copilot"] [data-for]:not([data-for~="copilot"]){display:none!important}
+.tool-switch{display:flex;gap:4px;background:#e2e8f0;padding:3px;border-radius:9px;margin:0 0 16px}
+.tool-switch button{flex:1;font:inherit;font-size:12.5px;line-height:1.3;padding:6px 4px;border:0;border-radius:7px;background:transparent;color:#475569;cursor:pointer}
+.tool-switch button[aria-pressed="true"]{background:#fff;color:var(--accent);font-weight:700;box-shadow:0 1px 3px #0f172a22}
+.tool-pick{margin:22px 0 0;padding:16px 18px;border:1px solid #bfdbfe;background:#eff6ff;border-radius:12px}
+.tool-pick .title{font-weight:700;margin:0 0 10px;color:#1e3a8a}
+.tool-switch.big{margin:0;background:#dbeafe}
+.tool-switch.big button{padding:10px 8px;display:flex;flex-direction:column;gap:2px;font-size:15px}
+.tool-switch.big button span{font-size:12px;color:var(--muted);font-weight:400}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}header.hero h1{font-size:27px}nav.toc{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:28px 20px 80px}}
+@media print{nav.toc,.copy{display:none}.layout{display:block}main{max-width:none;padding:0}pre{white-space:pre-wrap}section.unit{break-before:page}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="目錄">
+  <p class="brand">OpenSpec 入門</p>
+  <p class="brand-sub">規格驅動開發 Workshop（含進階延伸指令）</p>
+  <div class="tool-switch" role="group" aria-label="選擇工具">
+    <button type="button" data-tool-btn="claude">Claude Code</button>
+    <button type="button" data-tool-btn="codex">Codex CLI</button>
+    <button type="button" data-tool-btn="copilot">GitHub Copilot</button>
+  </div>
+  <ol>
+    <li><a href="#how">怎麼使用這份講義</a></li>
+    <li><a href="#idea">五分鐘看懂 OpenSpec</a></li>
+    <li><a href="#prep">開始前的準備</a></li>
+    <li><a href="#project">建立練習專案</a></li>
+  </ol>
+  <p class="group">五個關卡</p>
+  <ol>
+    <li><a href="#s1">Step 1｜初始化 OpenSpec</a></li>
+    <li><a href="#s2">Step 2｜Propose 先寫規格</a></li>
+    <li><a href="#s3">Step 3｜Apply 照規格實作</a></li>
+    <li><a href="#s4">Step 4｜Archive 歸檔</a></li>
+    <li><a href="#s5">Step 5｜修改既有規格</a></li>
+  </ol>
+  <p class="group">進階關卡：延伸指令</p>
+  <ol>
+    <li><a href="#adv">進階關卡總覽</a></li>
+    <li><a href="#s6">Step 6｜顯示更多指令</a></li>
+    <li><a href="#s7">Step 7｜New ＋ Continue</a></li>
+    <li><a href="#s8">Step 8｜FF ＋ Verify</a></li>
+    <li><a href="#s9">Step 9｜Sync ＋ Bulk-Archive</a></li>
+    <li><a href="#done-all">完成！回顧</a></li>
+  </ol>
+  <div class="progress">過關進度 <b id="done">0</b> / <span id="total">0</span><div class="bar"><span id="bar"></span></div></div>
+</nav>
+
+<main>
+<header class="hero">
+  <p class="kicker">讓 AI 先對齊「要做什麼」，再動手寫程式</p>
+  <h1>OpenSpec 入門 Workshop：先寫規格，再讓 AI 動手</h1>
+  <p class="lead">你會在一個小小的待辦清單網頁上，完整走一次 OpenSpec 的循環：初始化 → 用 propose 產生提案與規格 → 審查、修改規格 → 用 apply 照規格實作 → 用 archive 把規格合併進專案。最後再改一次既有功能，親眼看到「規格跟著程式一起長大」。<b>進階關卡</b>再帶你打開延伸指令：new／continue 逐步審查、ff 快轉、verify 驗證、sync／bulk-archive 並行變更，。</p>
+  <div class="tool-pick">
+    <p class="title">先選你今天用的 AI 工具，整份講義的指令會跟著切換：</p>
+    <div class="tool-switch big" role="group" aria-label="選擇工具">
+      <button type="button" data-tool-btn="claude"><b>Claude Code</b><span>指令：/opsx:propose</span></button>
+      <button type="button" data-tool-btn="codex"><b>Codex CLI</b><span>指令：$openspec-propose</span></button>
+      <button type="button" data-tool-btn="copilot"><b>GitHub Copilot</b><span>指令：/opsx-propose</span></button>
+    </div>
+  </div>
+  <div class="rule"></div>
+</header>
+
+<section id="how" class="unit">
+  <h2>怎麼使用這份講義</h2>
+  <ul>
+    <li><b>先在上方選工具</b>：Claude Code、Codex CLI 或 GitHub Copilot。OpenSpec 的觀念與檔案三個工具完全相同，只有<b>呼叫指令的寫法</b>和少數操作不同。</li>
+    <li><b>每一步都有編號</b>，照順序做。看到「<b>你應該會看到</b>」時，對一下畫面，對了再往下。</li>
+    <li><b>藍底區塊是給 AI 的提示詞</b>、<b>深色區塊是終端機指令或檔案內容</b>，右上角都有「複製」按鈕，直接複製最不容易出錯。虛線框是<b>輸出範例</b>，不用複製。</li>
+    <li><b>過關檢查</b>：每關最後的綠色勾選框，打勾會記在瀏覽器裡，左側目錄下方會顯示進度。</li>
+    <li><span class="tag basic">基本題</span> 每個人都要做；<span class="tag bonus">加分題</span> 有餘力再做；<span class="tag hot">🔥 高耗用</span> 會用掉較多額度，可以跳過。</li>
+    <li><b>兩段式課程</b>：Step 1～5 是基礎（只用 4 個核心指令）；Step 6～9 是進階，要先在 Step 6 打開延伸指令，建議基礎五關完成後再做。</li>
+    <li><b>AI 的輸出每次都不一樣</b>：檔名、需求名稱、任務數量和講義範例不同是正常的，重點是結構對不對。</li>
+  </ul>
+</section>
+
+<section id="idea" class="unit">
+  <h2>五分鐘看懂 OpenSpec</h2>
+  <div class="lecture">
+    <p class="title">問題：需求只活在聊天紀錄裡</p>
+    <p>直接叫 AI「幫我加深色模式」，它會自己腦補細節：要不要記住選擇？要不要跟隨系統？做完你才發現不是你要的。對話一長、換個工作階段，上次講好的事情也全忘了。</p>
+    <p><b>OpenSpec 的做法</b>：在寫程式前，先讓 AI 把需求寫成一份<b>可以審查的規格</b>，你們對齊之後才實作；做完後，規格會合併回專案，成為下一次變更的依據。</p>
+  </div>
+  <p>它在專案裡放一個 <code>openspec/</code> 資料夾，分成兩層：</p>
+  <div class="code"><pre class="out">openspec/
+├── specs/                 # 真實來源：系統「現在」的行為
+│   └── &lt;領域&gt;/spec.md
+├── changes/               # 進行中的變更，一個變更一個資料夾
+│   └── add-dark-mode/
+│       ├── proposal.md    # 為什麼要做、範圍
+│       ├── specs/         # 增量規格：ADDED / MODIFIED / REMOVED
+│       ├── design.md      # 技術上怎麼做
+│       └── tasks.md       # 實作檢查清單 [ ]
+└── config.yaml            # 專案上下文與規則</pre></div>
+  <p>基礎關卡會用到四個核心指令，形成一個循環（進階關卡再加 7 個延伸指令）：</p>
+  <div class="flow"><span><span data-cmd="propose">/opsx:propose</span></span><i>→ 審查、修改規格 →</i><span><span data-cmd="apply">/opsx:apply</span></span><i>→</i><span><span data-cmd="archive">/opsx:archive</span></span><i>→ 下一個變更</i></div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>指令</th><th>做什麼</th><th>結果</th></tr></thead>
+    <tbody>
+      <tr><td><code data-cmd="explore">/opsx:explore</code></td><td>先聊、先調查，不產生任何檔案</td><td>想清楚要做什麼</td></tr>
+      <tr><td><code data-cmd="propose">/opsx:propose</code></td><td>建立變更資料夾，產生 proposal、specs、design、tasks</td><td>可審查的規格</td></tr>
+      <tr><td><code data-cmd="apply">/opsx:apply</code></td><td>照 tasks.md 逐項實作並打勾</td><td>程式碼</td></tr>
+      <tr><td><code data-cmd="archive">/opsx:archive</code></td><td>把增量規格合併進 <code>openspec/specs/</code>，變更移到 archive</td><td>更新後的真實來源</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="prep" class="unit">
+  <h2>開始前的準備</h2>
+  <p>請在上課前完成。每一項都打勾，上課才能直接開始。</p>
+
+  <h3>1. 安裝 Node.js（20.19.0 以上）和 Git</h3>
+  <p>OpenSpec CLI 是 npm 套件，需要 Node.js <b>20.19.0 以上</b>。先檢查：</p>
+  <div class="code"><pre>node --version
+git --version</pre></div>
+  <p class="small">沒有 Node.js 或版本太舊：到 <a href="https://nodejs.org/">nodejs.org</a> 下載 LTS 版安裝，裝完<b>關掉終端機再重開</b>。沒有 Git：到 <a href="https://git-scm.com/downloads">git-scm.com</a> 安裝（macOS 執行 <code>git --version</code> 會提示安裝開發者工具，按安裝即可）。</p>
+  <p>第一次用 Git 的話，設定名字和 Email（只要做一次）：</p>
+  <div class="code"><pre>git config --global user.name "你的名字"
+git config --global user.email "you@example.com"</pre></div>
+
+  <h3>2. 安裝 OpenSpec CLI</h3>
+  <div class="code"><pre>npm install -g @fission-ai/openspec@latest</pre></div>
+  <p>確認安裝成功（會印出版本號）：</p>
+  <div class="code"><pre>openspec --version</pre></div>
+  <div class="box warn">
+    <p class="title">macOS／Linux 出現 EACCES 權限錯誤？</p>
+    <p>代表 npm 的全域目錄需要管理員權限。不要硬加 <code>sudo</code>，改用 <a href="https://github.com/nvm-sh/nvm">nvm</a> 安裝 Node.js 後再執行一次，或舉手找助教。</p>
+  </div>
+
+  <h3>3. 準備好你的 AI 工具</h3>
+  <div data-for="claude">
+    <p>需要 <b>Claude Pro 以上</b>方案或 Console 帳號。還沒裝的話：</p>
+    <div class="os-tabs">
+      <div class="tabbar" role="tablist"><button role="tab" data-os="win">Windows</button><button role="tab" data-os="mac">macOS</button></div>
+      <div class="pane" data-os="win"><div class="code"><pre>irm https://claude.ai/install.ps1 | iex</pre></div></div>
+      <div class="pane" data-os="mac"><div class="code"><pre>curl -fsSL https://claude.ai/install.sh | bash</pre></div></div>
+    </div>
+    <p>重開終端機後執行 <code>claude</code> 登入，打聲招呼確認有回應，再輸入 <code>/exit</code> 離開。</p>
+  </div>
+  <div data-for="codex">
+    <p>需要 <b>ChatGPT Plus 以上</b>方案。還沒裝的話：</p>
+    <div class="os-tabs">
+      <div class="tabbar" role="tablist"><button role="tab" data-os="win">Windows</button><button role="tab" data-os="mac">macOS</button></div>
+      <div class="pane" data-os="win"><div class="code"><pre>powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"</pre></div></div>
+      <div class="pane" data-os="mac"><div class="code"><pre>curl -fsSL https://chatgpt.com/codex/install.sh | sh</pre></div></div>
+    </div>
+    <p>重開終端機後執行 <code>codex</code>，選 <b>Sign in with ChatGPT</b> 登入，打聲招呼確認有回應，再輸入 <code>/exit</code> 離開。</p>
+  </div>
+  <div data-for="copilot">
+    <ol class="steps">
+      <li>安裝 <a href="https://code.visualstudio.com/">VS Code</a>，用 GitHub 帳號登入（左下角人像圖示）。</li>
+      <li>到 <a href="https://github.com/settings/copilot">github.com/settings/copilot</a> 開通 Copilot（免費版可以做基本題）。</li>
+      <li>按 <kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>I</kbd>（macOS：<kbd>⌃</kbd><kbd>⌘</kbd><kbd>I</kbd>）打開 <b>Chat</b>，確認輸入框下方的模式選單有 <b>Agent</b>。</li>
+    </ol>
+    <div class="box warn">
+      <p class="title">只能用 VS Code 等 IDE 的 Chat</p>
+      <p>OpenSpec 為 Copilot 產生的是 <code>.github/prompts/opsx-*.prompt.md</code>，只有 IDE 擴充套件（VS Code、JetBrains、Visual Studio）會把它們當成斜線指令。<b>Copilot CLI 目前不支援</b>。</p>
+    </div>
+  </div>
+
+  <div class="check">
+    <p class="title">準備完成檢查</p>
+    <label><input type="checkbox" data-key="p-node"><span><code>node --version</code> 是 v20.19.0 以上，<code>git --version</code> 有版本號</span></label>
+    <label><input type="checkbox" data-key="p-openspec"><span><code>openspec --version</code> 印出版本號</span></label>
+    <label data-for="claude"><input type="checkbox" data-key="p-claude"><span>Claude Code 已登入，打招呼有回應</span></label>
+    <label data-for="codex"><input type="checkbox" data-key="p-codex"><span>Codex CLI 已登入，打招呼有回應</span></label>
+    <label data-for="copilot"><input type="checkbox" data-key="p-copilot"><span>VS Code 已登入 GitHub，Chat 模式選單看得到 Agent</span></label>
+  </div>
+</section>
+
+<section id="project" class="unit">
+  <h2>建立練習專案</h2>
+  <p>OpenSpec 是為<b>既有專案</b>（棕地）設計的，所以我們先準備一個已經能用的小網頁，再對它做變更。為了讓每個人起點一樣，這裡不叫 AI 產生，直接複製檔案。</p>
+  <ol class="steps">
+    <li>建立資料夾並初始化 Git：
+      <div class="os-tabs">
+        <div class="tabbar" role="tablist"><button role="tab" data-os="win">Windows</button><button role="tab" data-os="mac">macOS</button></div>
+        <div class="pane" data-os="win"><div class="code"><pre>cd $HOME\Desktop
+mkdir openspec-todo
+cd openspec-todo
+git init</pre></div></div>
+        <div class="pane" data-os="mac"><div class="code"><pre>cd ~/Desktop
+mkdir openspec-todo
+cd openspec-todo
+git init</pre></div></div>
+      </div>
+    </li>
+    <li>用 VS Code 開啟這個資料夾：選單 <b>File → Open Folder</b>，選 <code>openspec-todo</code>。若問是否信任作者，選<b>信任</b>。按 <kbd>Ctrl</kbd><kbd>`</kbd> 打開內建終端機，<b>之後的指令都在這裡執行</b>。</li>
+    <li>在 VS Code 左側檔案總管新增三個檔案，把下面的內容分別貼進去並存檔：
+      <div class="code"><p class="label">index.html</p><pre>&lt;!doctype html&gt;
+&lt;html lang="zh-Hant"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;待辦清單&lt;/title&gt;
+&lt;link rel="stylesheet" href="styles.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;main class="card"&gt;
+    &lt;h1&gt;待辦清單&lt;/h1&gt;
+    &lt;form id="form"&gt;
+      &lt;input id="input" placeholder="今天要做什麼？" autocomplete="off"&gt;
+      &lt;button&gt;新增&lt;/button&gt;
+    &lt;/form&gt;
+    &lt;ul id="list"&gt;&lt;/ul&gt;
+    &lt;p id="count"&gt;&lt;/p&gt;
+  &lt;/main&gt;
+  &lt;script src="app.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></div>
+      <div class="code"><p class="label">styles.css</p><pre>:root {
+  --bg: #f5f5f4;
+  --card: #ffffff;
+  --text: #1c1917;
+  --muted: #78716c;
+  --accent: #2563eb;
+  --line: #e7e5e4;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: start center;
+  padding: 48px 16px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+.card {
+  width: 100%;
+  max-width: 480px;
+  background: var(--card);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgb(0 0 0 / 0.08);
+}
+h1 { margin: 0 0 16px; font-size: 22px; }
+form { display: flex; gap: 8px; }
+#input {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  background: var(--card);
+  color: var(--text);
+}
+button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+ul { list-style: none; padding: 0; margin: 16px 0; }
+li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+li span { flex: 1; }
+li.done span { text-decoration: line-through; color: var(--muted); }
+li button { background: transparent; color: var(--muted); padding: 4px 8px; }
+#count { color: var(--muted); font-size: 14px; margin: 0; }</pre></div>
+      <div class="code"><p class="label">app.js</p><pre>const KEY = 'todos';
+const form = document.querySelector('#form');
+const input = document.querySelector('#input');
+const list = document.querySelector('#list');
+const count = document.querySelector('#count');
+let todos = JSON.parse(localStorage.getItem(KEY) || '[]');
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(todos));
+}
+
+function render() {
+  list.innerHTML = '';
+  todos.forEach((todo, index) =&gt; {
+    const li = document.createElement('li');
+    li.className = todo.done ? 'done' : '';
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = todo.done;
+    box.addEventListener('change', () =&gt; { todo.done = box.checked; save(); render(); });
+    const text = document.createElement('span');
+    text.textContent = todo.text;
+    const remove = document.createElement('button');
+    remove.textContent = '刪除';
+    remove.addEventListener('click', () =&gt; { todos.splice(index, 1); save(); render(); });
+    li.append(box, text, remove);
+    list.append(li);
+  });
+  count.textContent = `未完成：${todos.filter((todo) =&gt; !todo.done).length} 項`;
+}
+
+form.addEventListener('submit', (event) =&gt; {
+  event.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+  todos.push({ text, done: false });
+  input.value = '';
+  save();
+  render();
+});
+
+render();</pre></div>
+    </li>
+    <li>打開網頁確認能用（新增、勾選、刪除都試一下）：
+      <div class="os-tabs">
+        <div class="tabbar" role="tablist"><button role="tab" data-os="win">Windows</button><button role="tab" data-os="mac">macOS</button></div>
+        <div class="pane" data-os="win"><div class="code"><pre>start index.html</pre></div></div>
+        <div class="pane" data-os="mac"><div class="code"><pre>open index.html</pre></div></div>
+      </div>
+    </li>
+    <li>存第一個版本：
+      <div class="code"><pre>git add .
+git commit -m "init: 待辦清單起始版本"</pre></div>
+    </li>
+  </ol>
+  <div class="check">
+    <p class="title">過關檢查</p>
+    <label><input type="checkbox" data-key="pj-app"><span>網頁打得開，可以新增、勾選、刪除待辦</span></label>
+    <label><input type="checkbox" data-key="pj-commit"><span><code>git log --oneline</code> 看得到 <code>init: 待辦清單起始版本</code></span></label>
+  </div>
+</section>
+
+<!-- ================= STEP 1 ================= -->
+<section id="s1" class="unit">
+  <h2><span class="no">1</span>初始化 OpenSpec，告訴它專案的規矩</h2>
+  <div class="meta"><span class="tag">不用 AI 對話</span></div>
+
+  <div class="lecture">
+    <p class="title">先懂這個觀念：init 做了兩件事</p>
+    <ul>
+      <li>在專案建立 <code>openspec/</code> 資料夾（specs、changes、config.yaml）。</li>
+      <li>替你選的 AI 工具安裝<b>技能（Skills）</b>和<b>斜線指令</b>，AI 才認得 <code data-cmd="propose">/opsx:propose</code> 這些指令。</li>
+    </ul>
+    <p><code>config.yaml</code> 的 <code>context</code> 會在<b>每次</b>產生產出物時送給 AI，是讓規格寫成繁體中文、符合技術限制的關鍵。</p>
+  </div>
+
+  <h3>A. 初始化 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>在 VS Code 內建終端機（專案資料夾裡）執行：
+      <div class="code"><pre>openspec init --tools <span data-cmd="tool">claude</span></pre></div>
+      <p class="small">如果還跳出其他問題（例如選設定檔），直接按 <kbd>Enter</kbd> 用預設的 <b>core</b>。</p>
+    </li>
+    <li><b>你應該會看到</b>左側檔案總管多了這些東西：
+      <ul>
+        <li><code>openspec/</code>：裡面有 <code>specs/</code>、<code>changes/</code>、<code>config.yaml</code></li>
+        <li data-for="claude"><code>.claude/skills/openspec-*</code> 和 <code>.claude/commands/opsx/</code></li>
+        <li data-for="codex"><code>.codex/skills/openspec-*</code>（技能）；指令檔放在全域的 <code>~/.codex/prompts/</code>，不在專案裡</li>
+        <li data-for="copilot"><code>.github/skills/openspec-*</code> 和 <code>.github/prompts/opsx-*.prompt.md</code></li>
+      </ul>
+    </li>
+    <li>確認 CLI 看得到這個專案（目前還沒有任何變更）：
+      <div class="code"><pre>openspec list</pre></div>
+    </li>
+  </ol>
+
+  <h3>B. 寫入專案上下文 <span class="tag basic">基本題</span></h3>
+  <p>打開 <code>openspec/config.yaml</code>，<b>整個內容換成</b>下面這段並存檔：</p>
+  <div class="code"><p class="label">openspec/config.yaml</p><pre>schema: spec-driven
+
+context: |
+  語言：繁體中文（台灣）。所有產出物都用繁體中文撰寫，
+  但技術名詞（HTML、CSS、localStorage）、程式碼、檔名維持英文。
+
+  專案：單頁「待辦清單」網頁。
+  技術：只用 HTML、CSS、原生 JavaScript；不使用框架、套件或 CDN，不建立 package.json。
+  檔案：index.html、styles.css、app.js。顏色一律使用 :root 裡的 CSS 變數。
+
+rules:
+  specs:
+    - 每個需求至少要有一個 GIVEN/WHEN/THEN 情境
+    - 只描述使用者看得到的行為，不寫函式或變數名稱
+  tasks:
+    - 每個任務要小到 10 分鐘內能完成</pre></div>
+  <div class="box tip">
+    <p class="title">為什麼要寫 context 和 rules？</p>
+    <p><b>context</b> 是每個產出物都會收到的背景；<b>rules</b> 只在產生特定產出物（這裡是 specs、tasks）時注入。少了它們，AI 很可能用英文寫規格，或順手幫你裝 React。</p>
+  </div>
+
+  <h3>C. 重新啟動 AI 工具，載入新指令 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li data-for="claude">在內建終端機啟動 Claude Code（已經開著的話先 <code>/exit</code> 再重開）：
+      <div class="code"><pre>claude --permission-mode default</pre></div>
+      <p class="small"><code>--permission-mode default</code> 讓 Claude 改檔前先問你，適合學習。第一次在這個資料夾啟動時選<b>信任</b>。</p>
+    </li>
+    <li data-for="claude">輸入 <code>/opsx</code>（先不要按 Enter）。<b>你應該會看到</b>選單出現 <code>/opsx:propose</code>、<code>/opsx:explore</code>、<code>/opsx:apply</code>、<code>/opsx:archive</code>。按 <kbd>Esc</kbd> 清掉。</li>
+    <li data-for="codex">在內建終端機啟動 Codex（已經開著的話先 <code>/exit</code> 再重開），選<b>信任</b>這個資料夾：
+      <div class="code"><pre>codex</pre></div>
+    </li>
+    <li data-for="codex">輸入 <code>$openspec</code>（先不要按 Enter）。<b>你應該會看到</b>技能選單出現 <code>openspec-propose</code>、<code>openspec-explore</code>、<code>openspec-apply-change</code>、<code>openspec-archive-change</code>。按 <kbd>Esc</kbd> 清掉。</li>
+    <li data-for="copilot">按 <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd>（macOS：<kbd>⌘</kbd><kbd>⇧</kbd><kbd>P</kbd>），執行 <b>Developer: Reload Window</b> 重新載入 VS Code。</li>
+    <li data-for="copilot">打開 Chat，模式切到 <b>Agent</b>，在輸入框輸入 <code>/opsx</code>。<b>你應該會看到</b>選單出現 <code>/opsx-propose</code>、<code>/opsx-explore</code>、<code>/opsx-apply</code>、<code>/opsx-archive</code>。</li>
+  </ol>
+
+  <p>存檔：</p>
+  <div class="code"><pre>git add .
+git commit -m "step 1: 初始化 OpenSpec 並設定專案上下文"</pre></div>
+
+  <div class="check">
+    <p class="title">過關檢查</p>
+    <label><input type="checkbox" data-key="s1-dir"><span>專案裡有 <code>openspec/specs/</code>、<code>openspec/changes/</code>、<code>openspec/config.yaml</code></span></label>
+    <label><input type="checkbox" data-key="s1-config"><span><code>config.yaml</code> 已換成講義的 context 和 rules</span></label>
+    <label><input type="checkbox" data-key="s1-cmd"><span>在 AI 工具裡打得出 <code data-cmd="propose">/opsx:propose</code> 等指令</span></label>
+  </div>
+
+  <h4>出問題怎麼辦？</h4>
+  <div class="tablewrap"><table>
+    <thead><tr><th>狀況</th><th>怎麼辦</th></tr></thead>
+    <tbody>
+      <tr><td><code>openspec: command not found</code></td><td>重開終端機；還是不行，重新執行 <code>npm install -g @fission-ai/openspec@latest</code>，並確認 <code>node --version</code> 是 20.19.0 以上。</td></tr>
+      <tr><td>AI 工具裡找不到 OpenSpec 指令</td><td>確認是在專案資料夾執行 <code>openspec init</code>；執行 <code>openspec update</code> 重新產生，再<b>重開 AI 工具</b>。</td></tr>
+      <tr data-for="codex"><td><code>$openspec</code> 沒有跳出技能</td><td>確認啟動 Codex 時選了信任這個資料夾；或改用全域提示詞：輸入 <code>/prompts:opsx-propose</code>。</td></tr>
+      <tr><td>不小心選錯工具</td><td>再執行一次 <code>openspec init --tools <span data-cmd="tool">claude</span></code>，或用 <code>openspec update</code> 更新。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= STEP 2 ================= -->
+<section id="s2" class="unit">
+  <h2><span class="no">2</span>Propose：先寫規格，不寫程式</h2>
+  <div class="meta"><span class="tag">基本題約 2 輪對話</span></div>
+
+  <div class="lecture">
+    <p class="title">先懂這個觀念：規格是你和 AI 的合約</p>
+    <ul>
+      <li><b>propose 只產生規劃文件就停下</b>，不會改你的程式。這是你審查的時間點，改規格比改程式便宜得多。</li>
+      <li>規格用 <b>GIVEN（前提）／WHEN（動作）／THEN（結果）</b>描述行為，每個情境都能拿來驗收。</li>
+      <li>新功能會寫在 <code>## ADDED Requirements</code> 底下，這叫<b>增量規格（Delta Spec）</b>：只寫「變了什麼」。</li>
+    </ul>
+  </div>
+
+  <h3>A. 提出變更 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>開一個新對話：<span data-for="claude">輸入 <code>/clear</code>。</span><span data-for="codex">輸入 <code>/new</code>。</span><span data-for="copilot">按 Chat 面板上方的 <b>＋</b>，確認模式是 <b>Agent</b>。</span></li>
+    <li>複製下面整段貼上，按 <kbd>Enter</kbd>：
+      <div class="code"><pre class="prompt"><span data-cmd="propose">/opsx:propose</span> add-dark-mode
+幫待辦清單加上深色模式：
+- 頁面右上角放一個切換按鈕，在淺色和深色之間切換
+- 記住使用者的選擇，重新整理後維持
+- 第一次打開、還沒選過時，跟隨作業系統的深淺色設定
+- 深色模式下所有文字都要清楚可讀</pre></div>
+    </li>
+    <li><span data-for="claude">它要建立檔案時會先問你，看一眼再選 Yes。</span><span data-for="codex">它會直接在專案裡建立檔案，有跳出詢問時看清楚再允許。</span><span data-for="copilot">跳出 Continue／Allow 時，看一眼指令內容再按；完成後按 <b>Keep</b> 保留檔案。</span><b>你應該會看到</b>：
+      <div class="code"><pre class="out">openspec/changes/add-dark-mode/
+├── proposal.md
+├── specs/ui/spec.md     ← 資料夾名稱可能不同
+├── design.md
+└── tasks.md</pre></div>
+      最後它會說規劃完成、可以 apply 了。<b>先不要 apply！</b>
+    </li>
+  </ol>
+
+  <h3>B. 審查四份產出物 <span class="tag basic">基本題</span></h3>
+  <p>在 VS Code 依序打開這四個檔案，用下面的問題檢查：</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>檔案</th><th>要檢查什麼</th></tr></thead>
+    <tbody>
+      <tr><td><code>proposal.md</code></td><td>「為什麼要做」寫得對嗎？範圍有沒有多做（例如多了你沒要求的功能）？</td></tr>
+      <tr><td><code>specs/…/spec.md</code></td><td>開頭是 <code>## ADDED Requirements</code> 嗎？你提的四點，每一點都有對應的情境（Scenario）嗎？是繁體中文嗎？</td></tr>
+      <tr><td><code>design.md</code></td><td>有沒有違反技術限制（例如引入框架、CDN）？顏色是不是用 CSS 變數？</td></tr>
+      <tr><td><code>tasks.md</code></td><td>每個任務是 <code>- [ ]</code> 核取方塊嗎？任務夠小嗎？</td></tr>
+    </tbody>
+  </table></div>
+  <p>也可以用 CLI 檢查（在<span data-for="claude codex">第二個終端機：按終端機面板右上角的 <b>＋</b></span><span data-for="copilot"> VS Code 內建終端機</span>執行）：</p>
+  <div class="code"><pre>openspec status --change add-dark-mode
+openspec validate add-dark-mode
+openspec show add-dark-mode</pre></div>
+  <p class="small"><code>status</code> 看四份產出物完成了幾份；<code>validate</code> 檢查格式是否正確；<code>show</code> 一次顯示整個變更。</p>
+
+  <h3>C. 修改規格：補上一個漏掉的需求 <span class="tag basic">基本題</span></h3>
+  <p>原本的需求沒提到<b>無障礙</b>：用螢幕閱讀器的人，聽得出這顆按鈕是幹嘛的、現在是哪個模式嗎？這正是 OpenSpec 的價值：<b>在寫程式之前發現漏洞，改規格就好</b>。</p>
+  <ol class="steps">
+    <li>在同一個對話貼上：
+      <div class="code"><pre class="prompt">請修改 add-dark-mode 的規格，加一個需求：
+主題切換按鈕要讓螢幕閱讀器知道「這是切換主題的按鈕」以及「目前是淺色還是深色」，
+並補上對應的 GIVEN/WHEN/THEN 情境，同步更新 tasks.md。
+只改 openspec/changes/add-dark-mode/ 裡的檔案，不要寫程式。</pre></div>
+    </li>
+    <li>打開 spec 確認多了一個需求和情境、<code>tasks.md</code> 多了對應任務，再驗證一次：
+      <div class="code"><pre>openspec validate add-dark-mode</pre></div>
+    </li>
+  </ol>
+
+  <h3>D. 看看 AI 實際收到什麼 <span class="tag bonus">加分題</span></h3>
+  <p>想確認 <code>config.yaml</code> 真的有送給 AI，可以預覽產生 proposal 時的完整指令：</p>
+  <div class="code"><pre>openspec instructions proposal --change add-dark-mode</pre></div>
+  <p><b>你應該會看到</b>輸出裡有你寫的「語言：繁體中文（台灣）」和技術限制。</p>
+
+  <p>存檔：</p>
+  <div class="code"><pre>git add .
+git commit -m "step 2: 提出 add-dark-mode 變更並審查規格"</pre></div>
+
+  <div class="check">
+    <p class="title">過關檢查</p>
+    <label><input type="checkbox" data-key="s2-files"><span><code>openspec/changes/add-dark-mode/</code> 裡有 proposal、specs、design、tasks</span></label>
+    <label><input type="checkbox" data-key="s2-added"><span>spec 用 <code>## ADDED Requirements</code>，每個需求都有 GIVEN/WHEN/THEN 情境</span></label>
+    <label><input type="checkbox" data-key="s2-a11y"><span>規格裡多了「螢幕閱讀器」相關的需求</span></label>
+    <label><input type="checkbox" data-key="s2-valid"><span><code>openspec validate add-dark-mode</code> 沒有錯誤</span></label>
+    <label><input type="checkbox" data-key="s2-nocode"><span><code>index.html</code>、<code>styles.css</code>、<code>app.js</code> 還沒被改過（<code>git diff HEAD~1 --stat</code> 只看到 openspec 裡的檔案）</span></label>
+  </div>
+
+  <h4>出問題怎麼辦？</h4>
+  <div class="tablewrap"><table>
+    <thead><tr><th>狀況</th><th>怎麼辦</th></tr></thead>
+    <tbody>
+      <tr><td>規格是英文的</td><td>確認 <code>config.yaml</code> 有存檔，然後請 AI：「請依 openspec/config.yaml 的 context，把 add-dark-mode 的產出物改寫成繁體中文。」</td></tr>
+      <tr><td>AI 已經開始改程式了</td><td>先停下它，執行 <code>git restore index.html styles.css app.js</code> 還原，再提醒它「這一步只寫規格」。</td></tr>
+      <tr><td><code>validate</code> 報錯</td><td>把錯誤訊息整段貼給 AI，請它修正規格格式。</td></tr>
+      <tr><td>變更名稱不是 add-dark-mode</td><td>沒關係，之後的指令把名稱換成 <code>openspec list</code> 顯示的那個即可。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= STEP 3 ================= -->
+<section id="s3" class="unit">
+  <h2><span class="no">3</span>Apply：照規格實作</h2>
+  <div class="meta"><span class="tag">基本題約 1 輪對話</span></div>
+
+  <div class="lecture">
+    <p class="title">先懂這個觀念：乾淨的上下文</p>
+    <ul>
+      <li>規格已經寫在檔案裡了，<b>不需要</b>剛才那串討論。開新對話再實作，AI 只會看到規格，判斷更準、也更省額度。</li>
+      <li>apply 會讀 <code>tasks.md</code>，做完一項就把 <code>[ ]</code> 改成 <code>[x]</code>。中途斷掉，下次 apply 會從沒打勾的地方繼續。</li>
+    </ul>
+  </div>
+
+  <h3>A. 開新對話，開始實作 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>開一個新對話：<span data-for="claude">輸入 <code>/clear</code>。</span><span data-for="codex">輸入 <code>/new</code>。</span><span data-for="copilot">按 Chat 面板上方的 <b>＋</b>，確認模式是 <b>Agent</b>。</span></li>
+    <li>貼上：
+      <div class="code"><pre class="prompt"><span data-cmd="apply">/opsx:apply</span> add-dark-mode</pre></div>
+    </li>
+    <li><b>看它工作，同時打開 <code>tasks.md</code></b>。<b>你應該會看到</b>任務一項一項被打勾，<code>styles.css</code>、<code>app.js</code>、<code>index.html</code> 跟著被修改。
+      <span data-for="claude">每次改檔都會先問你；嫌一直問，可以選「這次對話中都允許修改」。</span>
+      <span data-for="copilot">完成後按 <b>Keep</b> 保留變更。</span>
+    </li>
+  </ol>
+
+  <h3>B. 照規格驗收 <span class="tag basic">基本題</span></h3>
+  <p>打開網頁，<b>拿 spec 裡的情境一條一條試</b>，而不是隨便點點看：</p>
+  <div class="os-tabs">
+    <div class="tabbar" role="tablist"><button role="tab" data-os="win">Windows</button><button role="tab" data-os="mac">macOS</button></div>
+    <div class="pane" data-os="win"><div class="code"><pre>start index.html</pre></div></div>
+    <div class="pane" data-os="mac"><div class="code"><pre>open index.html</pre></div></div>
+  </div>
+  <p class="small">測「跟隨系統」：先清掉記住的選擇（瀏覽器按 <kbd>F12</kbd> → Application／應用程式 → Local Storage → 刪除主題那一筆），再切換作業系統的深淺色模式，重新整理頁面。</p>
+  <p>有情境沒過的話，<b>引用規格</b>告訴 AI，例如：</p>
+  <div class="code"><pre class="prompt">規格裡「重新整理後維持使用者選擇」的情境沒有通過：選深色後重新整理，又變回淺色。
+請對照 openspec/changes/add-dark-mode 的 spec 修正。</pre></div>
+
+  <p>存檔：</p>
+  <div class="code"><pre>git add .
+git commit -m "step 3: 依規格實作深色模式"</pre></div>
+
+  <div class="check">
+    <p class="title">過關檢查（每一項都對應一個規格情境）</p>
+    <label><input type="checkbox" data-key="s3-tasks"><span><code>tasks.md</code> 裡全部都是 <code>[x]</code></span></label>
+    <label><input type="checkbox" data-key="s3-toggle"><span>按右上角按鈕可以切換淺色／深色</span></label>
+    <label><input type="checkbox" data-key="s3-persist"><span>選深色後重新整理，還是深色</span></label>
+    <label><input type="checkbox" data-key="s3-system"><span>清掉記住的選擇後，頁面跟著作業系統的深淺色</span></label>
+    <label><input type="checkbox" data-key="s3-a11y"><span>按鈕有讓螢幕閱讀器讀得懂的名稱（在按鈕上按右鍵 → 檢查，看得到 <code>aria-label</code> 或 <code>aria-pressed</code> 之類的屬性）</span></label>
+  </div>
+
+  <h4>出問題怎麼辦？</h4>
+  <div class="tablewrap"><table>
+    <thead><tr><th>狀況</th><th>怎麼辦</th></tr></thead>
+    <tbody>
+      <tr><td>出現 "Change not found"</td><td>名稱打錯了。執行 <code>openspec list</code> 看正確名稱，再 apply 一次。</td></tr>
+      <tr><td>做到一半中斷了</td><td>再執行一次 <code><span data-cmd="apply">/opsx:apply</span> add-dark-mode</code>，它會從沒打勾的任務繼續。</td></tr>
+      <tr><td>改得一團亂，想整個重來</td><td><code>git restore index.html styles.css app.js</code>，把 <code>tasks.md</code> 的 <code>[x]</code> 改回 <code>[ ]</code>，開新對話再 apply。</td></tr>
+      <tr><td>做的東西和規格不一樣，但你覺得這樣比較好</td><td>那就<b>先改規格</b>，讓規格和程式一致，再繼續。規格是真實來源。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= STEP 4 ================= -->
+<section id="s4" class="unit">
+  <h2><span class="no">4</span>Archive：把規格合併回專案</h2>
+  <div class="meta"><span class="tag">基本題約 1 輪對話</span></div>
+
+  <div class="lecture">
+    <p class="title">先懂這個觀念：歸檔才算完成</p>
+    <ul>
+      <li>現在 <code>openspec/specs/</code> 還是空的：深色模式的規格只存在「變更」裡。</li>
+      <li>archive 會把 <b>ADDED</b> 的需求合併到主規格，再把整個變更資料夾搬到 <code>changes/archive/日期-名稱/</code> 保留歷史。</li>
+      <li>從此以後，<code>openspec/specs/</code> 就是「這個網頁現在應該怎麼運作」的說明書，下一個變更會以它為基準。</li>
+    </ul>
+  </div>
+
+  <h3>A. 歸檔 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>在同一個對話（或新對話）貼上：
+      <div class="code"><pre class="prompt"><span data-cmd="archive">/opsx:archive</span> add-dark-mode</pre></div>
+    </li>
+    <li>它會檢查產出物與任務，然後問要不要把增量規格同步到主規格，回答 <b>Yes</b>。<b>你應該會看到</b>類似：
+      <div class="code"><pre class="out">✓ Synced specs to openspec/specs/ui/spec.md
+✓ Moved to archive/2026-12-21-add-dark-mode/
+Change archived successfully.</pre></div>
+    </li>
+  </ol>
+
+  <h3>B. 確認結果 <span class="tag basic">基本題</span></h3>
+  <div class="code"><pre>openspec list
+openspec list --specs</pre></div>
+  <ul>
+    <li><code>openspec list</code>：沒有進行中的變更了。</li>
+    <li><code>openspec list --specs</code>：多了一份主規格。</li>
+    <li>打開 <code>openspec/specs/…/spec.md</code>：內容是深色模式的需求，而且<b>不再有 ADDED 標記</b>，它已經是「系統現在的行為」。</li>
+    <li>打開 <code>openspec/changes/archive/</code>：proposal、design、tasks 都還在，半年後還查得到「當初為什麼這樣做」。</li>
+  </ul>
+  <p>存檔：</p>
+  <div class="code"><pre>git add .
+git commit -m "step 4: 歸檔 add-dark-mode，規格併入主規格"</pre></div>
+
+  <div class="check">
+    <p class="title">過關檢查</p>
+    <label><input type="checkbox" data-key="s4-list"><span><code>openspec list</code> 沒有進行中的變更</span></label>
+    <label><input type="checkbox" data-key="s4-spec"><span><code>openspec/specs/</code> 底下有深色模式的 spec.md</span></label>
+    <label><input type="checkbox" data-key="s4-archive"><span><code>openspec/changes/archive/</code> 底下有 <code>日期-add-dark-mode</code> 資料夾</span></label>
+  </div>
+</section>
+
+<!-- ================= STEP 5 ================= -->
+<section id="s5" class="unit">
+  <h2><span class="no">5</span>修改既有規格：看見 MODIFIED</h2>
+  <div class="meta"><span class="tag">約 3 輪對話</span></div>
+
+  <div class="lecture">
+    <p class="title">先懂這個觀念：改既有功能，規格也要「改」，不是「加」</p>
+    <ul>
+      <li>現在主規格已經寫著「在淺色和深色之間切換」。如果要改成三段，正確的增量是 <code>## MODIFIED Requirements</code>：用新版本<b>取代</b>舊需求。</li>
+      <li>歸檔時，MODIFIED 會取代主規格裡的同名需求；REMOVED 會刪掉；ADDED 會加到最後。</li>
+      <li>需求還沒想清楚時，先用 <code data-cmd="explore">/opsx:explore</code> 聊，它<b>不會產生任何檔案</b>。</li>
+    </ul>
+  </div>
+
+  <h3>A. 先探索，再提案 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>開新對話<span data-for="claude">（<code>/clear</code>）</span><span data-for="codex">（<code>/new</code>）</span><span data-for="copilot">（按 <b>＋</b>，Agent 模式）</span>，貼上：
+      <div class="code"><pre class="prompt"><span data-cmd="explore">/opsx:explore</span> 我想把主題切換改成三段：淺色、深色、跟隨系統。
+請先讀 openspec/specs 裡現有的規格和目前的程式，告訴我：
+1. 哪些既有需求會被改到
+2. 介面上用一顆按鈕循環切換，還是三個選項，各有什麼優缺點
+先不要建立任何檔案。</pre></div>
+    </li>
+    <li>看完它的分析，選一個方案，然後貼上（把「三個選項」換成你選的）：
+      <div class="code"><pre class="prompt"><span data-cmd="propose">/opsx:propose</span> theme-three-way
+依剛剛的討論，把主題切換改成淺色／深色／跟隨系統三段，介面用三個選項。
+這是修改既有行為，請在規格中用 MODIFIED 取代原本的需求。</pre></div>
+    </li>
+    <li>打開新的 <code>openspec/changes/theme-three-way/specs/…/spec.md</code>。<b>你應該會看到</b> <code>## MODIFIED Requirements</code>，底下是改寫後的完整需求。
+      <p class="small">如果它寫成 ADDED，回它：「這是修改既有需求，請改用 MODIFIED，並保留原需求名稱。」</p>
+    </li>
+  </ol>
+
+  <h3>B. 實作、驗收、歸檔 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>開新對話，貼上 <code><span data-cmd="apply">/opsx:apply</span> theme-three-way</code>，完成後打開網頁照規格驗收三種模式。</li>
+    <li>貼上 <code><span data-cmd="archive">/opsx:archive</span> theme-three-way</code>，同步時回答 Yes。</li>
+    <li>看主規格到底被改了什麼：
+      <div class="code"><pre>git diff -- openspec/specs</pre></div>
+      <b>你應該會看到</b>原本「淺色和深色之間切換」的需求被<b>改寫</b>，而不是多出一條重複的需求。
+    </li>
+    <li>存檔：
+      <div class="code"><pre>git add .
+git commit -m "step 5: 主題改為三段並更新主規格"</pre></div>
+    </li>
+  </ol>
+
+  <h3>C. 歸檔前先做健康檢查：verify <span class="tag bonus">加分題</span> <span class="tag hot">🔥 高耗用</span></h3>
+  <p><code data-cmd="verify">/opsx:verify</code> 會從<b>完整性、正確性、一致性</b>三個面向，比對程式和規格是否相符。它屬於擴展流程，預設沒有安裝，要先打開（Step 6 會一次打開所有延伸指令，已經做過 Step 6 的話可以跳過這兩步）：</p>
+  <ol class="steps">
+    <li>在終端機執行，依選單把工作流程加上 <b>verify</b>（也可以順便加上 new、continue、ff）：
+      <div class="code"><pre>openspec config profile
+openspec update</pre></div>
+    </li>
+    <li><span data-for="claude">重開 Claude Code。</span><span data-for="codex">重開 Codex。</span><span data-for="copilot">執行 <b>Developer: Reload Window</b>。</span>下次做新變更時，在 archive 之前先執行：
+      <div class="code"><pre class="prompt"><span data-cmd="verify">/opsx:verify</span> 變更名稱</pre></div>
+      <p class="small">報告的 Critical 是一定要修的；Warning 不會擋住歸檔，但值得看一下。</p>
+    </li>
+  </ol>
+
+  <div class="check">
+    <p class="title">過關檢查</p>
+    <label><input type="checkbox" data-key="s5-modified"><span>theme-three-way 的增量規格使用 <code>## MODIFIED Requirements</code></span></label>
+    <label><input type="checkbox" data-key="s5-app"><span>網頁可以在淺色、深色、跟隨系統三種模式間切換</span></label>
+    <label><input type="checkbox" data-key="s5-merged"><span><code>git diff</code> 看得到主規格的原需求被改寫，沒有重複的需求</span></label>
+  </div>
+</section>
+
+<!-- ================= 進階：延伸指令 ================= -->
+<section id="adv" class="unit">
+  <h2>進階關卡：延伸指令</h2>
+  <p>前五關你用的是 OpenSpec 的<b>核心指令</b>（propose、explore、apply、archive），這四個已經足夠日常開發。接下來四關，我們把<b>延伸指令</b>全部打開，學會在更複雜的情境下<b>更細緻地控制流程</b>：</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>關卡</th><th>新指令</th><th>什麼時候用</th></tr></thead>
+    <tbody>
+      <tr><td>Step 6</td><td>（設定）</td><td>讓 AI 工具看得到更多指令</td></tr>
+      <tr><td>Step 7</td><td><code data-cmd="new">/opsx:new</code>、<code data-cmd="continue">/opsx:continue</code></td><td>想一份一份審查產出物的複雜變更</td></tr>
+      <tr><td>Step 8</td><td><code data-cmd="ff">/opsx:ff</code>、<code data-cmd="verify">/opsx:verify</code></td><td>需求清楚、要快速推進；歸檔前做品質檢查</td></tr>
+      <tr><td>Step 9</td><td><code data-cmd="sync">/opsx:sync</code>、<code data-cmd="bulkarchive">/opsx:bulk-archive</code></td><td>同時進行多個變更，最後一次歸檔</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box tip">
+    <p class="title">進階關卡的前提</p>
+    <p>請先完成 Step 1～5：專案裡要已經有 <code>openspec/</code>、<code>config.yaml</code>，而且 <code>openspec list</code> 沒有進行中的變更。進階關卡會繼續在同一個待辦清單專案上加功能。</p>
+  </div>
+</section>
+
+<!-- ================= STEP 6 ================= -->
+<section id="s6" class="unit">
+  <h2><span class="no">6</span>設定：顯示更多指令</h2>
+  <div class="meta"><span class="tag">不用 AI 對話</span></div>
+
+  <div class="lecture">
+    <p class="title">先懂這個觀念：兩種設定檔（Profile）</p>
+    <ul>
+      <li><b>核心（Core）</b>：新安裝的預設，只裝 4 個指令：<code data-cmd="propose">/opsx:propose</code>、<code data-cmd="explore">/opsx:explore</code>、<code data-cmd="apply">/opsx:apply</code>、<code data-cmd="archive">/opsx:archive</code>。</li>
+      <li><b>擴展（Expanded）</b>：再加 7 個延伸指令：<code>new</code>、<code>continue</code>、<code>ff</code>、<code>verify</code>、<code>sync</code>、<code>bulk-archive</code>、<code>onboard</code>，共 11 個。</li>
+      <li>OpenSpec <b>只安裝你選的流程</b>，AI 工具才不會被一堆用不到的指令塞滿。切換方式是兩步：<code>openspec config profile</code>（選）→ <code>openspec update</code>（重新產生檔案）。</li>
+    </ul>
+  </div>
+
+  <h3>A. 選擇要開啟的工作流程 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>在 VS Code 內建終端機（專案資料夾裡）執行：
+      <div class="code"><pre>openspec config profile</pre></div>
+    </li>
+    <li>它會先顯示目前狀態的摘要，再問你要改什麼。選 <b>Change workflows only</b>（只變更工作流程）；如果選單有「交付方式（delivery）」相關問題，保持預設即可。</li>
+    <li>在工作流程清單中，用方向鍵移動、<kbd>Space</kbd> 勾選，<b>把全部都勾起來</b>：<code>propose</code>、<code>explore</code>、<code>apply</code>、<code>archive</code>、<code>new</code>、<code>continue</code>、<code>ff</code>、<code>verify</code>、<code>sync</code>、<code>bulk-archive</code>、<code>onboard</code>，按 <kbd>Enter</kbd> 確認。</li>
+    <li>把設定套用到這個專案，重新產生技能與指令檔：
+      <div class="code"><pre>openspec update</pre></div>
+    </li>
+  </ol>
+  <p class="small">想切回精簡模式？執行 <code>openspec config profile core</code> 再 <code>openspec update</code>。Step 5 加分題如果你已經開過 verify，這裡再選一次、把其他的補齊即可。</p>
+
+  <h3>B. 重新載入，確認指令出現了 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li data-for="claude">重開 Claude Code（<code>/exit</code> 後再執行 <code>claude --permission-mode default</code>），輸入 <code>/opsx</code>（先不要按 Enter）。</li>
+    <li data-for="codex">重開 Codex（<code>/exit</code> 後再執行 <code>codex</code>），輸入 <code>$openspec</code>（先不要按 Enter）。</li>
+    <li data-for="copilot">按 <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd>（macOS：<kbd>⌘</kbd><kbd>⇧</kbd><kbd>P</kbd>），執行 <b>Developer: Reload Window</b>，然後在 Agent 模式的 Chat 輸入 <code>/opsx</code>。</li>
+    <li><b>你應該會看到</b>選單從 4 個變成 <b>11 個</b>：
+      <div class="code"><pre class="out" data-for="claude">/opsx:propose      /opsx:explore      /opsx:apply        /opsx:archive
+/opsx:new          /opsx:continue     /opsx:ff           /opsx:verify
+/opsx:sync         /opsx:bulk-archive /opsx:onboard</pre><pre class="out" data-for="codex">openspec-propose          openspec-explore        openspec-apply-change   openspec-archive-change
+openspec-new-change       openspec-continue-change  openspec-ff-change    openspec-verify-change
+openspec-sync-specs       openspec-bulk-archive-change  openspec-onboard</pre><pre class="out" data-for="copilot">/opsx-propose      /opsx-explore      /opsx-apply        /opsx-archive
+/opsx-new          /opsx-continue     /opsx-ff           /opsx-verify
+/opsx-sync         /opsx-bulk-archive /opsx-onboard</pre></div>
+      按 <kbd>Esc</kbd> 清掉。
+    </li>
+    <li>也看一下檔案多了什麼：<span data-for="claude"><code>.claude/commands/opsx/</code> 裡多了 7 個檔案、<code>.claude/skills/</code> 多了 7 個 <code>openspec-*</code> 資料夾。</span><span data-for="codex"><code>.codex/skills/</code> 多了 7 個 <code>openspec-*</code> 資料夾。</span><span data-for="copilot"><code>.github/prompts/</code> 多了 7 個 <code>opsx-*.prompt.md</code>、<code>.github/skills/</code> 多了 7 個 <code>openspec-*</code> 資料夾。</span></li>
+  </ol>
+
+  <p>存檔：</p>
+  <div class="code"><pre>git add .
+git commit -m "step 6: 開啟 OpenSpec 延伸指令"</pre></div>
+
+  <div class="check">
+    <p class="title">過關檢查</p>
+    <label><input type="checkbox" data-key="s6-update"><span>執行過 <code>openspec config profile</code> 並勾選全部工作流程，再執行 <code>openspec update</code></span></label>
+    <label><input type="checkbox" data-key="s6-cmds"><span>AI 工具的選單看得到 <code data-cmd="new">/opsx:new</code>、<code data-cmd="ff">/opsx:ff</code>、<code data-cmd="bulkarchive">/opsx:bulk-archive</code> 等共 11 個指令</span></label>
+  </div>
+
+  <h4>出問題怎麼辦？</h4>
+  <div class="tablewrap"><table>
+    <thead><tr><th>狀況</th><th>怎麼辦</th></tr></thead>
+    <tbody>
+      <tr><td>選單還是只有 4 個指令</td><td>確認有執行 <code>openspec update</code>（只選設定、沒 update 不會產生檔案），然後<b>完整重開</b> AI 工具。</td></tr>
+      <tr><td>不確定目前開了哪些</td><td>再執行一次 <code>openspec config profile</code>，開頭的狀態摘要會列出目前的設定；看完選「Keep current settings」離開即可。</td></tr>
+      <tr><td>選單上有指令名稱，但執行說找不到</td><td>可能是舊的對話還留著舊的指令清單。開新對話，或重開 AI 工具。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= STEP 7 ================= -->
+<section id="s7" class="unit">
+  <h2><span class="no">7</span>New ＋ Continue：一份一份審查產出物</h2>
+  <div class="meta"><span class="tag">約 5 輪對話</span></div>
+
+  <div class="lecture">
+    <p class="title">先懂這個觀念：propose 其實是 new ＋ ff 的合體</p>
+    <ul>
+      <li><code data-cmd="new">/opsx:new</code> 只建立變更資料夾和 <code>.openspec.yaml</code>，<b>一個產出物都還沒寫</b>。</li>
+      <li><code data-cmd="continue">/opsx:continue</code> <b>每次只建立一個</b>產出物，而且只會建立「相依都完成、已就緒」的那一個。順序是 proposal →（specs、design）→ tasks。</li>
+      <li>兩次 continue 之間，你可以<b>手動修改</b>剛產生的檔案，下一個產出物會讀你改過的版本。這就是「逐步審查、逐步修正」。</li>
+    </ul>
+    <div class="tablewrap"><table>
+      <thead><tr><th>用 continue（逐步）</th><th>用 ff 或 propose（一次到位）</th></tr></thead>
+      <tbody>
+        <tr><td>需求還在摸索，想一步步確認</td><td>需求清楚、準備好動手</td></tr>
+        <tr><td>複雜變更，需要更多控制</td><td>中小型功能、bug 修正</td></tr>
+        <tr><td>想在產生規格前，先改好提案</td><td>時間緊迫，需要快速推進</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <h3>A. 建立變更框架 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>開一個新對話：<span data-for="claude">輸入 <code>/clear</code>。</span><span data-for="codex">輸入 <code>/new</code>。</span><span data-for="copilot">按 Chat 面板上方的 <b>＋</b>，確認模式是 <b>Agent</b>。</span></li>
+    <li>貼上：
+      <div class="code"><pre class="prompt"><span data-cmd="new">/opsx:new</span> add-task-filter
+幫待辦清單加上篩選功能：
+- 清單上方有三個選項：全部、未完成、已完成
+- 預設顯示「全部」
+- 重新整理後維持上次選的篩選</pre></div>
+    </li>
+    <li><b>你應該會看到</b>只建立了資料夾，<b>沒有</b>寫任何產出物，並告訴你下一個就緒的是 proposal：
+      <div class="code"><pre class="out">Created openspec/changes/add-task-filter/
+Schema: spec-driven
+Ready to create: proposal</pre></div>
+    </li>
+    <li>在終端機看狀態（在<span data-for="claude codex">第二個終端機</span><span data-for="copilot">內建終端機</span>執行）：
+      <div class="code"><pre>openspec status --change add-task-filter</pre></div>
+      <b>你應該會看到</b>四個產出物都還沒完成，而且 specs、design 被 proposal 擋住（blocked）。
+    </li>
+  </ol>
+
+  <h3>B. 逐步建立，中間插手修改 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>貼上 <code data-cmd="continue">/opsx:continue</code>。它會建立 <code>proposal.md</code>，並說明現在有哪些產出物就緒了。</li>
+    <li><b>先不要再 continue。</b>讓 AI 針對剛產生的提案追問你，把想不清楚的地方問出來：
+      <div class="code"><pre class="prompt">/grill-me 請讀 openspec/changes/add-task-filter/proposal.md，
+針對這份提案的範圍、邊界情況和沒說清楚的地方，一次問我一個問題，直到沒有疑點為止。
+先不要建立或修改任何檔案。</pre></div>
+      <p class="small">需要先安裝 <code>/grill-me</code> skill。回答時盡量具體，例如「要不要順便做搜尋？」就明確回答「不做」。</p>
+    </li>
+    <li>追問結束後，把你的決定寫回 <code>proposal.md</code>，在「不在範圍內（Out of scope／Non-goals）」或類似段落補上（找不到這種段落，就加在檔案最後），例如：
+      <div class="code"><pre>不做：搜尋、排序、拖曳排序、依日期篩選。
+篩選狀態只記在 localStorage，不用 URL 參數。</pre></div>
+      <p class="small">內容依你剛才的回答調整。重點是示範「人工介入」：你改了提案，後面的產出物都要照你改過的版本寫。</p>
+    </li>
+    <li>貼上 <code data-cmd="continue">/opsx:continue</code>。<b>你應該會看到</b>它讀了你改過的 proposal，建立 <code>specs/…/spec.md</code>。再執行一次狀態檢查：
+      <div class="code"><pre>openspec status --change add-task-filter</pre></div>
+      <b>你應該會看到</b> proposal、specs 完成，design 就緒，tasks 還是 blocked。
+    </li>
+    <li>打開 <code>spec.md</code>，確認你在追問中決定「不做」的東西（例如搜尋、排序）<b>沒有</b>被偷加進需求裡。</li>
+    <li>再貼兩次 <code data-cmd="continue">/opsx:continue</code>，依序建立 <code>design.md</code> 和 <code>tasks.md</code>。最後一次它會說所有規劃產出物都完成了。
+      <div class="code"><pre>openspec status --change add-task-filter
+openspec validate add-task-filter</pre></div>
+      <b>你應該會看到</b>四個產出物都打勾、驗證沒有錯誤。
+    </li>
+  </ol>
+
+  <div class="box tip">
+    <p class="title">為什麼 tasks 要等 specs 和 design？</p>
+    <p>產出物之間有<b>相依關係</b>，tasks 需要讀 specs 和 design 才知道要做什麼。它不是嚴格的線性順序：specs 和 design 同時就緒時，先建哪個都行。<code>status</code> 就是在告訴你「現在哪些可以做、哪些被擋住」。</p>
+  </div>
+
+  <h3>C. 實作、驗收、歸檔 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>開新對話<span data-for="claude">（<code>/clear</code>）</span><span data-for="codex">（<code>/new</code>）</span><span data-for="copilot">（按 <b>＋</b>，Agent 模式）</span>，貼上：
+      <div class="code"><pre class="prompt"><span data-cmd="apply">/opsx:apply</span> add-task-filter</pre></div>
+    </li>
+    <li>打開網頁，照 spec 的情境驗收：三個篩選都能用、重新整理後維持、沒有多出搜尋或排序。</li>
+    <li>貼上 <code><span data-cmd="archive">/opsx:archive</span> add-task-filter</code>，同步時回答 Yes。</li>
+    <li>存檔：
+      <div class="code"><pre>git add .
+git commit -m "step 7: 用 new 與 continue 逐步建立並完成 add-task-filter"</pre></div>
+    </li>
+  </ol>
+
+  <div class="check">
+    <p class="title">過關檢查</p>
+    <label><input type="checkbox" data-key="s7-new"><span>執行 <code data-cmd="new">/opsx:new</code> 後，資料夾裡一開始還沒有 proposal.md</span></label>
+    <label><input type="checkbox" data-key="s7-step"><span>用 <code data-cmd="continue">/opsx:continue</code> 一次建一個產出物，共 4 次，並在中間用 <code>openspec status</code> 看過 blocked 狀態</span></label>
+    <label><input type="checkbox" data-key="s7-edit"><span>用 /grill-me 追問過提案、補寫進 proposal，後面的規格沒有出現你排除的功能</span></label>
+    <label><input type="checkbox" data-key="s7-done"><span>篩選功能可用，且已歸檔（<code>openspec list</code> 沒有進行中的變更）</span></label>
+  </div>
+
+  <h4>出問題怎麼辦？</h4>
+  <div class="tablewrap"><table>
+    <thead><tr><th>狀況</th><th>怎麼辦</th></tr></thead>
+    <tbody>
+      <tr><td>continue 一次建了好幾個產出物</td><td>可能同時有多個就緒。沒關係，內容對就繼續；想更嚴格就在提示詞加「這次只建立一個產出物」。</td></tr>
+      <tr><td>"No artifacts ready"</td><td>產出物都做完了，或被擋住。執行 <code>openspec status --change add-task-filter</code> 看原因。</td></tr>
+      <tr><td>continue 沒有讀到你手動改的內容</td><td>確認檔案已<b>存檔</b>。還是不行就在提示詞說明：「proposal.md 我手動改過，請先讀它再繼續」。</td></tr>
+      <tr><td>在 new 就產生了全部產出物</td><td>AI 把 new 當成 propose 了。直接接下去審查即可，這一關的目的只是體驗；下一個變更再提醒它「只建框架」。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= STEP 8 ================= -->
+<section id="s8" class="unit">
+  <h2><span class="no">8</span>FF ＋ Verify：快轉規劃，歸檔前驗證</h2>
+  <div class="meta"><span class="tag">約 4 輪對話</span></div>
+
+  <div class="lecture">
+    <p class="title">先懂這個觀念：快轉前進，歸檔前把關</p>
+    <ul>
+      <li><code data-cmd="ff">/opsx:ff</code>（fast-forward）<b>一次產生全部規劃產出物</b>，依相依順序一份讀完再寫下一份。和 propose 的差別：它接在 <code data-cmd="new">/opsx:new</code> 之後，你可以先決定名稱與範圍。</li>
+      <li><code data-cmd="verify">/opsx:verify</code> 從三個面向比對「程式」和「規格」：
+        <ul>
+          <li><b>完整性</b>：任務都完成了嗎？每個需求、每個情境都有實作嗎？</li>
+          <li><b>正確性</b>：實作符合規格的意圖嗎？邊界情況、錯誤狀態處理了嗎？</li>
+          <li><b>一致性</b>：design.md 的設計決策、命名，有反映在程式裡嗎？</li>
+        </ul>
+      </li>
+      <li>報告分 <b>Critical</b>（一定要修）和 <b>Warning</b>（不擋歸檔，但值得看）。</li>
+    </ul>
+  </div>
+
+  <h3>A. 快轉建立規劃 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>開新對話<span data-for="claude">（<code>/clear</code>）</span><span data-for="codex">（<code>/new</code>）</span><span data-for="copilot">（按 <b>＋</b>，Agent 模式）</span>，貼上：
+      <div class="code"><pre class="prompt"><span data-cmd="new">/opsx:new</span> add-clear-completed
+幫待辦清單加上「清除已完成」功能：
+- 清單下方放一顆「清除已完成」按鈕
+- 按下後，一次刪除所有已完成的待辦
+- 沒有已完成的待辦時，按鈕不可按</pre></div>
+    </li>
+    <li>它說下一個就緒的是 proposal 後，直接快轉：
+      <div class="code"><pre class="prompt"><span data-cmd="ff">/opsx:ff</span></pre></div>
+    </li>
+    <li><b>你應該會看到</b>它依序建立四份產出物，最後說可以 apply 了。對照 Step 7：同樣的結果，這次一個指令就完成。
+      <div class="code"><pre>openspec validate add-clear-completed</pre></div>
+    </li>
+  </ol>
+
+  <h3>B. 實作 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>開新對話，貼上 <code><span data-cmd="apply">/opsx:apply</span> add-clear-completed</code>。</li>
+    <li>在網頁上勾幾個待辦，按「清除已完成」，確認只有已勾選的被刪掉、沒勾選的還在。</li>
+    <li>存檔（這時<b>還不要歸檔</b>）：
+      <div class="code"><pre>git add .
+git commit -m "step 8: 實作 add-clear-completed（尚未歸檔）"</pre></div>
+    </li>
+  </ol>
+
+  <h3>C. 驗證實作品質 <span class="tag basic">基本題</span> <span class="tag hot">🔥 高耗用</span></h3>
+  <ol class="steps">
+    <li>開新對話，貼上：
+      <div class="code"><pre class="prompt"><span data-cmd="verify">/opsx:verify</span> add-clear-completed</pre></div>
+    </li>
+    <li><b>你應該會看到</b>類似這樣的報告（內容每個人不同）：
+      <div class="code"><pre class="out">Verifying add-clear-completed...
+SUMMARY — Critical: 0 | Warnings: 1 | Ready: Yes (with warnings)
+Recommendations:
+1. design.md 提到的 CSS 變數命名，與實作的 class 名稱不一致</pre></div>
+    </li>
+    <li>逐一看 Critical 和 Warning。Critical 一定要修；Warning 判斷後決定要修，還是記下來之後再處理。</li>
+  </ol>
+
+  <h3>D. 故意製造落差：看 verify 抓到 <span class="tag bonus">加分題</span> <span class="tag hot">🔥 高耗用</span></h3>
+  <p>光看報告沒有 Critical 不夠有感。我們<b>只改規格、不改程式</b>，製造「規格寫了、程式沒做」的落差：</p>
+  <ol class="steps">
+    <li>打開 <code>openspec/changes/add-clear-completed/specs/…/spec.md</code>，在最後一個情境（Scenario）後面加上：
+      <div class="code"><pre>#### Scenario: 按鈕顯示已完成數量
+- **GIVEN** 清單中有 2 個已完成的待辦
+- **WHEN** 使用者查看「清除已完成」按鈕
+- **THEN** 按鈕文字顯示「清除已完成（2）」</pre></div>
+    </li>
+    <li>再執行一次 <code><span data-cmd="verify">/opsx:verify</span> add-clear-completed</code>。<b>你應該會看到</b>這次回報<b>規格裡有情境，程式裡找不到對應的實作</b>。</li>
+    <li>選一種處理方式：
+      <ul>
+        <li>真的要這功能：回 AI「請依規格補上『按鈕顯示已完成數量』的實作，並在 tasks.md 補一項任務」。</li>
+        <li>不需要這功能：把剛加的情境刪掉，讓規格和程式一致。</li>
+      </ul>
+    </li>
+  </ol>
+
+  <h3>E. 歸檔 <span class="tag basic">基本題</span></h3>
+  <p>verify 沒有 Critical 後，貼上 <code><span data-cmd="archive">/opsx:archive</span> add-clear-completed</code>，同步時回答 Yes。</p>
+  <div class="code"><pre>git add .
+git commit -m "step 8: 驗證並歸檔 add-clear-completed"</pre></div>
+
+  <div class="check">
+    <p class="title">過關檢查</p>
+    <label><input type="checkbox" data-key="s8-ff"><span>只用 <code data-cmd="new">/opsx:new</code> ＋ <code data-cmd="ff">/opsx:ff</code>，就產生了完整的四份產出物</span></label>
+    <label><input type="checkbox" data-key="s8-works"><span>「清除已完成」只刪掉已勾選的項目</span></label>
+    <label><input type="checkbox" data-key="s8-verify"><span>看過 verify 的報告，能說出完整性、正確性、一致性各檢查什麼</span></label>
+    <label><input type="checkbox" data-key="s8-archive"><span>沒有 Critical 後歸檔，<code>openspec list</code> 沒有進行中的變更</span></label>
+  </div>
+
+  <h4>出問題怎麼辦？</h4>
+  <div class="tablewrap"><table>
+    <thead><tr><th>狀況</th><th>怎麼辦</th></tr></thead>
+    <tbody>
+      <tr><td><code>ff</code> 沒有反應或說找不到變更</td><td>確認 <code>new</code> 已建立資料夾（<code>openspec list</code>），或在指令後面加變更名稱：<code data-cmd="ff">/opsx:ff</code> add-clear-completed。</td></tr>
+      <tr><td>verify 報了很多 Warning，不知道哪些重要</td><td>請 AI：「依嚴重程度排序，只列出會影響使用者行為的項目」。</td></tr>
+      <tr><td>verify 每次結果不太一樣</td><td>正常，它是 AI 在搜尋程式碼找證據。Critical 項目看出處（檔案與行數）是否站得住腳再決定要不要修。</td></tr>
+      <tr><td>額度吃緊</td><td>D 是加分題，可以跳過；verify 只要在重要變更歸檔前跑一次就夠。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= STEP 9 ================= -->
+<section id="s9" class="unit">
+  <h2><span class="no">9</span>並行變更：Sync 與 Bulk-Archive</h2>
+  <div class="meta"><span class="tag">約 5 輪對話</span></div>
+
+  <div class="lecture">
+    <p class="title">先懂這個觀念：變更是各自獨立的資料夾</p>
+    <ul>
+      <li>真實工作常常<b>同時有好幾件事</b>。每個變更都是 <code>openspec/changes/</code> 底下獨立的資料夾，互不干擾；用 <code>apply 變更名稱</code> 就能切換。</li>
+      <li><code data-cmd="sync">/opsx:sync</code>：把變更裡的增量規格<b>智慧合併</b>進主規格，但<b>不歸檔</b>，變更仍在進行中。適合長期變更，想讓其他人先看到新規格。</li>
+      <li><code data-cmd="bulkarchive">/opsx:bulk-archive</code>：一次歸檔多個已完成的變更。如果它們改到同一份規格，會先<b>偵測衝突</b>、檢查實際程式來決定怎麼合，再依時間順序歸檔。</li>
+    </ul>
+  </div>
+
+  <h3>A. 一次開兩個變更 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>開新對話<span data-for="claude">（<code>/clear</code>）</span><span data-for="codex">（<code>/new</code>）</span><span data-for="copilot">（按 <b>＋</b>，Agent 模式）</span>。先看一下目前主規格有哪些領域：
+      <div class="code"><pre>openspec list --specs</pre></div>
+      記下待辦清單相關的那個領域名稱（例如 <code>todo-list</code>）。下面兩個變更的規格<b>要放在同一個領域</b>，這樣才會產生衝突可以練習。
+    </li>
+    <li>貼上第一個變更：
+      <div class="code"><pre class="prompt"><span data-cmd="new">/opsx:new</span> add-empty-state
+清單沒有任何待辦時，在清單位置顯示提示文字「目前沒有待辦事項」，有待辦時不顯示。
+規格請放在 openspec/specs 已有的待辦清單領域，用 ADDED 新增需求。</pre></div>
+      接著貼 <code data-cmd="ff">/opsx:ff</code>。
+    </li>
+    <li>同一個對話，貼上第二個變更：
+      <div class="code"><pre class="prompt"><span data-cmd="new">/opsx:new</span> limit-todo-length
+新增待辦時，文字超過 50 個字就不新增，並在輸入框下方顯示「最多 50 個字」。
+規格請放在 openspec/specs 已有的待辦清單領域，用 ADDED 新增需求。</pre></div>
+      接著貼 <code data-cmd="ff">/opsx:ff</code>。若它問你要處理哪個變更，回答 <code>limit-todo-length</code>。
+    </li>
+    <li>確認兩個變更同時存在：
+      <div class="code"><pre>openspec list</pre></div>
+      <b>你應該會看到</b> <code>add-empty-state</code> 和 <code>limit-todo-length</code> 兩個進行中的變更。
+    </li>
+  </ol>
+
+  <h3>B. 各自實作，指名切換 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>開新對話，貼上 <code><span data-cmd="apply">/opsx:apply</span> add-empty-state</code>，完成後驗收（把所有待辦刪光，看有沒有提示文字）。</li>
+    <li>再開新對話，貼上 <code><span data-cmd="apply">/opsx:apply</span> limit-todo-length</code>，完成後驗收（貼上 51 個字試試）。</li>
+    <li>存檔：
+      <div class="code"><pre>git add .
+git commit -m "step 9: 並行實作 add-empty-state 與 limit-todo-length（尚未歸檔）"</pre></div>
+    </li>
+  </ol>
+  <div class="box tip">
+    <p class="title">真實情境：做到一半被插單</p>
+    <p>apply 的進度記在各自的 <code>tasks.md</code>。你隨時可以丟下 A 去處理 B，之後再執行 <code>apply A</code>，它會從第一個沒打勾的任務繼續。想體驗的話，叫 AI「第一項任務做完就停下」，改去處理另一個變更，再切回來。</p>
+  </div>
+
+  <h3>C. 先把其中一個同步進主規格 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>貼上：
+      <div class="code"><pre class="prompt"><span data-cmd="sync">/opsx:sync</span> add-empty-state</pre></div>
+    </li>
+    <li>看主規格多了什麼，以及變更還在不在：
+      <div class="code"><pre>git diff -- openspec/specs
+openspec list</pre></div>
+      <b>你應該會看到</b>主規格多了「空清單提示」的需求，但 <code>openspec list</code> 裡 <b>add-empty-state 依然是進行中</b>，sync 不會歸檔。
+    </li>
+  </ol>
+
+  <h3>D. 批次歸檔 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>貼上：
+      <div class="code"><pre class="prompt"><span data-cmd="bulkarchive">/opsx:bulk-archive</span></pre></div>
+    </li>
+    <li><b>你應該會看到</b>類似這樣的過程（它會列出所有已完成的變更、檢查衝突、依時間順序歸檔）：
+      <div class="code"><pre class="out">Found 2 completed changes:
+- add-empty-state
+- limit-todo-length
+Checking for spec conflicts...
+⚠ both changes touch specs/todo-list/
+Inspecting codebase to resolve...
+Both changes are implemented. Will apply in chronological order.
+✓ Archived add-empty-state
+✓ Archived limit-todo-length</pre></div>
+      <p class="small">它覆寫規格內容前會請你確認，看一眼再回答。add-empty-state 已經 sync 過，內容應該不會重複合併；實際輸出每個人不同。</p>
+    </li>
+    <li>確認結果：
+      <div class="code"><pre>openspec list
+git diff -- openspec/specs</pre></div>
+      <b>你應該會看到</b>沒有進行中的變更；主規格裡<b>兩個新需求都在，沒有重複</b>。
+    </li>
+    <li>存檔：
+      <div class="code"><pre>git add .
+git commit -m "step 9: 批次歸檔並行變更"</pre></div>
+    </li>
+  </ol>
+
+  <div class="check">
+    <p class="title">過關檢查</p>
+    <label><input type="checkbox" data-key="s9-two"><span><code>openspec list</code> 同時看過兩個進行中的變更</span></label>
+    <label><input type="checkbox" data-key="s9-sync"><span><code data-cmd="sync">/opsx:sync</code> 後主規格有新需求，而且變更仍在進行中</span></label>
+    <label><input type="checkbox" data-key="s9-bulk"><span><code data-cmd="bulkarchive">/opsx:bulk-archive</code> 一次歸檔兩個變更</span></label>
+    <label><input type="checkbox" data-key="s9-nodup"><span>主規格裡兩個新需求都在，沒有重複或遺失</span></label>
+  </div>
+
+  <h4>出問題怎麼辦？</h4>
+  <div class="tablewrap"><table>
+    <thead><tr><th>狀況</th><th>怎麼辦</th></tr></thead>
+    <tbody>
+      <tr><td>AI 把兩個變更的規格放在不同領域，沒有衝突提示</td><td>沒關係，功能一樣能完成，只是少看到衝突處理的過程。</td></tr>
+      <tr><td>bulk-archive 找不到已完成的變更</td><td>它只處理<b>任務全部完成</b>的變更。檢查兩個 <code>tasks.md</code> 是否都是 <code>[x]</code>。</td></tr>
+      <tr><td>主規格出現重複的需求</td><td>請 AI：「請比對 openspec/specs 與兩個已歸檔變更的 spec，移除重複的需求」，並用 <code>git diff</code> 確認。</td></tr>
+      <tr><td>不知道該更新現有變更，還是開新的</td><td><b>意圖相同、只是調整做法</b>→更新現有變更；<b>意圖整個變了，或範圍膨脹成別的工作</b>→開新變更。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="done-all" class="unit">
+  <h2>完成！回顧今天學到的</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>關卡</th><th>你學會的事</th><th>留在專案裡的東西</th></tr></thead>
+    <tbody>
+      <tr><td>Step 1</td><td>初始化，用 context／rules 告訴 AI 專案規矩</td><td><code>openspec/config.yaml</code></td></tr>
+      <tr><td>Step 2</td><td>先產生規格、審查、在寫程式前修正需求</td><td>proposal、spec、design、tasks</td></tr>
+      <tr><td>Step 3</td><td>清空上下文後照規格實作，用情境驗收</td><td>深色模式</td></tr>
+      <tr><td>Step 4</td><td>歸檔：增量規格合併成真實來源</td><td><code>openspec/specs/</code>、<code>changes/archive/</code></td></tr>
+      <tr><td>Step 5</td><td>修改既有行為用 MODIFIED；不確定時先 explore</td><td>更新後的主規格</td></tr>
+      <tr><td>Step 6</td><td>用 <code>config profile</code> ＋ <code>update</code> 開啟延伸指令</td><td>11 個指令</td></tr>
+      <tr><td>Step 7</td><td>new ＋ continue 逐步建立，中間手動修改</td><td>add-task-filter 篩選</td></tr>
+      <tr><td>Step 8</td><td>ff 快轉規劃；verify 從三面向驗證</td><td>add-clear-completed</td></tr>
+      <tr><td>Step 9</td><td>並行變更；sync 不歸檔先合併；bulk-archive 批次歸檔</td><td>add-empty-state、limit-todo-length</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>三個工具的 OpenSpec 指令對照</h3>
+  <div class="tablewrap"><table class="cmp">
+    <thead><tr><th>項目</th><th>Claude Code</th><th>Codex CLI</th><th>GitHub Copilot（IDE）</th></tr></thead>
+    <tbody>
+      <tr><td>init 的工具 ID</td><td><code>claude</code></td><td><code>codex</code></td><td><code>github-copilot</code></td></tr>
+      <tr><td>提案</td><td><code>/opsx:propose</code></td><td><code>$openspec-propose</code></td><td><code>/opsx-propose</code></td></tr>
+      <tr><td>探索</td><td><code>/opsx:explore</code></td><td><code>$openspec-explore</code></td><td><code>/opsx-explore</code></td></tr>
+      <tr><td>實作</td><td><code>/opsx:apply</code></td><td><code>$openspec-apply-change</code></td><td><code>/opsx-apply</code></td></tr>
+      <tr><td>歸檔</td><td><code>/opsx:archive</code></td><td><code>$openspec-archive-change</code></td><td><code>/opsx-archive</code></td></tr>
+      <tr><td>建立框架</td><td><code>/opsx:new</code></td><td><code>$openspec-new-change</code></td><td><code>/opsx-new</code></td></tr>
+      <tr><td>逐步建立</td><td><code>/opsx:continue</code></td><td><code>$openspec-continue-change</code></td><td><code>/opsx-continue</code></td></tr>
+      <tr><td>快轉</td><td><code>/opsx:ff</code></td><td><code>$openspec-ff-change</code></td><td><code>/opsx-ff</code></td></tr>
+      <tr><td>驗證</td><td><code>/opsx:verify</code></td><td><code>$openspec-verify-change</code></td><td><code>/opsx-verify</code></td></tr>
+      <tr><td>同步規格</td><td><code>/opsx:sync</code></td><td><code>$openspec-sync-specs</code></td><td><code>/opsx-sync</code></td></tr>
+      <tr><td>批次歸檔</td><td><code>/opsx:bulk-archive</code></td><td><code>$openspec-bulk-archive-change</code></td><td><code>/opsx-bulk-archive</code></td></tr>
+      <tr><td>互動式教學</td><td><code>/opsx:onboard</code></td><td><code>$openspec-onboard</code></td><td><code>/opsx-onboard</code></td></tr>
+      <tr><td>開新對話</td><td><code>/clear</code></td><td><code>/new</code></td><td>Chat 面板的 ＋</td></tr>
+      <tr><td>安裝位置</td><td><code>.claude/skills/</code>、<code>.claude/commands/opsx/</code></td><td><code>.codex/skills/</code>、<code>~/.codex/prompts/</code></td><td><code>.github/skills/</code>、<code>.github/prompts/</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>常用 CLI 小抄</h3>
+  <div class="tablewrap"><table class="cmp">
+    <thead><tr><th>指令</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td><code>openspec list</code>／<code>--specs</code></td><td>列出進行中的變更／主規格</td></tr>
+      <tr><td><code>openspec show &lt;名稱&gt;</code></td><td>顯示變更或規格內容</td></tr>
+      <tr><td><code>openspec status --change &lt;名稱&gt;</code></td><td>看產出物完成狀態、哪個被擋住</td></tr>
+      <tr><td><code>openspec validate &lt;名稱&gt;</code></td><td>檢查格式；CI 可用 <code>validate --all --strict</code></td></tr>
+      <tr><td><code>openspec view</code></td><td>終端機互動儀表板</td></tr>
+      <tr><td><code>openspec config profile</code> → <code>openspec update</code></td><td>切換核心／擴展流程並重新產生指令</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>回到自己的專案，可以從這三件事開始</h3>
+  <ol>
+    <li>在專案根目錄 <code>openspec init</code>，把技術棧和禁止事項寫進 <code>config.yaml</code> 的 context。</li>
+    <li>下一個功能不要直接叫 AI 寫，先 propose，<b>花五分鐘讀規格</b>再 apply。</li>
+    <li>每個變更都 archive，並把 <code>openspec/</code> 一起 commit，讓規格跟著程式碼長大。</li>
+    <li>需求不明確的大變更用 <code data-cmd="new">/opsx:new</code> ＋ <code data-cmd="continue">/opsx:continue</code> 逐步審查；歸檔前用 <code data-cmd="verify">/opsx:verify</code> 把關。</li>
+  </ol>
+</section>
+</main>
+</div>
+
+<script>
+(() => {
+  const PREFIX = 'openspec-ws-';
+  const store = {
+    get(k) { try { return localStorage.getItem(PREFIX + k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(PREFIX + k, v); } catch {} }
+  };
+
+  // 依工具切換的指令文字
+  const COMMANDS = {
+    claude: { tool: 'claude', propose: '/opsx:propose', explore: '/opsx:explore', apply: '/opsx:apply', archive: '/opsx:archive', verify: '/opsx:verify', new: '/opsx:new', continue: '/opsx:continue', ff: '/opsx:ff', sync: '/opsx:sync', bulkarchive: '/opsx:bulk-archive', onboard: '/opsx:onboard' },
+    codex: { tool: 'codex', propose: '$openspec-propose', explore: '$openspec-explore', apply: '$openspec-apply-change', archive: '$openspec-archive-change', verify: '$openspec-verify-change', new: '$openspec-new-change', continue: '$openspec-continue-change', ff: '$openspec-ff-change', sync: '$openspec-sync-specs', bulkarchive: '$openspec-bulk-archive-change', onboard: '$openspec-onboard' },
+    copilot: { tool: 'github-copilot', propose: '/opsx-propose', explore: '/opsx-explore', apply: '/opsx-apply', archive: '/opsx-archive', verify: '/opsx-verify', new: '/opsx-new', continue: '/opsx-continue', ff: '/opsx-ff', sync: '/opsx-sync', bulkarchive: '/opsx-bulk-archive', onboard: '/opsx-onboard' }
+  };
+
+  // 複製按鈕
+  document.querySelectorAll('.code').forEach((box) => {
+    const pre = box.querySelector('pre');
+    if (pre.classList.contains('out')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy';
+    btn.textContent = '複製';
+    if (box.querySelector('.label')) btn.style.top = '30px';
+    btn.addEventListener('click', async () => {
+      const text = pre.innerText;
+      try { await navigator.clipboard.writeText(text); }
+      catch {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); ta.remove();
+      }
+      btn.textContent = '已複製'; btn.classList.add('done');
+      setTimeout(() => { btn.textContent = '複製'; btn.classList.remove('done'); }, 1500);
+    });
+    box.appendChild(btn);
+  });
+
+  // 過關勾選（存在瀏覽器）
+  const boxes = [...document.querySelectorAll('.check input[data-key]')];
+  const update = () => {
+    const shown = boxes.filter((b) => b.closest('label').getClientRects().length);
+    const done = shown.filter((b) => b.checked).length;
+    document.getElementById('done').textContent = done;
+    document.getElementById('total').textContent = shown.length;
+    document.getElementById('bar').style.width = (shown.length ? done / shown.length * 100 : 0) + '%';
+  };
+  boxes.forEach((b) => {
+    b.checked = store.get('check-' + b.dataset.key) === '1';
+    b.addEventListener('change', () => { store.set('check-' + b.dataset.key, b.checked ? '1' : '0'); update(); });
+  });
+
+  // Windows / macOS 分頁（全頁同步）
+  const guess = /Win/i.test(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent) ? 'win' : 'mac';
+  const setOS = (os) => {
+    document.querySelectorAll('.os-tabs').forEach((tabs) => {
+      tabs.querySelectorAll('button[data-os]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.os === os)));
+      tabs.querySelectorAll('.pane[data-os]').forEach((p) => { p.hidden = p.dataset.os !== os; });
+    });
+    store.set('os', os);
+  };
+  document.querySelectorAll('.os-tabs button[data-os]').forEach((b) => b.addEventListener('click', () => setOS(b.dataset.os)));
+  setOS(store.get('os') || guess);
+
+  // 工具切換（Claude Code／Codex CLI／GitHub Copilot）
+  const setTool = (tool) => {
+    document.body.dataset.tool = tool;
+    document.querySelectorAll('[data-tool-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.toolBtn === tool)));
+    document.querySelectorAll('[data-cmd]').forEach((el) => { el.textContent = COMMANDS[tool][el.dataset.cmd]; });
+    store.set('tool', tool);
+    update();
+  };
+  document.querySelectorAll('[data-tool-btn]').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.toolBtn)));
+  setTool(Object.hasOwn(COMMANDS, store.get('tool') || '') ? store.get('tool') : 'claude');
+
+  // 目錄跟著捲動標示目前位置
+  const links = [...document.querySelectorAll('.toc a[href^="#"]')];
+  const map = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        links.forEach((a) => a.classList.remove('active'));
+        map.get(e.target.id)?.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-10% 0px -80% 0px' });
+  document.querySelectorAll('main section[id]').forEach((s) => io.observe(s));
+})();
+</script>
+</body>
+</html>
