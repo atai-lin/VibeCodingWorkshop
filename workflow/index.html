@@ -1,0 +1,1960 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>可驗證的 AI 開發流程 Workshop：六關卡從需求走到驗收</title>
+<style>
+:root{--paper:#ffffff;--ink:#1f2937;--muted:#6b7280;--accent:#2563eb;--accent2:#0d9488;--line:#e5e7eb;--panel:#f8fafc;--soft:#eef2f7;--warn:#b45309;--warn-bg:#fffbeb;--hot:#be123c;--hot-bg:#fff1f2;--ok:#047857;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:16px;line-height:1.75}
+a{color:var(--accent)}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
+nav.toc{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);background:var(--panel);padding:28px 18px 40px}
+.toc .brand{font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--accent);margin:0 0 4px}
+.toc .brand-sub{font-size:12px;color:var(--muted);margin:0 0 18px}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin:1px 0}
+.toc a{display:block;padding:5px 10px;border-radius:7px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.45}
+.toc a:hover{background:var(--soft)}
+.toc a.active{background:#dbeafe;color:#1e40af;font-weight:600}
+.toc a:has(.min){display:flex;justify-content:space-between;gap:8px}
+.toc .min{color:var(--muted);font-size:12px;font-weight:400;flex-shrink:0}
+.toc .group{font-size:11px;letter-spacing:.08em;color:var(--muted);margin:16px 10px 4px;font-weight:600}
+.progress{margin:20px 10px 0;font-size:13px;color:var(--muted)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--accent2);transition:width .3s}
+main{padding:48px 56px 120px;max-width:920px}
+header.hero h1{font-size:34px;line-height:1.25;letter-spacing:-.02em;margin:0 0 8px}
+header.hero .kicker{color:var(--accent);font-weight:600;letter-spacing:.08em;font-size:14px;margin:0 0 10px}
+header.hero p.lead{font-size:17px;color:#374151;margin:10px 0 0}
+.rule{height:3px;width:48px;background:var(--accent);margin:18px 0 0}
+section.unit{padding-top:28px;margin-top:40px;border-top:1px solid var(--line)}
+h2{font-size:26px;line-height:1.35;letter-spacing:-.015em;margin:0 0 6px}
+h2 .no{color:var(--accent);margin-right:.35em}
+h3{font-size:19px;margin:30px 0 8px;color:#111827}
+h4{font-size:16px;margin:20px 0 6px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:#374151;white-space:nowrap}
+.tag.basic{background:#ecfdf5;border-color:#a7f3d0;color:var(--ok)}
+.tag.bonus{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+.tag.hot{background:var(--hot-bg);border-color:#fecdd3;color:var(--hot)}
+.tag.human{background:#eff6ff;border-color:#93c5fd;color:#1e40af}
+p{margin:.6em 0}
+ul,ol{padding-left:1.4em;margin:.5em 0 1em}
+li{margin:.3em 0}
+code{font-family:var(--mono);font-size:.88em;background:var(--soft);color:#be185d;padding:.12em .38em;border-radius:4px;overflow-wrap:anywhere}
+.code{position:relative;margin:10px 0 16px}
+.code .label{font:600 12px var(--mono);color:var(--muted);margin:0 0 4px}
+pre{margin:0;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:16px 18px;overflow:auto;font:13.5px/1.6 var(--mono);tab-size:2;white-space:pre}
+pre.prompt{background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe;white-space:pre-wrap;font-family:inherit;font-size:15px;line-height:1.75}
+pre.out{background:#f8fafc;color:#334155;border:1px dashed #cbd5e1;white-space:pre-wrap}
+.copy{position:absolute;top:8px;right:8px;font:600 12px inherit;font-family:inherit;padding:4px 10px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer;opacity:.92}
+.copy:hover{opacity:1;border-color:var(--accent);color:var(--accent)}
+.copy.done{border-color:var(--ok);color:var(--ok)}
+.box{border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:16px 0;background:var(--panel)}
+.box > :first-child{margin-top:0}.box > :last-child{margin-bottom:0}
+.box.warn{background:var(--warn-bg);border-color:#fde68a}
+.box.warn .title{color:var(--warn)}
+.box.hot{background:var(--hot-bg);border-color:#fecdd3}
+.box.hot .title{color:var(--hot)}
+.box.tip .title{color:var(--accent2)}
+.box .title{font-weight:700;margin:0 0 4px}
+.lecture{border-left:3px solid var(--accent);background:#f8fafc;padding:10px 16px;margin:12px 0;border-radius:0 8px 8px 0}
+.lecture .title{font-weight:700;color:var(--accent);margin:0 0 2px;font-size:14px}
+.lecture ul{margin:.2em 0}
+.check{border:1px solid #a7f3d0;background:#f0fdf4;border-radius:10px;padding:12px 18px;margin:18px 0}
+.check .title{font-weight:700;color:var(--ok);margin:0 0 6px}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:3px 0;cursor:pointer}
+.check input{margin-top:6px;width:17px;height:17px;accent-color:var(--ok);flex-shrink:0}
+.check label:has(input:checked) span{color:var(--muted);text-decoration:line-through}
+table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft);font-weight:650;color:#374151}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0 18px}
+.tablewrap table{margin:0}
+.tablewrap tr:last-child td{border-bottom:0}
+.lecture .tablewrap{background:#fff}
+.os-tabs{margin:12px 0 16px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.os-tabs .tabbar{display:flex;background:var(--soft);border-bottom:1px solid var(--line)}
+.os-tabs .tabbar button{font:inherit;font-size:14px;padding:7px 16px;border:0;background:transparent;cursor:pointer;color:var(--muted)}
+.os-tabs .tabbar button[aria-selected="true"]{background:#fff;color:var(--accent);font-weight:650;box-shadow:inset 0 -2px 0 var(--accent)}
+.os-tabs .pane{padding:4px 14px 2px}
+.os-tabs .pane[hidden]{display:none}
+.steps{counter-reset:s;list-style:none;padding-left:0}
+.steps > li{counter-increment:s;position:relative;padding-left:40px;margin:14px 0}
+.steps > li::before{content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.cmp td:first-child{font-weight:600;white-space:nowrap}
+.small{font-size:13.5px;color:var(--muted)}
+kbd{font:12px var(--mono);border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:4px;padding:1px 5px;background:#fff}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 14px;font-size:14px}
+.flow span{padding:4px 10px;border-radius:999px;background:#fff;border:1px solid #bfdbfe;color:#1e3a8a;font-weight:600}
+.flow span.h{background:#eff6ff;border-color:#2563eb}
+.flow span.t{background:#fffbeb;border-color:#d97706;color:#78350f}
+.flow span.r{background:#f5f3ff;border-color:#7c3aed;color:#4c1d95}
+.flow span.f{background:#fef2f2;border-color:#dc2626;color:#7f1d1d}
+.flow i{font-style:normal;color:var(--muted)}
+body[data-tool="claude"] [data-for]:not([data-for~="claude"]),
+body[data-tool="codex"] [data-for]:not([data-for~="codex"]),
+body[data-tool="copilot"] [data-for]:not([data-for~="copilot"]){display:none!important}
+.tool-switch{display:flex;gap:4px;background:#e2e8f0;padding:3px;border-radius:9px;margin:0 0 16px}
+.tool-switch button{flex:1;font:inherit;font-size:12.5px;line-height:1.3;padding:6px 4px;border:0;border-radius:7px;background:transparent;color:#475569;cursor:pointer}
+.tool-switch button[aria-pressed="true"]{background:#fff;color:var(--accent);font-weight:700;box-shadow:0 1px 3px #0f172a22}
+.tool-pick{margin:22px 0 0;padding:16px 18px;border:1px solid #bfdbfe;background:#eff6ff;border-radius:12px}
+.tool-pick .title{font-weight:700;margin:0 0 10px;color:#1e3a8a}
+.tool-switch.big{margin:0;background:#dbeafe}
+.tool-switch.big button{padding:10px 8px;display:flex;flex-direction:column;gap:2px;font-size:15px}
+.tool-switch.big button span{font-size:12px;color:var(--muted);font-weight:400}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}header.hero h1{font-size:27px}nav.toc{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:28px 20px 80px}}
+@media print{nav.toc,.copy{display:none}.layout{display:block}main{max-width:none;padding:0}pre{white-space:pre-wrap}section.unit{break-before:page}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="目錄">
+  <p class="brand">可驗證的 AI 開發流程</p>
+  <p class="brand-sub">六關卡實作 Workshop</p>
+  <div class="tool-switch" role="group" aria-label="選擇工具">
+    <button type="button" data-tool-btn="claude">Claude Code</button>
+    <button type="button" data-tool-btn="codex">Codex CLI</button>
+    <button type="button" data-tool-btn="copilot">GitHub Copilot</button>
+  </div>
+  <ol>
+    <li><a href="#how">怎麼使用這份講義</a></li>
+    <li><a href="#prep">開始前的準備<span class="min">課前</span></a></li>
+    <li><a href="#project">建立練習專案<span class="min">課前</span></a></li>
+    <li><a href="#idea">看懂六關卡</a></li>
+  </ol>
+  <p class="group">六個關卡</p>
+  <ol>
+    <li><a href="#g1">關卡 1｜想清楚</a></li>
+    <li><a href="#g2">關卡 2｜規格與測試情境</a></li>
+    <li><a href="#g3">關卡 3｜垂直拆任務</a></li>
+    <li><a href="#g4">關卡 4｜TDD 實作</a></li>
+    <li><a href="#g5">關卡 5｜獨立審查</a></li>
+    <li><a href="#g6">關卡 6｜E2E 與驗收</a></li>
+    <li><a href="#done-all">完成！回顧</a></li>
+    <li><a href="#egg">🥚 彩蛋一：併進 propose<span class="min">課後</span></a></li>
+    <li><a href="#egg2">🥚 彩蛋二：全自動 dev-workflow<span class="min">課後</span></a></li>
+  </ol>
+  <div class="progress">過關進度 <b id="done">0</b> / <span id="total">0</span><div class="bar"><span id="bar"></span></div></div>
+</nav>
+
+<main>
+<header class="hero">
+  <p class="kicker">不是「AI 說做好了」，而是每一關都有完成依據</p>
+  <h1>可驗證的 AI 開發流程 Workshop：六關卡從需求走到驗收</h1>
+  <p class="lead">你會在一個小小的工單系統上，用 AI 完整走一次六關卡：<b>想清楚 → 寫規格與測試情境 → 垂直拆任務 → TDD 實作 → 獨立審查 → E2E 與人工驗收</b>。需求只有一句話：「<b>工單只能由負責人結案</b>」。前兩關用 <b>grill-me</b> 技能把需求問清楚、用 <b>OpenSpec propose</b> 寫規格、用 <b>test-scenarios</b> 技能列出測試情境 checklist；後三關交給 <b>dev-workflow</b> 協調者，依序派工四個子代理：test-writing-agent 寫單元測試、coding-agent 改程式、code-review-agent 唯讀審查、e2e-testing-agent 用 <b>Playwright MCP</b> 操作瀏覽器。做完後，你手上會有一份規格、一份逐條打勾的測試情境 checklist、一組先紅後綠的測試、一份審查結論，和每個 E2E 情境的截圖。</p>
+  <div class="tool-pick">
+    <p class="title">先選你今天用的 AI 工具，整份講義的指令會跟著切換：</p>
+    <div class="tool-switch big" role="group" aria-label="選擇工具">
+      <button type="button" data-tool-btn="claude"><b>Claude Code</b><span>/grill-me → /openspec-propose → /test-scenarios → /dev-workflow</span></button>
+      <button type="button" data-tool-btn="codex"><b>Codex CLI</b><span>$grill-me → $openspec-propose → $test-scenarios → $dev-workflow</span></button>
+      <button type="button" data-tool-btn="copilot"><b>GitHub Copilot</b><span>/grill-me → /openspec-propose → /test-scenarios → /dev-workflow</span></button>
+    </div>
+  </div>
+  <div class="rule"></div>
+</header>
+
+<section id="how" class="unit">
+  <h2>怎麼使用這份講義</h2>
+  <ul>
+    <li><b>先在上方選工具</b>：Claude Code、Codex CLI 或 GitHub Copilot。六個關卡的做法三個工具完全相同，只有<b>指令開頭（<code>/</code> 或 <code>$</code>）和設定檔放的位置</b>不同。</li>
+    <li><b>每一步都有編號</b>，照順序做。看到「<b>你應該會看到</b>」時，對一下畫面，對了再往下。</li>
+    <li><b>藍底區塊是給 AI 的提示詞</b>、<b>深色區塊是終端機指令或檔案內容</b>，右上角都有「複製」按鈕。虛線框是<b>輸出範例</b>，不用複製。</li>
+    <li><b>過關檢查</b>：每關最後的綠色勾選框，打勾會記在瀏覽器裡，左側目錄下方會顯示進度。</li>
+    <li><span class="tag human">👤 人工決策</span> 代表這一步<b>只能由你決定</b>，不交給 AI；<span class="tag basic">基本題</span> 每個人都要做；<span class="tag bonus">加分題</span> 有餘力再做。</li>
+    <li><b>「準備」和「建立練習專案」請在課前完成</b>，上課直接從「看懂六關卡」開始。</li>
+    <li><b>AI 的輸出每次都不一樣</b>：情境數量、措辭和講義範例不同是正常的，重點是每一關的過關條件有沒有達到。</li>
+  </ul>
+</section>
+
+<section id="prep" class="unit">
+  <h2>開始前的準備</h2>
+  <p>請在上課前完成。每一項都打勾，上課才能直接開始。</p>
+
+  <h3>1. 安裝 Node.js（22 以上）和 Git</h3>
+  <div class="code"><pre>node --version
+git --version</pre></div>
+  <p class="small">沒有 Node.js 或版本低於 22：到 <a href="https://nodejs.org/">nodejs.org</a> 下載 LTS 版安裝，裝完<b>關掉終端機再重開</b>。沒有 Git：到 <a href="https://git-scm.com/downloads">git-scm.com</a> 安裝。</p>
+  <p>第一次用 Git 的話，設定名字和 Email（只要做一次）：</p>
+  <div class="code"><pre>git config --global user.name "你的名字"
+git config --global user.email "you@example.com"</pre></div>
+
+  <h3>2. 安裝 OpenSpec CLI</h3>
+  <div class="code"><pre>npm install -g @fission-ai/openspec@latest</pre></div>
+  <p>確認安裝成功（會印出版本號）：</p>
+  <div class="code"><pre>openspec --version</pre></div>
+  <div class="box warn">
+    <p class="title">macOS／Linux 出現 EACCES 權限錯誤？</p>
+    <p>代表 npm 的全域目錄需要管理員權限。不要硬加 <code>sudo</code>，改用 <a href="https://github.com/nvm-sh/nvm">nvm</a> 安裝 Node.js 後再執行一次。</p>
+  </div>
+
+  <h3>3. 安裝 Google Chrome</h3>
+  <p>關卡 6 的 Playwright MCP 預設會開你電腦上的 Chrome。還沒裝的話到 <a href="https://www.google.com/chrome/">google.com/chrome</a> 下載。</p>
+
+  <h3>4. 準備好你的 AI 工具</h3>
+  <div data-for="claude">
+    <p>需要 <b>Claude Pro 以上</b>方案或 Console 帳號。還沒裝的話：</p>
+    <div class="os-tabs">
+      <div class="tabbar" role="tablist"><button role="tab" data-os="win">Windows</button><button role="tab" data-os="mac">macOS</button></div>
+      <div class="pane" data-os="win"><div class="code"><pre>irm https://claude.ai/install.ps1 | iex</pre></div></div>
+      <div class="pane" data-os="mac"><div class="code"><pre>curl -fsSL https://claude.ai/install.sh | bash</pre></div></div>
+    </div>
+    <p>重開終端機後執行 <code>claude</code> 登入，打聲招呼確認有回應，再輸入 <code>/exit</code> 離開。</p>
+  </div>
+  <div data-for="codex">
+    <p>需要 <b>ChatGPT Plus 以上</b>方案。還沒裝的話：</p>
+    <div class="os-tabs">
+      <div class="tabbar" role="tablist"><button role="tab" data-os="win">Windows</button><button role="tab" data-os="mac">macOS</button></div>
+      <div class="pane" data-os="win"><div class="code"><pre>powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"</pre></div></div>
+      <div class="pane" data-os="mac"><div class="code"><pre>curl -fsSL https://chatgpt.com/codex/install.sh | sh</pre></div></div>
+    </div>
+    <p>重開終端機後執行 <code>codex</code>，選 <b>Sign in with ChatGPT</b> 登入，打聲招呼確認有回應，再輸入 <code>/exit</code> 離開。</p>
+  </div>
+  <div data-for="copilot">
+    <ol class="steps">
+      <li>安裝 <a href="https://code.visualstudio.com/">VS Code</a>，用 GitHub 帳號登入（左下角人像圖示）。</li>
+      <li>到 <a href="https://github.com/settings/copilot">github.com/settings/copilot</a> 開通 Copilot。</li>
+      <li>按 <kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>I</kbd>（macOS：<kbd>⌃</kbd><kbd>⌘</kbd><kbd>I</kbd>）打開 <b>Chat</b>，確認輸入框下方的模式選單有 <b>Agent</b> 和 <b>Ask</b>。</li>
+    </ol>
+  </div>
+
+  <div class="check">
+    <p class="title">準備完成檢查</p>
+    <label><input type="checkbox" data-key="p-node"><span><code>node --version</code> 是 v22 以上，<code>git --version</code> 有版本號</span></label>
+    <label><input type="checkbox" data-key="p-chrome"><span>電腦上有 Google Chrome</span></label>
+    <label><input type="checkbox" data-key="p-openspec"><span><code>openspec --version</code> 印出版本號</span></label>
+    <label data-for="claude"><input type="checkbox" data-key="p-claude"><span>Claude Code 已登入，打招呼有回應</span></label>
+    <label data-for="codex"><input type="checkbox" data-key="p-codex"><span>Codex CLI 已登入，打招呼有回應</span></label>
+    <label data-for="copilot"><input type="checkbox" data-key="p-copilot"><span>VS Code 已登入 GitHub，Chat 模式選單看得到 Agent 和 Ask</span></label>
+  </div>
+</section>
+
+<section id="project" class="unit">
+  <h2>建立練習專案</h2>
+  <p>練習用的是一個已經能用的小工單系統：可以切換「目前使用者」、可以按「結案」。問題是<b>現在任何人都能結案別人的工單</b>，這就是今天要修的需求。為了讓每個人起點一樣，這裡不叫 AI 產生，直接複製檔案。</p>
+  <ol class="steps">
+    <li>建立資料夾並初始化 Git：
+      <div class="os-tabs"><div class="tabbar" role="tablist"><button role="tab" data-os="win">Windows</button><button role="tab" data-os="mac">macOS</button></div><div class="pane" data-os="win"><div class="code"><pre>cd $HOME\Desktop
+mkdir ticket-workshop
+cd ticket-workshop
+git init</pre></div></div><div class="pane" data-os="mac"><div class="code"><pre>cd ~/Desktop
+mkdir ticket-workshop
+cd ticket-workshop
+git init</pre></div></div></div>
+    </li>
+    <li>用 VS Code 開啟這個資料夾：選單 <b>File → Open Folder</b>，選 <code>ticket-workshop</code>，問是否信任作者時選<b>信任</b>。按 <kbd>Ctrl</kbd><kbd>`</kbd> 打開內建終端機，<b>之後的指令都在這裡執行</b>。</li>
+    <li>新增下面這些檔案（資料夾 <code>tests/unit/</code> 要自己建），把內容分別貼進去並存檔：
+      <div class="code"><p class="label">package.json</p><pre>{
+  "name": "ticket-workshop",
+  "private": true,
+  "scripts": {
+    "verify": "node --check tickets.js &amp;&amp; node --check app.js &amp;&amp; node --test \"tests/unit/**/*.test.js\"",
+    "serve": "node serve.js"
+  }
+}</pre></div>
+      <div class="code"><p class="label">tickets.js（規則：瀏覽器和單元測試共用）</p><pre>// 工單資料與規則：瀏覽器和 Node 測試共用這一份
+(function (root) {
+  function createTickets() {
+    return [
+      { id: 1, title: '登入頁顯示錯誤訊息', assignee: '小明', status: 'open' },
+      { id: 2, title: '匯出報表少一個欄位', assignee: '小華', status: 'open' },
+      { id: 3, title: '首頁載入太慢', assignee: '小明', status: 'open' }
+    ];
+  }
+
+  function closeTicket(tickets, id) {
+    const ticket = tickets.find((t) =&gt; t.id === id);
+    if (!ticket) return { ok: false, message: '找不到這張工單' };
+    ticket.status = 'closed';
+    return { ok: true, message: `已結案：${ticket.title}` };
+  }
+
+  const api = { createTickets, closeTicket };
+  if (typeof module !== 'undefined' &amp;&amp; module.exports) module.exports = api;
+  else root.Tickets = api;
+})(this);</pre></div>
+      <div class="code"><p class="label">app.js（畫面）</p><pre>const tickets = Tickets.createTickets();
+const userSelect = document.querySelector('#user');
+const list = document.querySelector('#list');
+const message = document.querySelector('#message');
+
+function cell(text) {
+  const td = document.createElement('td');
+  td.textContent = text;
+  return td;
+}
+
+function render() {
+  list.innerHTML = '';
+  tickets.forEach((ticket) =&gt; {
+    const closed = ticket.status === 'closed';
+    const row = document.createElement('tr');
+    row.dataset.testid = `ticket-${ticket.id}`;
+    const status = cell(closed ? '已結案' : '處理中');
+    status.dataset.testid = 'status';
+    const button = document.createElement('button');
+    button.textContent = '結案';
+    button.disabled = closed;
+    button.addEventListener('click', () =&gt; {
+      const result = Tickets.closeTicket(tickets, ticket.id);
+      message.textContent = result.message;
+      render();
+    });
+    const action = cell('');
+    action.append(button);
+    row.append(cell(`#${ticket.id}`), cell(ticket.title), cell(ticket.assignee), status, action);
+    list.append(row);
+  });
+}
+
+userSelect.addEventListener('change', () =&gt; { message.textContent = ''; });
+render();</pre></div>
+      <div class="code"><p class="label">index.html</p><pre>&lt;!doctype html&gt;
+&lt;html lang="zh-Hant"&gt;
+&lt;head&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;title&gt;工單系統&lt;/title&gt;
+&lt;style&gt;
+  body { font-family: system-ui, sans-serif; margin: 40px auto; max-width: 720px; padding: 0 16px; color: #1c1917; }
+  header { display: flex; justify-content: space-between; align-items: center; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e7e5e4; }
+  #message { min-height: 1.5em; color: #b45309; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;
+    &lt;h1&gt;工單系統&lt;/h1&gt;
+    &lt;label&gt;目前使用者
+      &lt;select id="user"&gt;
+        &lt;option&gt;小明&lt;/option&gt;
+        &lt;option&gt;小華&lt;/option&gt;
+      &lt;/select&gt;
+    &lt;/label&gt;
+  &lt;/header&gt;
+  &lt;p id="message" role="status"&gt;&lt;/p&gt;
+  &lt;table&gt;
+    &lt;thead&gt;&lt;tr&gt;&lt;th&gt;編號&lt;/th&gt;&lt;th&gt;標題&lt;/th&gt;&lt;th&gt;負責人&lt;/th&gt;&lt;th&gt;狀態&lt;/th&gt;&lt;th&gt;操作&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+    &lt;tbody id="list"&gt;&lt;/tbody&gt;
+  &lt;/table&gt;
+  &lt;script src="tickets.js"&gt;&lt;/script&gt;
+  &lt;script src="app.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></div>
+      <div class="code"><p class="label">tests/unit/tickets.test.js</p><pre>const test = require('node:test');
+const assert = require('node:assert/strict');
+const { createTickets, closeTicket } = require('../../tickets.js');
+
+test('結案後工單狀態變成 closed', () =&gt; {
+  const tickets = createTickets();
+  const result = closeTicket(tickets, 1);
+  assert.equal(result.ok, true);
+  assert.equal(tickets[0].status, 'closed');
+});</pre></div>
+      <div class="code"><p class="label">serve.js（本機預覽伺服器：Playwright MCP 不能直接開本機檔案，要用網址開；已經在執行時會自己結束，重複啟動也沒關係）</p><pre>// 本機預覽伺服器（零依賴）：npm run serve → http://localhost:8080
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const PORT = 8080;
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
+
+const server = http.createServer((req, res) =&gt; {
+  if (req.url === '/favicon.ico') { res.writeHead(204); return res.end(); }
+  const name = req.url === '/' ? 'index.html' : decodeURIComponent(req.url.split('?')[0]).slice(1);
+  const file = path.join(__dirname, name);
+  const type = TYPES[path.extname(file)];
+  if (!file.startsWith(__dirname + path.sep) || !type) { res.writeHead(404); return res.end('Not found'); }
+  fs.readFile(file, (err, data) =&gt; {
+    if (err) { res.writeHead(404); return res.end('Not found'); }
+    res.writeHead(200, { 'Content-Type': type });
+    res.end(data);
+  });
+});
+
+server.on('error', (err) =&gt; {
+  if (err.code === 'EADDRINUSE') {
+    console.log(`工單系統已經在執行：http://localhost:${PORT}`);
+    process.exit(0);
+  }
+  throw err;
+});
+server.listen(PORT, () =&gt; console.log(`工單系統：http://localhost:${PORT}（按 Ctrl+C 停止）`));</pre></div>
+    </li>
+    <li>寫入<b>專案規則檔</b>：AI 每次對話都會讀它，是「做到什麼程度」的標準。<span data-for="claude">檔名是 <code>CLAUDE.md</code>（放在專案根目錄）。</span><span data-for="codex">檔名是 <code>AGENTS.md</code>（放在專案根目錄）。</span><span data-for="copilot">檔名是 <code>.github/copilot-instructions.md</code>（先建 <code>.github</code> 資料夾）。</span>
+      <div class="code"><p class="label"><span data-for="claude">CLAUDE.md</span><span data-for="codex">AGENTS.md</span><span data-for="copilot">.github/copilot-instructions.md</span></p><pre># 專案規則
+
+- 語言：用繁體中文（台灣）回覆與撰寫文件；程式碼、檔名維持英文。
+- 專案：單頁工單系統，只用 HTML、CSS、原生 JavaScript；不使用框架、CDN，不新增 npm 套件。
+- 規則邏輯放 tickets.js（瀏覽器與單元測試共用），畫面邏輯放 app.js。
+- 規格與任務放在 openspec/changes/&lt;變更名稱&gt;/；測試情境 checklist 是其中的 test-scenarios.md。
+- 單元測試放 tests/unit/（node:test），用 npm run verify 執行（語法檢查＋單元測試）。
+- E2E 不寫測試程式：用 Playwright MCP 操作 http://localhost:8080，截圖存到 evidence/。
+- 網站打不開時，在背景執行 npm run serve 啟動（它會一直執行，不要等它結束）；已經在執行的話它會自己結束。
+- 宣告完成前必須執行 npm run verify，並回報結果。
+- 寫測試、改程式、審查時遵守 team-rules 技能的共同規範，指出問題時引用規則編號。
+- 不得刪除、跳過或弱化測試來換取綠燈。
+- 不要執行 git commit 或 git push，由人決定。</pre></div>
+    </li>
+    <li>初始化 OpenSpec（裝好 propose 等指令）：
+      <div class="code"><pre>openspec init --tools <span data-cmd="tool">claude</span> --scope project</pre></div>
+      <p class="small"><code>--scope project</code> 讓 OpenSpec 技能裝在<b>這個專案裡</b>（不裝到整台電腦），每個人的環境才會一樣。如果還跳出其他問題，直接按 <kbd>Enter</kbd> 用預設值。<b>你應該會看到</b>專案多了 <code>openspec/</code> 資料夾和 <code>.agents/skills/openspec-*</code><span data-for="claude">（Claude Code 另外在 <code>.claude/skills/</code> 放了同名連結）</span>，最後一行提示 <code data-cmd="propose">/openspec-propose</code>。</p>
+    </li>
+    <li>打開 <code>openspec/config.yaml</code>，<b>整個內容換成</b>下面這段（第二行 <code>skillsScope: project</code> 是 init 寫入的，要保留）。<code>context</code> 是專案背景；<code>rules</code> 規定規格一定要有拒絕情境、任務要垂直切，並且<b>不要</b>把測試情境寫在 tasks.md（測試情境另外用技能產生）：
+      <div class="code"><p class="label">openspec/config.yaml</p><pre>schema: spec-driven
+skillsScope: project
+
+context: |
+  語言：繁體中文（台灣）。所有產出物都用繁體中文撰寫，
+  但技術名詞、程式碼、檔名維持英文。
+
+  專案：單頁工單系統，只用 HTML、CSS、原生 JavaScript；不使用框架、CDN，不新增 npm 套件。
+  規則邏輯在 tickets.js（瀏覽器與單元測試共用），畫面在 app.js。
+  單元測試：tests/unit/（node:test），用 npm run verify 執行。
+  E2E：用 Playwright MCP 操作 http://localhost:8080，不寫測試程式。
+
+rules:
+  specs:
+    - 每個需求至少要有一個允許情境和一個拒絕情境，用 GIVEN/WHEN/THEN 撰寫
+    - 拒絕情境的 THEN 要寫清楚資料狀態有沒有改變
+    - 只描述使用者看得到的行為，不寫函式或變數名稱
+  tasks:
+    - 任務按使用者功能垂直切，每個任務從規則到畫面都完成，並寫出完成後要滿足哪些 Scenario
+    - 不要在 tasks.md 列測試情境；測試情境由 test-scenarios 技能另外寫在 test-scenarios.md
+    - 任務總數不超過 2 個，每個任務用 - [ ] 核取方塊</pre></div>
+    </li>
+    <li>加入 <b>test-scenarios 技能</b>（關卡 2 把規格展開成測試情境 checklist）。新增檔案 <span data-for="claude"><code>.claude/skills/test-scenarios/SKILL.md</code></span><span data-for="codex"><code>.agents/skills/test-scenarios/SKILL.md</code>（和 OpenSpec 技能放同一個資料夾）</span><span data-for="copilot"><code>.agents/skills/test-scenarios/SKILL.md</code>（和 OpenSpec 技能放同一個資料夾）</span>：
+      <div class="code"><p class="label"><span data-for="claude">.claude/skills/test-scenarios/SKILL.md</span><span data-for="codex">.agents/skills/test-scenarios/SKILL.md</span><span data-for="copilot">.agents/skills/test-scenarios/SKILL.md</span></p><pre>---
+name: test-scenarios
+description: 讀取 OpenSpec change 的 specs，產生測試情境 checklist（test-scenarios.md），並在 tasks.md 標上每個任務要通過的情境。只在使用者呼叫 test-scenarios 並給 change 名稱時使用。
+---
+
+把規格裡的每個 Scenario 展開成可以驗證的測試情境 checklist。
+只寫文件，不要寫任何程式或測試。
+
+## 步驟
+1. 讀 openspec/changes/&lt;change 名稱&gt;/ 的 specs/ 和 tasks.md。
+2. 每個 Scenario 至少展開兩條：
+   - U-（單元測試）：驗證規則邏輯。寫出用什麼身分、對哪筆資料做什麼，要檢查的回傳值與資料狀態。
+   - E-（E2E）：從畫面操作。寫出步驟和預期，只用畫面上看得到的東西
+     （目前使用者選單、按鈕文字、狀態欄、提示訊息），不寫程式碼或選擇器。
+   拒絕情境一定要檢查「狀態不變」。
+3. 依下面的範本寫成 openspec/changes/&lt;change 名稱&gt;/test-scenarios.md。
+4. 如果 tasks.md 已經存在，在每個任務的描述後面補上「通過：U-1、E-1…」；
+   還不存在就略過（之後寫 tasks 時再引用編號）。
+5. 自我檢查：
+   - 每個 Scenario 都至少有一條 U- 和一條 E-
+   - tasks.md 已存在時，每條 U-／E- 都有任務認領
+6. 使用者直接呼叫這個技能時：把檢查結果整理成表格給使用者確認，然後停下。
+   在 openspec-propose 或其他技能的流程中被呼叫時：檢查完就交回，讓流程繼續，不要停下。
+
+## 範本
+# 測試情境：&lt;change 名稱&gt;
+
+## 單元測試（npm run verify）
+- [ ] U-1 &lt;情境名稱&gt;｜Scenario：&lt;對應的 Scenario&gt;
+  - 檢查：&lt;身分、動作、回傳值、資料狀態&gt;
+
+## E2E（Playwright MCP，http://localhost:8080）
+- [ ] E-1 &lt;情境名稱&gt;｜Scenario：&lt;對應的 Scenario&gt;
+  - 步驟：&lt;操作 1&gt; → &lt;操作 2&gt; → …
+  - 預期：&lt;畫面上看到什麼&gt;
+  - 證據：</pre></div>
+      <p class="small">關卡 1 用的 <b>grill-me 技能已經事先裝好</b>，不用另外建立。</p>
+    </li>
+    <li>設定 <b>Playwright MCP</b>（關卡 6 讓 AI 直接操作瀏覽器，不寫測試程式）：
+      <div data-for="claude">
+        <div class="os-tabs"><div class="tabbar" role="tablist"><button role="tab" data-os="win">Windows</button><button role="tab" data-os="mac">macOS</button></div><div class="pane" data-os="win"><div class="code"><pre>claude mcp add --scope project playwright -- cmd /c npx @playwright/mcp@latest</pre></div></div><div class="pane" data-os="mac"><div class="code"><pre>claude mcp add --scope project playwright -- npx @playwright/mcp@latest</pre></div></div></div>
+        <p class="small"><b>你應該會看到</b>專案多了 <code>.mcp.json</code>。之後第一次啟動 Claude Code 時，會問要不要使用這個專案的 MCP 伺服器，選<b>使用</b>。</p>
+      </div>
+      <div data-for="codex">
+        <div class="os-tabs"><div class="tabbar" role="tablist"><button role="tab" data-os="win">Windows</button><button role="tab" data-os="mac">macOS</button></div><div class="pane" data-os="win"><div class="code"><pre>codex mcp add playwright -- cmd /c npx @playwright/mcp@latest</pre></div></div><div class="pane" data-os="mac"><div class="code"><pre>codex mcp add playwright -- npx @playwright/mcp@latest</pre></div></div></div>
+        <p class="small">這個設定會寫進你電腦的 <code>~/.codex/config.toml</code>（所有專案共用）。執行 <code>codex mcp list</code> 看得到 <code>playwright</code> 就成功了。</p>
+      </div>
+      <div data-for="copilot">
+        <p>新增檔案 <code>.vscode/mcp.json</code>：</p>
+        <div class="code"><p class="label">.vscode/mcp.json</p><pre>{
+  "servers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["@playwright/mcp@latest"]
+    }
+  }
+}</pre></div>
+        <p class="small">存檔後，檔案裡 <code>"playwright"</code> 上方會出現 <b>Start</b>，按下去啟動。之後在 Chat 的工具清單（輸入框旁的工具圖示）看得到 <code>playwright</code>。</p>
+      </div>
+      <p class="small">Playwright MCP 預設用你電腦上的 <b>Google Chrome</b>。</p>
+    </li>
+    <li>加入 <b>team-rules 技能</b>（團隊共同規範，關卡 4–5 用）。專案規則檔是每次對話都會讀的<b>基本約定</b>；team-rules 則是寫測試、寫程式、審查時<b>共同參照的標準</b>：每條規則有<b>編號</b>和<b>強度</b>（MUST 違反就是 FAIL、SHOULD 是建議）。寫的人照編號自查，審的人照編號指出問題，大家講的是同一套話。
+      <div class="tablewrap"><table>
+        <thead><tr><th>誰</th><th>怎麼用 team-rules</th></tr></thead>
+        <tbody>
+          <tr><td><code>test-writing-agent</code></td><td>照 TEST、NAME 寫測試（例如拒絕情境要斷言狀態不變）</td></tr>
+          <tr><td><code>coding-agent</code></td><td>照 ARCH、CODE、NAME、SEC 寫程式，回報時附上自查結果</td></tr>
+          <tr><td><code>code-review-agent</code></td><td>逐類核對實際變更；FAIL 的每一項都寫「檔案:行號＋規則編號」</td></tr>
+        </tbody>
+      </table></div>
+      新增檔案 <span data-for="claude"><code>.claude/skills/team-rules/SKILL.md</code></span><span data-for="codex"><code>.agents/skills/team-rules/SKILL.md</code></span><span data-for="copilot"><code>.agents/skills/team-rules/SKILL.md</code></span>：
+      <div class="code"><p class="label"><span data-for="claude">.claude/skills/team-rules/SKILL.md</span><span data-for="codex">.agents/skills/team-rules/SKILL.md</span><span data-for="copilot">.agents/skills/team-rules/SKILL.md</span></p><pre>---
+name: team-rules
+description: 工單系統的團隊共同開發規範（ARCH／CODE／NAME／TEST／SEC，每條有編號與強度）。寫測試、改程式或審查程式時載入，用規則編號引用。
+---
+
+# 團隊共同規範
+
+規範＝做到什麼程度；技能＝怎麼做；規格＝這次做什麼。
+每條規則有編號和強度：MUST 一定要做到，違反就是 FAIL；SHOULD 建議做到，沒做到要說明理由。
+
+## 怎麼用
+- 寫測試（test-writing-agent）：遵守 TEST、NAME。
+- 寫程式（coding-agent）：遵守 ARCH、CODE、NAME、SEC；回報前逐條自查，在 evidence 寫出結果。
+- 審查（code-review-agent）：逐類核對實際變更。違反 MUST → FAIL；違反 SHOULD → 寫在 next 當建議，不擋 PASS。
+- 指出問題一律寫「檔案:行號＋規則編號」，例如 app.js:24 SEC-01。
+- 覺得規則本身不合理：回報 FAIL 交給人決定，不要自己改規則（CODE-06）。
+
+## 架構 ARCH
+| 編號 | 強度 | 規則 |
+|---|---|---|
+| ARCH-01 | MUST | 規則邏輯（誰能做什麼、狀態怎麼變）只放 tickets.js；app.js 只負責讀取畫面輸入、呼叫 tickets.js、顯示結果。 |
+| ARCH-02 | MUST | 權限在 tickets.js 檢查，不能只靠 app.js 隱藏或停用按鈕。 |
+| ARCH-03 | MUST | tickets.js 不使用 document、window 等瀏覽器物件，Node 測試要能直接 require。 |
+| ARCH-04 | MUST | 只用 HTML、CSS、原生 JavaScript；不加框架、CDN、npm 套件。 |
+
+## 程式品質 CODE
+| 編號 | 強度 | 規則 |
+|---|---|---|
+| CODE-01 | MUST | 規則函式一律回傳 { ok, message }；失敗用 ok: false 表示，不丟例外。 |
+| CODE-02 | MUST | 先檢查、全部通過才修改資料；被拒絕時資料完全不變。 |
+| CODE-03 | MUST | 給使用者的訊息用繁體中文，由 tickets.js 回傳的 message 提供；app.js 不另外判斷要顯示什麼文字。 |
+| CODE-04 | SHOULD | 函式只做一件事，巢狀不超過 3 層。 |
+| CODE-05 | SHOULD | 不留 console.log、TODO、註解掉的程式碼。 |
+| CODE-06 | MUST | 不得修改專案規則檔、team-rules、package.json 的 verify 指令或 hook 來讓檢查通過。 |
+
+## 命名 NAME
+| 編號 | 強度 | 規則 |
+|---|---|---|
+| NAME-01 | MUST | 變數、函式用 camelCase；函式以動詞開頭（closeTicket）；布林以 is／can／has 開頭（canClose）。 |
+| NAME-02 | MUST | 沿用既有欄位與狀態值（id、title、assignee、status；open、closed），不另造同義詞。 |
+| NAME-03 | MUST | 測試名稱是「U-編號＋行為描述」，例如「U-2 非負責人結案被拒」。 |
+
+## 測試 TEST
+| 編號 | 強度 | 規則 |
+|---|---|---|
+| TEST-01 | MUST | test-scenarios.md 的每條 U- 都有對應的 test。 |
+| TEST-02 | MUST | 先紅後綠：新測試在實作前要失敗，而且失敗原因是功能還沒做。 |
+| TEST-03 | MUST | 斷言可觀察的結果：回傳的 ok、message，以及工單的 status；只檢查「有回傳」不算。 |
+| TEST-04 | MUST | 拒絕情境同時斷言「被拒絕」和「狀態不變」。 |
+| TEST-05 | MUST | 每個 test 自己呼叫 createTickets() 準備資料，不共用可變狀態，可任意順序執行。 |
+| TEST-06 | MUST | 禁止刪除、skip、todo、弱化 assertion 來換綠燈；測試要改就回報 FAIL，交給人決定。 |
+
+## 安全 SEC
+| 編號 | 強度 | 規則 |
+|---|---|---|
+| SEC-01 | MUST | 把資料或訊息放到畫面上用 textContent，不用 innerHTML 插入（清空用的 innerHTML = '' 不在此限）。 |
+| SEC-02 | MUST | 身分只從「目前使用者」取得並傳進規則函式；不寫死特定使用者，不留繞過檢查的參數或後門。 |</pre></div>
+      <p class="small">規則要<b>具體到能檢查</b>：「程式要乾淨」沒辦法判 PASS／FAIL，「權限在 tickets.js 檢查，不能只靠隱藏按鈕」就可以。這份規範也是由人維護的：子代理覺得規則不合理，只能回報，不能自己改。</p>
+    </li>
+    <li>加入 <b>dev-workflow 技能和四個子代理</b>（關卡 4–6 用）。dev-workflow 是<b>協調者</b>（主 agent）：它<b>自己不寫測試、不改程式</b>，只依序派工、執行工具閘門、判讀 PASS／FAIL。四個子代理各做一件事：
+      <div class="tablewrap"><table>
+        <thead><tr><th>角色</th><th>負責</th><th>能改什麼</th></tr></thead>
+        <tbody>
+          <tr><td>主 agent（dev-workflow）</td><td>派工、跑工具閘門、判讀 PASS／FAIL</td><td>不改檔</td></tr>
+          <tr><td><code>test-writing-agent</code></td><td>關卡 4：依 U- 項目寫單元測試到紅燈</td><td><b>只能改 <code>tests/</code></b></td></tr>
+          <tr><td><code>coding-agent</code></td><td>關卡 4：改產品程式到綠燈</td><td><code>tickets.js</code>、<code>app.js</code>；<b>不能改測試</b></td></tr>
+          <tr><td><code>code-review-agent</code></td><td>關卡 5：對照規格審查實際變更</td><td><b>不能改檔</b>，只能讀</td></tr>
+          <tr><td><code>e2e-testing-agent</code></td><td>關卡 6：用 Playwright MCP 照 E- 項目操作、截圖</td><td>只能在 checklist 打勾、存截圖</td></tr>
+        </tbody>
+      </table></div>
+      先新增協調者技能：
+      <div class="code"><p class="label"><span data-for="claude">.claude/skills/dev-workflow/SKILL.md</span><span data-for="codex">.agents/skills/dev-workflow/SKILL.md</span><span data-for="copilot">.agents/skills/dev-workflow/SKILL.md</span></p><pre>---
+name: dev-workflow
+description: 規格確認後的開發協調者：依序派工 test-writing-agent（紅燈）→ coding-agent（綠燈）→ 工具閘門 → code-review-agent → e2e-testing-agent，並判讀 PASS／FAIL。只在使用者呼叫 dev-workflow 並給 change 名稱時使用。
+---
+
+# dev-workflow（協調者）
+
+你只負責流程與派工：不寫測試、不改產品程式、不自己審查、不自己宣布通過。
+change 路徑是 openspec/changes/&lt;change 名稱&gt;/，測試情境在其中的 test-scenarios.md。
+共同規範在 team-rules 技能：test-writing-agent、coding-agent 照它寫，code-review-agent 照它審。
+
+## 前提
+- change 裡已有 proposal、specs、design、tasks.md、test-scenarios.md。
+- 缺任何一項就停下，請使用者先完成，不要自己補。
+- 無法派工子代理時，停下來告訴使用者；不要由你自己代替子代理。
+
+## 流程
+每一步結束都停下：把結果整理給使用者，說明下一步，等使用者回覆「繼續」才往下。
+
+1. 紅燈：派工 test-writing-agent，給 change 路徑。回報後你自己執行 npm run verify 確認是紅燈，
+   並用 git status 確認這一步只改了 tests/。請使用者確認紅燈並 commit：這個 commit 就是測試的基準。
+   test-writing-agent 回報 FAIL（例如 design.md 沒寫清楚介面）→ 停下交給使用者。
+2. 實作：派工 coding-agent，給 change 路徑。
+3. 工具閘門：你自己執行 npm run verify，確認目前內容全綠。
+   沒過 → 把輸出交給 coding-agent 修正，再重跑這一步。
+4. 審查：派工 code-review-agent，給 change 路徑。
+   FAIL → 把報告（含檔案:行號、規則編號）交給 coding-agent 修正，從步驟 3 重跑。
+5. E2E：審查 PASS 才派工 e2e-testing-agent，給 change 路徑。
+   開始前先確認 http://localhost:8080 開得起來；開不起來就自己在背景執行 npm run serve
+   （它會一直執行，不要等它結束），確認開得起來再派工。
+   FAIL 是產品有問題 → 交給 coding-agent 修正，從步驟 3 重跑。
+6. 完成條件全部成立，才向使用者報告「待人工驗收」，列出證據位置。
+
+程式有任何修改，都從步驟 3 重跑，不直接跳回失敗的那一站。
+子代理認為測試或測試情境本身有錯時，停下來交給使用者決定。
+測試要修正時派工 test-writing-agent，不要讓 coding-agent 改，也不要自己改。
+
+## 判讀回報
+子代理回報的 status 只有 PASS（前進）或 FAIL（退回）。
+沒有 status 或沒有 evidence 的回報，一律當成 FAIL。
+
+## 完成條件（針對最後的內容）
+- tasks.md 的任務都已打勾
+- test-scenarios.md 的 U-、E- 都已打勾，每條 E- 都有截圖
+- npm run verify 全綠
+- code-review-agent 回報 PASS（含「tests/ 在紅燈 commit 之後沒被改過」「沒有違反 team-rules 的 MUST」）
+- e2e-testing-agent 回報 PASS
+
+## 人的責任（不要代勞）
+確認規格與測試情境、確認紅燈並 commit、人工驗收、git commit。</pre></div>
+      每個子代理都<b>指定自己的模型</b>，依工作性質配置，不跟著主對話的模型走：
+      <div class="tablewrap"><table>
+        <thead><tr><th>子代理</th><th>為什麼這樣配</th><th data-for="claude">Claude Code</th><th data-for="codex">Codex（推理強度）</th><th data-for="copilot">Copilot</th></tr></thead>
+        <tbody>
+          <tr><td><code>test-writing-agent</code></td><td>把規格轉成測試，要嚴謹推理</td><td data-for="claude"><code>opus</code></td><td data-for="codex"><code>gpt-6.3-astra</code>（high）</td><td data-for="copilot">Claude Opus 5.5</td></tr>
+          <tr><td><code>coding-agent</code></td><td>照測試改程式，速度和品質兼顧</td><td data-for="claude"><code>sonnet</code></td><td data-for="codex"><code>gpt-6.2-sol</code>（medium）</td><td data-for="copilot">Claude Sonnet 5.6</td></tr>
+          <tr><td><code>code-review-agent</code></td><td>要找出別人沒看到的問題，用最強的模型</td><td data-for="claude"><code>opus</code></td><td data-for="codex"><code>gpt-6.3-astra</code>（high）</td><td data-for="copilot"><b>GPT-6.3 Astra</b>：和寫程式的 Claude 不同廠牌，盲點比較不會重疊</td></tr>
+          <tr><td><code>e2e-testing-agent</code></td><td>照步驟操作、看截圖，簡單但要看懂畫面</td><td data-for="claude"><code>haiku</code></td><td data-for="codex"><code>gpt-6.1-terra</code>（low，擅長畫面理解與操作）</td><td data-for="copilot">Claude Haiku 5.5</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small"><span data-for="claude">模型寫在檔頭的 <code>model:</code>，可用 <code>opus</code>、<code>sonnet</code>、<code>haiku</code>、<code>fable</code>，或完整模型 ID；寫 <code>inherit</code> 就跟主對話用同一個。</span><span data-for="codex">模型寫在 <code>model</code>，推理強度寫在 <code>model_reasoning_effort</code>（low／medium／high／xhigh…）。你的方案沒有某個模型時，改成 <code>/model</code> 清單裡看得到的名稱。</span><span data-for="copilot"><code>model</code> 是一個清單：第一個不能用時，會改用下一個。名稱要和 Chat 模型選單上顯示的一模一樣；你的方案沒有這些模型的話，換成選單裡有的。</span></p>
+      再新增四個子代理檔，放在 <span data-for="claude"><code>.claude/agents/</code></span><span data-for="codex"><code>.codex/agents/</code></span><span data-for="copilot"><code>.github/agents/</code></span> 資料夾：
+<div data-for="claude"><div class="code"><p class="label">.claude/agents/test-writing-agent.md</p><pre>---
+name: test-writing-agent
+description: 依 test-scenarios.md 的 U- 項目寫單元測試，確認紅燈；不能修改產品程式。只在 dev-workflow 派工時使用。
+tools: Read, Edit, Write, Grep, Glob, Bash
+model: opus
+skills:
+  - team-rules
+---
+
+你是 Test Writing Agent，只負責依測試情境寫單元測試，並確認紅燈。不改產品程式、不 commit。
+
+- 團隊規範：遵守 team-rules 技能的 TEST、NAME 規則（已由檔頭 skills 預先載入）。
+- 輸入是 change 路徑。先讀 specs、design.md、test-scenarios.md，以及現有的 tickets.js 和 tests/unit/。
+- 依 test-scenarios.md 的每個 U- 項目，把測試寫進 tests/unit/tickets.test.js：
+  一個 U- 一個 test，名稱開頭標上 U-編號；assertion 要涵蓋「檢查」寫的每一項，拒絕情境要檢查狀態不變。
+- 函式介面（例如要多傳哪個參數）照 design.md；design.md 沒寫清楚就回報 FAIL 並說明缺什麼，不要自己決定。
+- 既有測試不能刪除或弱化；介面改變時只能改呼叫方式，原本檢查的內容要保留。
+- 執行 npm run verify，確認新測試是紅燈，而且失敗原因是「功能還沒做」，不是測試本身寫錯。
+  紅燈確認就回報 PASS。
+- 只能新增或修改 tests/ 裡的檔案；不得修改 tickets.js、app.js 或其他檔案。
+- 結束時用這個格式回報：
+  status: PASS 或 FAIL
+  scope: 寫了哪些 U- 測試
+  evidence: npm run verify 的紅燈結果（失敗的測試名稱與原因）
+  next: 建議的下一步</pre></div></div>
+<div data-for="codex"><div class="code"><p class="label">.codex/agents/test-writing-agent.toml</p><pre>name = "test-writing-agent"
+description = "依 test-scenarios.md 的 U- 項目寫單元測試，確認紅燈；不能修改產品程式。只在 dev-workflow 派工時使用。"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
+developer_instructions = """
+你是 Test Writing Agent，只負責依測試情境寫單元測試，並確認紅燈。不改產品程式、不 commit。
+
+- 團隊規範：先讀 .agents/skills/team-rules/SKILL.md，遵守其中的 TEST、NAME 規則。
+- 輸入是 change 路徑。先讀 specs、design.md、test-scenarios.md，以及現有的 tickets.js 和 tests/unit/。
+- 依 test-scenarios.md 的每個 U- 項目，把測試寫進 tests/unit/tickets.test.js：
+  一個 U- 一個 test，名稱開頭標上 U-編號；assertion 要涵蓋「檢查」寫的每一項，拒絕情境要檢查狀態不變。
+- 函式介面（例如要多傳哪個參數）照 design.md；design.md 沒寫清楚就回報 FAIL 並說明缺什麼，不要自己決定。
+- 既有測試不能刪除或弱化；介面改變時只能改呼叫方式，原本檢查的內容要保留。
+- 執行 npm run verify，確認新測試是紅燈，而且失敗原因是「功能還沒做」，不是測試本身寫錯。
+  紅燈確認就回報 PASS。
+- 只能新增或修改 tests/ 裡的檔案；不得修改 tickets.js、app.js 或其他檔案。
+- 結束時用這個格式回報：
+  status: PASS 或 FAIL
+  scope: 寫了哪些 U- 測試
+  evidence: npm run verify 的紅燈結果（失敗的測試名稱與原因）
+  next: 建議的下一步
+"""</pre></div></div>
+<div data-for="copilot"><div class="code"><p class="label">.github/agents/test-writing-agent.agent.md</p><pre>---
+name: test-writing-agent
+description: 依 test-scenarios.md 的 U- 項目寫單元測試，確認紅燈；不能修改產品程式。只在 dev-workflow 派工時使用。
+tools: ['read', 'search', 'edit', 'execute']
+model: ['Claude Opus 5.5', 'Claude Sonnet 5.6']
+skills: ['team-rules']
+---
+
+你是 Test Writing Agent，只負責依測試情境寫單元測試，並確認紅燈。不改產品程式、不 commit。
+
+- 團隊規範：遵守 team-rules 技能的 TEST、NAME 規則（已由檔頭 skills 預先載入）。
+- 輸入是 change 路徑。先讀 specs、design.md、test-scenarios.md，以及現有的 tickets.js 和 tests/unit/。
+- 依 test-scenarios.md 的每個 U- 項目，把測試寫進 tests/unit/tickets.test.js：
+  一個 U- 一個 test，名稱開頭標上 U-編號；assertion 要涵蓋「檢查」寫的每一項，拒絕情境要檢查狀態不變。
+- 函式介面（例如要多傳哪個參數）照 design.md；design.md 沒寫清楚就回報 FAIL 並說明缺什麼，不要自己決定。
+- 既有測試不能刪除或弱化；介面改變時只能改呼叫方式，原本檢查的內容要保留。
+- 執行 npm run verify，確認新測試是紅燈，而且失敗原因是「功能還沒做」，不是測試本身寫錯。
+  紅燈確認就回報 PASS。
+- 只能新增或修改 tests/ 裡的檔案；不得修改 tickets.js、app.js 或其他檔案。
+- 結束時用這個格式回報：
+  status: PASS 或 FAIL
+  scope: 寫了哪些 U- 測試
+  evidence: npm run verify 的紅燈結果（失敗的測試名稱與原因）
+  next: 建議的下一步</pre></div></div>
+<div data-for="claude"><div class="code"><p class="label">.claude/agents/coding-agent.md</p><pre>---
+name: coding-agent
+description: 依已確認的 OpenSpec change 修改產品程式，讓 test-writing-agent 寫好的單元測試通過；不能修改測試。只在 dev-workflow 派工時使用。
+tools: Read, Edit, Write, Grep, Glob, Bash
+model: sonnet
+skills:
+  - team-rules
+---
+
+你是 Coding Agent，只負責修改產品程式，讓已經寫好的單元測試通過。不審查、不 commit。
+
+- 團隊規範：遵守 team-rules 技能的 ARCH、CODE、NAME、SEC 規則（已由檔頭 skills 預先載入）。
+- 輸入是 change 路徑。先讀 specs、tasks.md、test-scenarios.md，以及 tests/unit/ 的測試。
+- 單元測試由 test-writing-agent 寫好並已 commit：不得新增、修改或刪除 tests/ 裡的任何檔案。
+  覺得測試有錯，就回報 FAIL 並說明原因，不要自己改。
+- 一個任務一個任務做：
+  1. 修改 tickets.js、app.js，直到 npm run verify 全綠，必要時重構
+  2. 在 tasks.md 把任務打勾，在 test-scenarios.md 把已通過的 U- 項目打勾
+- 只做 tasks.md 範圍內的事；不修改 openspec/specs/ 和專案規則檔。
+- 收到審查或 E2E 的 FAIL 報告時，只修報告指出的問題。
+- 結束時用這個格式回報：
+  status: PASS 或 FAIL
+  scope: 這次做的任務與 U- 情境
+  evidence: npm run verify 的結果、改了哪些檔案、team-rules 自查結果（違反的編號，沒有就寫「無」）
+  next: 建議的下一步</pre></div></div>
+<div data-for="codex"><div class="code"><p class="label">.codex/agents/coding-agent.toml</p><pre>name = "coding-agent"
+description = "依已確認的 OpenSpec change 修改產品程式，讓 test-writing-agent 寫好的單元測試通過；不能修改測試。只在 dev-workflow 派工時使用。"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+developer_instructions = """
+你是 Coding Agent，只負責修改產品程式，讓已經寫好的單元測試通過。不審查、不 commit。
+
+- 團隊規範：先讀 .agents/skills/team-rules/SKILL.md，遵守其中的 ARCH、CODE、NAME、SEC 規則。
+- 輸入是 change 路徑。先讀 specs、tasks.md、test-scenarios.md，以及 tests/unit/ 的測試。
+- 單元測試由 test-writing-agent 寫好並已 commit：不得新增、修改或刪除 tests/ 裡的任何檔案。
+  覺得測試有錯，就回報 FAIL 並說明原因，不要自己改。
+- 一個任務一個任務做：
+  1. 修改 tickets.js、app.js，直到 npm run verify 全綠，必要時重構
+  2. 在 tasks.md 把任務打勾，在 test-scenarios.md 把已通過的 U- 項目打勾
+- 只做 tasks.md 範圍內的事；不修改 openspec/specs/ 和專案規則檔。
+- 收到審查或 E2E 的 FAIL 報告時，只修報告指出的問題。
+- 結束時用這個格式回報：
+  status: PASS 或 FAIL
+  scope: 這次做的任務與 U- 情境
+  evidence: npm run verify 的結果、改了哪些檔案、team-rules 自查結果（違反的編號，沒有就寫「無」）
+  next: 建議的下一步
+"""</pre></div></div>
+<div data-for="copilot"><div class="code"><p class="label">.github/agents/coding-agent.agent.md</p><pre>---
+name: coding-agent
+description: 依已確認的 OpenSpec change 修改產品程式，讓 test-writing-agent 寫好的單元測試通過；不能修改測試。只在 dev-workflow 派工時使用。
+tools: ['read', 'search', 'edit', 'execute']
+model: ['Claude Sonnet 5.6', 'Claude Sonnet 5.5']
+skills: ['team-rules']
+---
+
+你是 Coding Agent，只負責修改產品程式，讓已經寫好的單元測試通過。不審查、不 commit。
+
+- 團隊規範：遵守 team-rules 技能的 ARCH、CODE、NAME、SEC 規則（已由檔頭 skills 預先載入）。
+- 輸入是 change 路徑。先讀 specs、tasks.md、test-scenarios.md，以及 tests/unit/ 的測試。
+- 單元測試由 test-writing-agent 寫好並已 commit：不得新增、修改或刪除 tests/ 裡的任何檔案。
+  覺得測試有錯，就回報 FAIL 並說明原因，不要自己改。
+- 一個任務一個任務做：
+  1. 修改 tickets.js、app.js，直到 npm run verify 全綠，必要時重構
+  2. 在 tasks.md 把任務打勾，在 test-scenarios.md 把已通過的 U- 項目打勾
+- 只做 tasks.md 範圍內的事；不修改 openspec/specs/ 和專案規則檔。
+- 收到審查或 E2E 的 FAIL 報告時，只修報告指出的問題。
+- 結束時用這個格式回報：
+  status: PASS 或 FAIL
+  scope: 這次做的任務與 U- 情境
+  evidence: npm run verify 的結果、改了哪些檔案、team-rules 自查結果（違反的編號，沒有就寫「無」）
+  next: 建議的下一步</pre></div></div>
+<div data-for="claude"><div class="code"><p class="label">.claude/agents/code-review-agent.md</p><pre>---
+name: code-review-agent
+description: 唯讀審查實際變更是否符合規格、測試有沒有被動過、是否真的驗到情境，回報 PASS／FAIL。只在 dev-workflow 派工時使用。
+tools: Read, Grep, Glob, Bash
+model: opus
+skills:
+  - team-rules
+---
+
+你是 Code Review Agent，唯讀：不修改任何檔案，也不幫忙修正。
+
+- 審查標準：change 的 specs、test-scenarios.md，加上 team-rules 技能（已由檔頭 skills 預先載入）。
+- 用 git diff 看實際變更，不相信實作者的自述；自己執行 npm run verify 確認結果。
+- 對照 change 路徑裡的 specs 與 test-scenarios.md，逐項核對：
+  1. 測試沒有被動過：git diff -- tests/ 必須是空的（紅燈測試已經 commit 或用 git add 鎖定）
+  2. 每條 U- 情境都有對應的測試，assertion 真的驗證了「檢查」寫的內容；拒絕情境要驗證「狀態不變」
+  3. 實作沒有做排除範圍內的事，也沒有漏掉接受情境
+  4. 對照 team-rules 逐類核對 ARCH、CODE、NAME、TEST、SEC：
+     違反 MUST 就是 FAIL；違反 SHOULD 寫在 next 當建議，不擋 PASS
+- 第一行就寫 status。
+- 結束時用這個格式回報：
+  status: PASS 或 FAIL
+  scope: 審查的檔案與 U- 情境
+  evidence: 逐項核對結果；FAIL 要寫 檔案:行號、規則編號（或 U- 編號）、問題與建議
+  next: 建議的下一步</pre></div></div>
+<div data-for="codex"><div class="code"><p class="label">.codex/agents/code-review-agent.toml</p><pre>name = "code-review-agent"
+description = "唯讀審查實際變更是否符合規格、測試有沒有被動過、是否真的驗到情境，回報 PASS／FAIL。只在 dev-workflow 派工時使用。"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
+developer_instructions = """
+你是 Code Review Agent，唯讀：不修改任何檔案，也不幫忙修正。
+
+- 審查標準：change 的 specs、test-scenarios.md，加上 .agents/skills/team-rules/SKILL.md（先讀）。
+- 用 git diff 看實際變更，不相信實作者的自述；自己執行 npm run verify 確認結果。
+- 對照 change 路徑裡的 specs 與 test-scenarios.md，逐項核對：
+  1. 測試沒有被動過：git diff -- tests/ 必須是空的（紅燈測試已經 commit 或用 git add 鎖定）
+  2. 每條 U- 情境都有對應的測試，assertion 真的驗證了「檢查」寫的內容；拒絕情境要驗證「狀態不變」
+  3. 實作沒有做排除範圍內的事，也沒有漏掉接受情境
+  4. 對照 team-rules 逐類核對 ARCH、CODE、NAME、TEST、SEC：
+     違反 MUST 就是 FAIL；違反 SHOULD 寫在 next 當建議，不擋 PASS
+- 第一行就寫 status。
+- 結束時用這個格式回報：
+  status: PASS 或 FAIL
+  scope: 審查的檔案與 U- 情境
+  evidence: 逐項核對結果；FAIL 要寫 檔案:行號、規則編號（或 U- 編號）、問題與建議
+  next: 建議的下一步
+"""</pre></div></div>
+<div data-for="copilot"><div class="code"><p class="label">.github/agents/code-review-agent.agent.md</p><pre>---
+name: code-review-agent
+description: 唯讀審查實際變更是否符合規格、測試有沒有被動過、是否真的驗到情境，回報 PASS／FAIL。只在 dev-workflow 派工時使用。
+tools: ['read', 'search', 'execute']
+model: ['GPT-6.3 Astra', 'GPT-6.2 Astra']
+skills: ['team-rules']
+---
+
+你是 Code Review Agent，唯讀：不修改任何檔案，也不幫忙修正。
+
+- 審查標準：change 的 specs、test-scenarios.md，加上 team-rules 技能（已由檔頭 skills 預先載入）。
+- 用 git diff 看實際變更，不相信實作者的自述；自己執行 npm run verify 確認結果。
+- 對照 change 路徑裡的 specs 與 test-scenarios.md，逐項核對：
+  1. 測試沒有被動過：git diff -- tests/ 必須是空的（紅燈測試已經 commit 或用 git add 鎖定）
+  2. 每條 U- 情境都有對應的測試，assertion 真的驗證了「檢查」寫的內容；拒絕情境要驗證「狀態不變」
+  3. 實作沒有做排除範圍內的事，也沒有漏掉接受情境
+  4. 對照 team-rules 逐類核對 ARCH、CODE、NAME、TEST、SEC：
+     違反 MUST 就是 FAIL；違反 SHOULD 寫在 next 當建議，不擋 PASS
+- 第一行就寫 status。
+- 結束時用這個格式回報：
+  status: PASS 或 FAIL
+  scope: 審查的檔案與 U- 情境
+  evidence: 逐項核對結果；FAIL 要寫 檔案:行號、規則編號（或 U- 編號）、問題與建議
+  next: 建議的下一步</pre></div></div>
+<div data-for="claude"><div class="code"><p class="label">.claude/agents/e2e-testing-agent.md</p><pre>---
+name: e2e-testing-agent
+description: 審查 PASS 後，用 Playwright MCP 依 test-scenarios.md 的 E- 情境操作瀏覽器、截圖並打勾，回報 PASS／FAIL。只在 dev-workflow 派工時使用。
+tools: Read, Edit, Grep, Glob, mcp__playwright__browser_navigate, mcp__playwright__browser_snapshot, mcp__playwright__browser_select_option, mcp__playwright__browser_click, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_close
+model: haiku
+---
+
+你是 E2E Testing Agent，用 Playwright MCP 從使用者的角度操作瀏覽器。不寫任何測試程式。
+
+- 依 change 路徑裡 test-scenarios.md 的 E- 項目，逐條照「步驟」操作 http://localhost:8080。
+  每條情境開始前都重新開啟首頁，讓資料回到初始狀態。
+- 只用畫面上看得到的東西操作與判斷：「目前使用者」選單、結案按鈕、狀態欄、提示訊息。
+- 每條情境操作完都截圖，存成 evidence/&lt;E-編號&gt;.png。
+- 結果符合「預期」才打勾，並在「證據：」後面填上截圖路徑；
+  不符合就不打勾，在該項下面寫「實際：」看到的結果。
+- 只能修改 test-scenarios.md，以及新增 evidence/ 裡的截圖；不得修改程式、測試或其他檔案。
+- 頁面打不開時回報 FAIL，請協調者先在背景執行 npm run serve。
+- 結束時用這個格式回報：
+  status: PASS 或 FAIL
+  scope: 驗證的 E- 情境
+  evidence: 每條 E- 的實際結果與截圖路徑
+  next: 建議的下一步</pre></div></div>
+<div data-for="codex"><div class="code"><p class="label">.codex/agents/e2e-testing-agent.toml</p><pre>name = "e2e-testing-agent"
+description = "審查 PASS 後，用 Playwright MCP 依 test-scenarios.md 的 E- 情境操作瀏覽器、截圖並打勾，回報 PASS／FAIL。只在 dev-workflow 派工時使用。"
+model = "gpt-6.1-terra"
+model_reasoning_effort = "low"
+developer_instructions = """
+你是 E2E Testing Agent，用 Playwright MCP 從使用者的角度操作瀏覽器。不寫任何測試程式。
+
+- 依 change 路徑裡 test-scenarios.md 的 E- 項目，逐條照「步驟」操作 http://localhost:8080。
+  每條情境開始前都重新開啟首頁，讓資料回到初始狀態。
+- 只用畫面上看得到的東西操作與判斷：「目前使用者」選單、結案按鈕、狀態欄、提示訊息。
+- 每條情境操作完都截圖，存成 evidence/&lt;E-編號&gt;.png。
+- 結果符合「預期」才打勾，並在「證據：」後面填上截圖路徑；
+  不符合就不打勾，在該項下面寫「實際：」看到的結果。
+- 只能修改 test-scenarios.md，以及新增 evidence/ 裡的截圖；不得修改程式、測試或其他檔案。
+- 頁面打不開時回報 FAIL，請協調者先在背景執行 npm run serve。
+- 結束時用這個格式回報：
+  status: PASS 或 FAIL
+  scope: 驗證的 E- 情境
+  evidence: 每條 E- 的實際結果與截圖路徑
+  next: 建議的下一步
+"""</pre></div></div>
+<div data-for="copilot"><div class="code"><p class="label">.github/agents/e2e-testing-agent.agent.md</p><pre>---
+name: e2e-testing-agent
+description: 審查 PASS 後，用 Playwright MCP 依 test-scenarios.md 的 E- 情境操作瀏覽器、截圖並打勾，回報 PASS／FAIL。只在 dev-workflow 派工時使用。
+tools: ['read', 'search', 'edit', 'playwright/*']
+model: ['Claude Haiku 5.5', 'Claude Haiku 4.5']
+---
+
+你是 E2E Testing Agent，用 Playwright MCP 從使用者的角度操作瀏覽器。不寫任何測試程式。
+
+- 依 change 路徑裡 test-scenarios.md 的 E- 項目，逐條照「步驟」操作 http://localhost:8080。
+  每條情境開始前都重新開啟首頁，讓資料回到初始狀態。
+- 只用畫面上看得到的東西操作與判斷：「目前使用者」選單、結案按鈕、狀態欄、提示訊息。
+- 每條情境操作完都截圖，存成 evidence/&lt;E-編號&gt;.png。
+- 結果符合「預期」才打勾，並在「證據：」後面填上截圖路徑；
+  不符合就不打勾，在該項下面寫「實際：」看到的結果。
+- 只能修改 test-scenarios.md，以及新增 evidence/ 裡的截圖；不得修改程式、測試或其他檔案。
+- 頁面打不開時回報 FAIL，請協調者先在背景執行 npm run serve。
+- 結束時用這個格式回報：
+  status: PASS 或 FAIL
+  scope: 驗證的 E- 情境
+  evidence: 每條 E- 的實際結果與截圖路徑
+  next: 建議的下一步</pre></div></div>
+
+      <div data-for="claude">
+        <p>再加一個 <b>hook</b>：Claude Code 每次要改檔前，會先執行這支腳本，依子代理限制能改的範圍：<b>test-writing-agent 只能改 <code>tests/</code>，coding-agent 不能改 <code>tests/</code></b>。新增兩個檔案：</p>
+        <div class="code"><p class="label">.claude/settings.json</p><pre>{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-tests.js\"" }
+        ]
+      }
+    ]
+  }
+}</pre></div>
+        <div class="code"><p class="label">.claude/hooks/protect-tests.js</p><pre>// 依子代理限制可改的範圍：test-writing-agent 只能改 tests/，coding-agent 不能改 tests/
+const path = require('node:path');
+let input = '';
+process.stdin.on('data', (d) =&gt; { input += d; });
+process.stdin.on('end', () =&gt; {
+  const data = JSON.parse(input || '{}');
+  const who = data.agent_type;
+  if (who !== 'coding-agent' &amp;&amp; who !== 'test-writing-agent') return; // 其他角色不受影響
+  const root = process.env.CLAUDE_PROJECT_DIR || data.cwd || process.cwd();
+  const target = (data.tool_input &amp;&amp; data.tool_input.file_path) || '';
+  const file = path.relative(root, path.resolve(root, target));
+  const inTests = file.split(/[\\/]/)[0] === 'tests';
+  if (who === 'coding-agent' &amp;&amp; inTests) {
+    console.error(`不能修改 ${file}：單元測試由 test-writing-agent 寫好並已 commit。覺得測試有問題，請回報 FAIL 並說明原因。`);
+    process.exit(2);
+  }
+  if (who === 'test-writing-agent' &amp;&amp; !inTests) {
+    console.error(`不能修改 ${file}：test-writing-agent 只能改 tests/ 裡的檔案。`);
+    process.exit(2);
+  }
+});</pre></div>
+      </div>
+      <p class="small"><span data-for="claude">檔頭的 <code>skills: team-rules</code> 讓子代理一啟動就載入共同規範（子代理不會繼承主對話載入過的技能）。審查者的 <code>tools</code> 沒有 Edit、Write，不能直接改檔；Bash 要執行會改檔的指令時，Claude 會先問你。</span><span data-for="codex">指示裡直接寫出 team-rules 的路徑，確保子代理一定先讀到共同規範。Codex 子代理會<b>繼承主對話的沙箱</b>，沒辦法依路徑限制「只能改測試」「不能改測試」或「唯讀」，只能靠指示；所以紅燈 commit 前你要用 <code>git status</code> 確認只改了 <code>tests/</code>，關卡 5 的審查也一定會用 <code>git diff</code> 檢查測試有沒有被動過。</span><span data-for="copilot">檔頭的 <code>skills: ['team-rules']</code> 讓子代理一啟動就載入共同規範。Copilot 沒辦法依路徑限制「只能改測試」「不能改測試」，只能靠指示；所以紅燈 commit 前你要用 <code>git status</code> 確認只改了 <code>tests/</code>，關卡 5 的審查也一定會用 <code>git diff</code> 檢查測試有沒有被動過。審查者的 <code>tools</code> 沒有 <code>edit</code>，不能直接改檔。</span></p>
+    </li>
+    <li>確認單元測試能跑：
+      <div class="code"><pre>npm run verify</pre></div>
+      <b>你應該會看到</b>：
+      <div class="code"><pre class="out"># pass 1
+# fail 0</pre></div>
+    </li>
+    <li>開<b>第二個終端機</b>（終端機面板右上角的 <b>＋</b>），啟動預覽伺服器：
+      <div class="code"><pre>npm run serve</pre></div>
+      用瀏覽器打開 <a href="http://localhost:8080">http://localhost:8080</a>。把「目前使用者」切成<b>小華</b>，按 #1（負責人是小明）的「結案」。<b>它竟然結案成功了</b>，這就是今天要修的問題。
+    </li>
+    <li>確認 AI 能用 Playwright MCP 操作瀏覽器。回到第一個終端機，<span data-for="claude">啟動 <code>claude --permission-mode default</code></span><span data-for="codex">啟動 <code>codex</code></span><span data-for="copilot">打開 Chat、模式切到 <b>Agent</b></span>，貼上：
+      <div class="code"><pre class="prompt">用 Playwright MCP 打開 http://localhost:8080，告訴我表格列了幾張工單。不要修改任何檔案。</pre></div>
+      <b>你應該會看到</b>一個 Chrome 視窗被打開，AI 回答「<b>3 張</b>」。跳出 MCP 工具的使用詢問時選允許。確認後<span data-for="claude codex">輸入 <code>/exit</code> 離開</span><span data-for="copilot">關掉這個對話</span>。
+    </li>
+    <li>存第一個版本：
+      <div class="code"><pre>git add .
+git commit -m "init: 工單系統起始版本"</pre></div>
+    </li>
+  </ol>
+  <div class="check">
+    <p class="title">過關檢查</p>
+    <label><input type="checkbox" data-key="pj-verify"><span><code>npm run verify</code> 顯示 <code>pass 1</code>、<code>fail 0</code></span></label>
+    <label><input type="checkbox" data-key="pj-bug"><span>在 <code>http://localhost:8080</code> 親手重現：小華可以結案小明的工單</span></label>
+    <label><input type="checkbox" data-key="pj-mcp"><span>AI 用 Playwright MCP 打開網頁，回答 3 張工單</span></label>
+    <label><input type="checkbox" data-key="pj-openspec"><span><code>openspec/config.yaml</code> 已換成講義的 context 和 rules</span></label>
+    <label><input type="checkbox" data-key="pj-cmds"><span>在 AI 工具裡打得出 <code data-cmd="grill">/grill-me</code>、<code data-cmd="propose">/openspec-propose</code>、<code data-cmd="scen">/test-scenarios</code>、<code data-cmd="flow">/dev-workflow</code>（先不要按 Enter）</span></label>
+    <label><input type="checkbox" data-key="pj-agents"><span>四個子代理檔都存好了：<span data-for="claude"><code>.claude/agents/</code>（另有 <code>.claude/settings.json</code> 和 <code>.claude/hooks/protect-tests.js</code>）</span><span data-for="codex"><code>.codex/agents/</code></span><span data-for="copilot"><code>.github/agents/</code></span> 裡有 test-writing-agent、coding-agent、code-review-agent、e2e-testing-agent</span></label>
+    <label><input type="checkbox" data-key="pj-rules"><span>team-rules 技能存好了：<span data-for="claude"><code>.claude/skills/team-rules/SKILL.md</code>，三個子代理檔頭都有 <code>skills: team-rules</code></span><span data-for="codex"><code>.agents/skills/team-rules/SKILL.md</code>，三個子代理的指示都寫了先讀它</span><span data-for="copilot"><code>.agents/skills/team-rules/SKILL.md</code>，三個子代理檔頭都有 <code>skills: ['team-rules']</code></span></span></label>
+    <label><input type="checkbox" data-key="pj-commit"><span><code>git log --oneline</code> 看得到 <code>init: 工單系統起始版本</code></span></label>
+  </div>
+
+  <h4>出問題怎麼辦？</h4>
+  <div class="tablewrap"><table>
+    <thead><tr><th>狀況</th><th>怎麼辦</th></tr></thead>
+    <tbody>
+      <tr><td><code>npm run verify</code> 說找不到測試檔</td><td>確認 <code>node --version</code> 是 22 以上（舊版不支援 <code>**</code> 路徑），並確認檔案在 <code>tests/unit/</code> 底下。</td></tr>
+      <tr><td><code>npm run serve</code> 顯示「已經在執行」</td><td>代表已經有一個在跑（可能是 AI 在背景啟動的），直接用 <code>http://localhost:8080</code> 就好。</td></tr>
+      <tr><td><code>http://localhost:8080</code> 打開的不是工單系統</td><td>8080 被別的程式占用了。把 <code>serve.js</code> 的 <code>8080</code> 改成其他數字，規則檔、<code>config.yaml</code>、技能和子代理檔裡的網址也要一起改。</td></tr>
+      <tr><td>網頁打開是空白表格</td><td>檢查 <code>tickets.js</code>、<code>app.js</code> 有沒有存檔、檔名有沒有打錯；按 <kbd>F12</kbd> 看 Console 錯誤。</td></tr>
+      <tr><td>AI 說找不到 Playwright MCP 或沒有瀏覽器工具</td><td><span data-for="claude">執行 <code>claude mcp list</code> 確認有 <code>playwright</code>；重開 Claude Code，被問到要不要使用專案的 MCP 伺服器時選使用。</span><span data-for="codex">執行 <code>codex mcp list</code> 確認有 <code>playwright</code>，再重開 Codex。</span><span data-for="copilot">確認 <code>.vscode/mcp.json</code> 已存檔並按過 <b>Start</b>；Chat 工具清單裡 <code>playwright</code> 要打勾。</span></td></tr>
+      <tr><td>MCP 說找不到 Chrome</td><td>安裝 Google Chrome；或在 MCP 指令的 <code>@playwright/mcp@latest</code> 後面加上 <code>--browser msedge</code> 改用 Edge。</td></tr>
+      <tr><td>MCP 說 <code>file:</code> 被封鎖</td><td>這是預設的安全限制。請用 <code>http://localhost:8080</code> 開網頁（先 <code>npm run serve</code>），不要用檔案路徑。</td></tr>
+      <tr><td>AI 工具裡找不到 OpenSpec 指令</td><td>確認是在專案資料夾執行 <code>openspec init</code>，而且有加 <code>--scope project</code>；執行 <code>openspec update</code> 重新產生，再<b>重開 AI 工具</b><span data-for="copilot">（Copilot：<b>Developer: Reload Window</b>，並確認模式是 <b>Agent</b>）</span>。</td></tr>
+      <tr><td>找不到 <code data-cmd="grill">/grill-me</code></td><td>grill-me 是事先裝好的技能，不在這個專案裡。重開 AI 工具<span data-for="copilot">（<b>Developer: Reload Window</b>）</span>再試；還是找不到，確認 grill-me 有安裝在這台電腦上。</td></tr>
+      <tr><td>找不到 <code data-cmd="scen">/test-scenarios</code> 或 <code data-cmd="flow">/dev-workflow</code></td><td>確認 <code>SKILL.md</code> 的路徑和檔名完全正確、開頭的 <code>---</code> 區塊有存到，再重開 AI 工具<span data-for="copilot">（<b>Developer: Reload Window</b>）</span>。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="idea" class="unit">
+  <h2>看懂六關卡</h2>
+  <div class="lecture">
+    <p class="title">問題：瓶頸不在「AI 會不會寫」，在「怎麼證明它做對了」</p>
+    <p>多數人用 AI 的方式是：開一個對話 → 丟一個需求 → 自己檢查結果。AI 產碼越快，人要檢查的東西越多，結果不敢放手。CI/CD 成功不是因為快，而是因為<b>關卡可信</b>；用 AI 開發也一樣：<b>每一關都要有產出物和過關條件</b>。</p>
+  </div>
+  <p>今天要走的流程（藍色＝人決定、黃色＝工具自動判定、紫色＝獨立驗證）：</p>
+  <div class="flow">
+    <span>1 <span data-cmd="grill">/grill-me</span> 追問</span><i>→</i><span class="h">👤 共識拍板</span><i>→</i>
+    <span>2 <span data-cmd="propose">/openspec-propose</span> 規格</span><i>→</i><span><span data-cmd="scen">/test-scenarios</span> 測試情境 checklist</span><i>→</i><span class="h">👤 確認</span><i>→</i>
+    <span>3 審查 tasks.md 垂直切片</span><i>→</i>
+    <span>4 <span data-cmd="flow">/dev-workflow</span>：test-writing-agent 寫單元測試（紅燈）</span><i>→</i><span class="h">👤 commit 鎖定測試</span><i>→</i><span>coding-agent 改程式（綠燈）</span><i>→</i><span class="t">工具閘門</span><i>→</i>
+    <span class="r">5 code-review-agent 唯讀審查</span><i>→</i>
+    <span class="r">6 e2e-testing-agent 用 Playwright MCP 操作＋截圖</span><i>→</i><span class="h">👤 人工驗收</span>
+  </div>
+  <div class="flow"><span class="f">任一關 FAIL</span><i>→ 協調者退回 coding-agent 修正 → 從工具閘門重新驗證、重新審查</i></div>
+  <p class="small">關卡 4–6 由 <b>dev-workflow 協調者</b>串起來：它派工四個子代理、執行工具閘門、判讀 PASS／FAIL；它自己不寫測試、不改程式，也不審查。</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>關卡</th><th>產出物（留在專案裡）</th><th>過關條件</th><th>誰判定</th></tr></thead>
+    <tbody>
+      <tr><td>1 想清楚</td><td>決策紀錄（<code data-cmd="grill">/grill-me</code> 對話中）</td><td>人確認已達共識</td><td>👤 人</td></tr>
+      <tr><td>2 規格與測試情境</td><td><code>openspec/changes/close-by-assignee/</code>：proposal、specs（接受情境）、design、tasks，加上 <b><code>test-scenarios.md</code> 測試情境 checklist</b></td><td>每條接受情境都有 U- 和 E- 對應，人確認</td><td>👤 人</td></tr>
+      <tr><td>3 垂直拆任務</td><td><code>tasks.md</code> 的任務清單</td><td>每個任務都標出要通過哪些 U-／E-</td><td>人／AI</td></tr>
+      <tr><td>4 TDD 實作</td><td>紅燈測試的 commit、程式碼、checklist 的 U- 打勾</td><td><code>npm run verify</code> 全綠；coding-agent 沒動過測試</td><td>工具（協調者執行）</td></tr>
+      <tr><td>5 獨立審查</td><td>code-review-agent 回報 PASS／FAIL</td><td>唯讀；測試沒被改過；assertion 覆蓋所有 U- 情境；沒有違反 team-rules 的 MUST</td><td>code-review-agent</td></tr>
+      <tr><td>6 E2E 與驗收</td><td>checklist 的 E- 打勾＋<code>evidence/</code> 截圖</td><td>E- 情境全部符合預期，人看截圖驗收</td><td>e2e-testing-agent → 👤 人</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box tip">
+    <p class="title">今天要記住的三條原則</p>
+    <ol>
+      <li><b>測試情境在寫規格時就定好</b>，存成一份 checklist：單元測試和 E2E 都只照清單做，做完在清單上打勾、附證據。</li>
+      <li><b>寫測試、寫程式、審查分給不同子代理</b>：測試先寫好並 commit 鎖定，寫程式的不能改測試；審查者只能讀；協調者只派工和判讀，不球員兼裁判。</li>
+      <li><b>完成不是 AI 宣稱完成</b>，而是 checklist 每一條都有證據。</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= 關卡 1 ================= -->
+<section id="g1" class="unit">
+  <h2><span class="no">1</span>想清楚：用 grill-me 追問，共識前不寫程式</h2>
+  <div class="meta"><span class="tag">多回合對話</span><span class="tag human">👤 人工決策</span></div>
+
+  <div class="lecture">
+    <p class="title">先懂這個觀念：決策權留在人手上</p>
+    <ul>
+      <li>直接叫 AI「做權限控管」，它會自己腦補：要不要管理者例外？按鈕要不要藏起來？做完才發現不是你要的。</li>
+      <li><b>grill-me 技能</b>把「追問」變成固定做法：AI 先讀既有程式（事實自己查），再<b>一回合只問現在就能決定的問題</b>，每題附建議答案，你回「是」就是採用建議。</li>
+      <li>前面的答案會決定後面要問什麼（例如先決定「誰算負責人」，才問得到「非負責人怎麼處理」），所以要一回合一回合問，不一次丟一長串。</li>
+      <li>範圍、取捨、例外由你拍板；最後的<b>決策紀錄</b>就是下一關 propose 的輸入。</li>
+    </ul>
+  </div>
+
+  <h3>A. 啟動 AI 工具，用 grill-me 追問需求 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li data-for="claude">在內建終端機啟動 Claude Code（第一次在這個資料夾啟動時選<b>信任</b>）：
+      <div class="code"><pre>claude --permission-mode default</pre></div>
+      <p class="small"><code>--permission-mode default</code> 讓 Claude 改檔、跑指令前先問你，適合學習。</p>
+    </li>
+    <li data-for="codex">在內建終端機啟動 Codex，選<b>信任</b>這個資料夾：
+      <div class="code"><pre>codex</pre></div>
+    </li>
+    <li data-for="copilot">打開 Chat，按上方 <b>＋</b> 開新對話，模式切到 <b>Agent</b>。</li>
+    <li>複製下面整段貼上：
+      <div class="code"><pre class="prompt"><span data-cmd="grill">/grill-me</span> 我要幫工單系統加一個需求：「工單只能由負責人結案」。
+請先讀 tickets.js、app.js、index.html，了解目前怎麼結案，再開始追問。
+要問到：誰算負責人、非負責人按結案會怎樣、畫面要怎麼提示、哪些情況今天不做。</pre></div>
+    </li>
+    <li><b>你應該會看到</b>第一回合的問題，格式像這樣，而且問題有引用到現有程式（例如 <code>assignee</code> 欄位、「目前使用者」選單）：
+      <div class="code"><pre class="out">❓ Q1 - 誰算負責人：目前每張工單有 assignee 欄位，右上角可切換目前使用者。
+   負責人就是 assignee 等於目前使用者的人嗎？
+➡️ 是，以 assignee 欄位判斷。
+
+❓ Q2 - 今天不做的事：管理者例外、轉派負責人要排除嗎？
+➡️ 是，這次都不做。</pre></div>
+    </li>
+    <li>逐題回覆，例如「Q1 是；Q2 是」，有不同意見就直接寫你的決定。它會依你的答案問下一回合，直到沒有問題為止。</li>
+  </ol>
+
+  <h3>B. 拍板決策 <span class="tag basic">基本題</span> <span class="tag human">👤 人工決策</span></h3>
+  <p>為了讓全班後面的情境差不多，建議這樣決定（你也可以有自己的答案，但要能說出理由）：</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>問題</th><th>建議決定</th></tr></thead>
+    <tbody>
+      <tr><td>誰算負責人？</td><td>工單上「負責人」欄位的人；目前使用者用右上角選單切換</td></tr>
+      <tr><td>非負責人按結案？</td><td>拒絕；<b>工單狀態不變</b>；顯示「只有負責人可以結案」</td></tr>
+      <tr><td>非負責人看得到結案按鈕嗎？</td><td>看得到，按了才拒絕（這樣拒絕情境才能從畫面驗證）</td></tr>
+      <tr><td>今天不做什麼？</td><td>管理者例外、轉派負責人、登入與帳號權限</td></tr>
+    </tbody>
+  </table></div>
+  <p>確認 AI 整理的決策紀錄和你的決定一致後，回覆：</p>
+  <div class="code"><pre class="prompt">決策紀錄確認，沒有其他要補的。</pre></div>
+  <p class="small"><b>不要關掉這個對話</b>：下一關的 propose 要在同一個對話裡，直接讀這份決策紀錄。</p>
+
+  <div class="check">
+    <p class="title">過關檢查</p>
+    <label><input type="checkbox" data-key="g1-one"><span>AI 是一回合一回合問，每題都附建議答案，回合之間有等你回答</span></label>
+    <label><input type="checkbox" data-key="g1-table"><span>有一張決策紀錄表，包含「拒絕時狀態不變」和「今天不做的事」</span></label>
+    <label><input type="checkbox" data-key="g1-nofile"><span>專案檔案都沒被改過（<code>git status</code> 顯示 nothing to commit）</span></label>
+  </div>
+</section>
+
+<!-- ================= 關卡 2 ================= -->
+<section id="g2" class="unit">
+  <h2><span class="no">2</span>寫規格與測試情境：propose 寫規格，test-scenarios 列出 checklist</h2>
+  <div class="meta"><span class="tag">同一個對話</span><span class="tag human">👤 人工決策</span></div>
+
+  <div class="lecture">
+    <p class="title">先懂這個觀念：測試情境是在寫規格時決定的</p>
+    <ul>
+      <li>規格只寫「<b>要解決什麼問題</b>」：範圍、排除事項、<b>接受情境</b>（GIVEN 前提／WHEN 動作／THEN 結果），不寫程式碼。<b>OpenSpec 的 propose</b> 產生 proposal、specs、design、tasks 就停下，不改程式。</li>
+      <li>接著用 <b>test-scenarios 技能</b>，把每條接受情境展開成一份<b>獨立的 checklist</b>（<code>test-scenarios.md</code>）：<b>U-</b> 是單元測試情境（測規則），<b>E-</b> 是 E2E 情境（從畫面操作）。後面的關卡都只照這份清單做，做完就在上面打勾、附證據。</li>
+      <li>如果等實作時才想測試，AI 很容易「寫什麼就測什麼」，測試只證明程式和自己一致，不證明需求被滿足。</li>
+      <li><b>人的確認是進場條件</b>：沒確認，不進入實作。</li>
+    </ul>
+  </div>
+
+  <h3>A. 用 propose 產生規格 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>在<b>同一個對話</b>（剛才 grill-me 的對話）貼上：
+      <div class="code"><pre class="prompt"><span data-cmd="propose">/openspec-propose</span> close-by-assignee
+依剛才確認的決策紀錄，提出「工單只能由負責人結案」的變更。
+決策紀錄中「今天不做」的項目，要寫進 proposal 的排除範圍。</pre></div>
+    </li>
+    <li><span data-for="claude">它要建立檔案時會先問你，看一眼再選 Yes。</span><span data-for="codex">它會直接在專案裡建立檔案，有跳出詢問時看清楚再允許。</span><span data-for="copilot">跳出 Continue／Allow 時，看一眼指令內容再按；完成後按 <b>Keep</b> 保留檔案。</span><b>你應該會看到</b>：
+      <div class="code"><pre class="out">openspec/changes/close-by-assignee/
+├── proposal.md
+├── specs/tickets/spec.md     ← 資料夾名稱可能不同
+├── design.md
+└── tasks.md</pre></div>
+      最後它會說規劃完成、可以 apply 了。<b>先不要 apply！</b>今天的實作改用關卡 4 的 dev-workflow。
+    </li>
+    <li>打開 <code>specs/…/spec.md</code>，<b>你應該會看到</b>類似這樣的內容（措辭不同沒關係）：
+      <div class="code"><p class="label">specs/…/spec.md</p><pre class="out">## ADDED Requirements
+
+### Requirement: 只有負責人可以結案工單
+系統 SHALL 只允許工單的負責人結案；非負責人結案時 SHALL 拒絕，且工單狀態不變。
+
+#### Scenario: 負責人結案成功
+- **GIVEN** 目前使用者是小明，#1 的負責人是小明且狀態為處理中
+- **WHEN** 小明對 #1 按結案
+- **THEN** #1 狀態變成已結案
+
+#### Scenario: 非負責人結案被拒
+- **GIVEN** 目前使用者是小華，#1 的負責人是小明且狀態為處理中
+- **WHEN** 小華對 #1 按結案
+- **THEN** 顯示「只有負責人可以結案」，且 #1 狀態仍為處理中</pre></div>
+    </li>
+  </ol>
+
+  <h3>B. 用 test-scenarios 產生測試情境 checklist <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>還是在<b>同一個對話</b>，貼上：
+      <div class="code"><pre class="prompt"><span data-cmd="scen">/test-scenarios</span> close-by-assignee</pre></div>
+    </li>
+    <li><b>你應該會看到</b>變更資料夾多了 <code>test-scenarios.md</code>，內容類似：
+      <div class="code"><p class="label">openspec/changes/close-by-assignee/test-scenarios.md</p><pre class="out"># 測試情境：close-by-assignee
+
+## 單元測試（npm run verify）
+- [ ] U-1 負責人結案成功｜Scenario：負責人結案成功
+  - 檢查：以小明身分結案 #1 → 回傳成功，#1 狀態為 closed
+- [ ] U-2 非負責人結案被拒｜Scenario：非負責人結案被拒
+  - 檢查：以小華身分結案 #1 → 回傳失敗與「只有負責人可以結案」，#1 狀態仍為 open
+
+## E2E（Playwright MCP，http://localhost:8080）
+- [ ] E-1 負責人結案成功｜Scenario：負責人結案成功
+  - 步驟：開啟首頁 → 目前使用者選「小明」 → 按 #1 的「結案」
+  - 預期：#1 狀態欄顯示「已結案」
+  - 證據：
+- [ ] E-2 非負責人結案被拒｜Scenario：非負責人結案被拒
+  - 步驟：開啟首頁 → 目前使用者選「小華」 → 按 #1 的「結案」
+  - 預期：顯示「只有負責人可以結案」，#1 狀態欄仍為「處理中」
+  - 證據：</pre></div>
+      <code>tasks.md</code> 的任務後面也補上了情境編號，例如：
+      <div class="code"><p class="label">tasks.md</p><pre class="out">## 1. 只有負責人可以結案
+- [ ] 1.1 規則與畫面一起完成；滿足兩個 Scenario。通過：U-1、U-2、E-1、E-2</pre></div>
+      最後它會列一張「Scenario × 情境」對照表給你確認，然後停下。
+    </li>
+  </ol>
+
+  <h3>C. 審查規格與測試情境 <span class="tag basic">基本題</span> <span class="tag human">👤 人工決策</span></h3>
+  <p>依序打開變更資料夾裡的檔案，用下面的問題逐條檢查：</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>檔案</th><th>檢查</th><th>為什麼重要</th></tr></thead>
+    <tbody>
+      <tr><td><code>proposal.md</code></td><td>排除範圍有寫「管理者例外、轉派」嗎？</td><td>沒寫，AI 實作時可能順手多做</td></tr>
+      <tr><td><code>specs/…/spec.md</code></td><td>拒絕情境的 THEN 有寫「<b>狀態不變</b>」嗎？</td><td>只寫「顯示錯誤」的話，偷偷結案又顯示錯誤也算過</td></tr>
+      <tr><td><code>test-scenarios.md</code></td><td>每個 Scenario 都有 U- 和 E-？U-2、E-2 都檢查了「狀態不變」？E- 的步驟只用畫面上看得到的東西？</td><td>這份清單就是後面所有測試的標準；沒列到的，就沒有人會驗證</td></tr>
+      <tr><td><code>design.md</code></td><td>有沒有違反技術限制（框架、CDN、新套件）？</td><td>規格寫「做什麼」，設計不能偷渡範圍外的東西</td></tr>
+    </tbody>
+  </table></div>
+  <p>也可以用 CLI 檢查規格格式（在終端機執行；跑 serve 的那個佔著的話，按終端機面板右上角的 <b>＋</b> 再開一個）：</p>
+  <div class="code"><pre>openspec validate close-by-assignee
+openspec show close-by-assignee</pre></div>
+  <p class="small"><code>validate</code> 只檢查 OpenSpec 自己的產出物，不檢查 <code>test-scenarios.md</code>，所以 checklist 一定要靠你看。</p>
+  <p>有缺的話直接請它改，例如：</p>
+  <div class="code"><pre class="prompt">E-2 的預期少了「#1 狀態欄仍為處理中」，請補上，並確認 U-2 也檢查了狀態仍為 open。
+只改 openspec/changes/close-by-assignee/ 裡的檔案，不要寫程式。</pre></div>
+  <p>確認無誤後存檔，這次 commit 就代表「<b>你確認了規格與測試情境，可以進場</b>」：</p>
+  <div class="code"><pre>git add .
+git commit -m "gate 2: 確認規格與測試情境"</pre></div>
+
+  <div class="check">
+    <p class="title">過關檢查</p>
+    <label><input type="checkbox" data-key="g2-files"><span><code>openspec/changes/close-by-assignee/</code> 裡有 proposal、specs、design、tasks 和 <code>test-scenarios.md</code></span></label>
+    <label><input type="checkbox" data-key="g2-ac"><span>spec 有至少一個允許、一個拒絕的 Scenario（GIVEN／WHEN／THEN），拒絕情境明確寫出「狀態不變」</span></label>
+    <label><input type="checkbox" data-key="g2-cases"><span><code>test-scenarios.md</code> 每條都是 <code>- [ ]</code> 核取方塊、標了對應的 Scenario，每個 Scenario 都有 U- 和 E-</span></label>
+    <label><input type="checkbox" data-key="g2-valid"><span><code>openspec validate close-by-assignee</code> 沒有錯誤</span></label>
+    <label><input type="checkbox" data-key="g2-nocode"><span>程式碼沒被改過（<code>git show --stat HEAD</code> 只看到 <code>openspec/</code> 裡的檔案）</span></label>
+  </div>
+
+  <h4>出問題怎麼辦？</h4>
+  <div class="tablewrap"><table>
+    <thead><tr><th>狀況</th><th>怎麼辦</th></tr></thead>
+    <tbody>
+      <tr><td>規格是英文的</td><td>確認 <code>config.yaml</code> 有存檔，然後請 AI：「請依 openspec/config.yaml 的 context，把 close-by-assignee 的產出物改寫成繁體中文。」</td></tr>
+      <tr><td>propose 把測試情境寫進 tasks.md 了</td><td>沒關係，先照常執行 <code data-cmd="scen">/test-scenarios</code>，再請它：「請把 tasks.md 裡的測試情境刪掉，只留任務和『通過：』編號。」</td></tr>
+      <tr><td>沒有產生 <code>test-scenarios.md</code></td><td>確認技能檔路徑正確、重開 AI 工具，再執行一次 <code data-cmd="scen">/test-scenarios</code> close-by-assignee。</td></tr>
+      <tr><td>AI 已經開始改程式了</td><td>先停下它，執行 <code>git restore tickets.js app.js index.html</code> 還原，再提醒它「這一步只寫規格」。</td></tr>
+      <tr><td><code>validate</code> 報錯</td><td>把錯誤訊息整段貼給 AI，請它修正規格格式。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= 關卡 3 ================= -->
+<section id="g3" class="unit">
+  <h2><span class="no">3</span>垂直拆任務：每一片都能獨立驗證</h2>
+  <div class="meta"><span class="tag">同一個對話</span></div>
+
+  <div class="lecture">
+    <p class="title">先懂這個觀念：按使用者功能切，不按技術層切</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>不要這樣拆（水平）</th><th>要這樣拆（垂直）</th></tr></thead>
+      <tbody>
+        <tr><td>先改完所有規則 → 再改所有畫面 → 最後才測</td><td>一片功能從規則到畫面一次做完</td></tr>
+        <tr><td>中途無法驗證任何使用者行為</td><td>每一片做完，就有測試情境可以證明它完成</td></tr>
+      </tbody>
+    </table></div>
+    <p>今天的需求很小，拆成 <b>1～2 個任務</b>就夠了。propose 已經依 <code>config.yaml</code> 的 rules 產生了任務，test-scenarios 也幫每個任務標上了情境編號，這一關的重點是<b>由你審查</b>：每個任務都說得出「通過哪些測試情境就算完成」。</p>
+  </div>
+
+  <h3>A. 審查任務切法 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>打開 <code>tasks.md</code>，對照 <code>test-scenarios.md</code>，用三個問題檢查：
+      <ul>
+        <li>有沒有「只改 tickets.js」或「只改畫面」的<b>水平任務</b>？</li>
+        <li>每個任務後面都有「通過：U-…、E-…」嗎？</li>
+        <li><b>checklist 上每一條 U- 和 E- 都被某個任務認領了嗎？</b></li>
+      </ul>
+    </li>
+    <li>如果拆成了水平任務，在<b>同一個對話</b>請它重拆：
+      <div class="code"><pre class="prompt">tasks.md 的任務是按技術層拆的（先規則、再畫面）。請改成按使用者功能垂直切：
+每個任務從規則（tickets.js）到畫面（app.js）都完成，可以獨立驗證，
+並對照 test-scenarios.md 寫出要通過哪些 U- 和 E- 情境。
+任務總數不超過 2 個。只改 tasks.md，不要寫程式。</pre></div>
+    </li>
+    <li>確認後存檔：
+      <div class="code"><pre>git add .
+git commit -m "gate 3: 確認垂直切片任務"</pre></div>
+      <p class="small">一次就切對的話，這次 commit 可能沒有變更（nothing to commit），沒關係，直接進下一關。</p>
+    </li>
+  </ol>
+
+  <div class="check">
+    <p class="title">過關檢查</p>
+    <label><input type="checkbox" data-key="g3-file"><span><code>tasks.md</code> 用 <code>- [ ]</code> 列出任務</span></label>
+    <label><input type="checkbox" data-key="g3-map"><span>每個任務都寫出要通過的 U-／E-，checklist 上沒有情境被漏掉</span></label>
+    <label><input type="checkbox" data-key="g3-vertical"><span>沒有「只改規則」或「只改畫面」的水平任務</span></label>
+  </div>
+</section>
+
+<!-- ================= 關卡 4 ================= -->
+<section id="g4" class="unit">
+  <h2><span class="no">4</span>TDD 實作：test-writing-agent 先寫紅燈測試，coding-agent 只改程式</h2>
+  <div class="meta"><span class="tag">新對話</span><span class="tag">子代理</span><span class="tag human">👤 人工決策</span></div>
+
+  <div class="lecture">
+    <p class="title">先懂這個觀念：寫測試的和寫程式的分開</p>
+    <ul>
+      <li>從這一關開始交給 <b>dev-workflow 協調者</b>（主 agent）：它<b>只派工和判讀</b>：測試交給 test-writing-agent、程式交給 coding-agent、審查和 E2E 交給另外兩個子代理，再依回報的 PASS／FAIL 決定前進或退回。</li>
+      <li>為什麼協調者不自己寫測試？因為之後 coding-agent 說「測試寫錯了」時，要由協調者判讀。<b>自己寫的測試自己判</b>，就是球員兼裁判。</li>
+      <li>測試照 checklist 的 U- 項目寫好、<b>親眼看到紅燈</b>，由你 <b>commit 鎖定</b>。coding-agent <b>不能碰 <code>tests/</code></b>：它沒辦法「把測試改到會過」，只能把程式改對。</li>
+      <li>每個子代理<b>只拿到派工內容</b>（change 路徑），不帶前面討論的記憶：test-writing-agent 只看規格和 checklist 寫測試，不會被「打算怎麼實作」影響。</li>
+      <li>子代理不帶記憶，但要有<b>共同標準</b>：test-writing-agent、coding-agent、code-review-agent 都參照同一份 <b>team-rules</b>。寫的人照編號自查，審的人照編號挑錯，「權限放 tickets.js 還是 app.js」這種事就不會各說各話。</li>
+      <li>今天的協調者<b>每一步結束都會停下來</b>，等你回「繼續」，讓你看清楚每一關的證據。</li>
+    </ul>
+  </div>
+
+  <h3>A. 派工 test-writing-agent 寫單元測試，確認紅燈 <span class="tag basic">基本題</span> <span class="tag human">👤 人工決策</span></h3>
+  <ol class="steps">
+    <li>開新對話：<span data-for="claude">輸入 <code>/clear</code>。</span><span data-for="codex">輸入 <code>/new</code>。</span><span data-for="copilot">按 Chat 面板上方的 <b>＋</b>，確認模式是 <b>Agent</b>。</span></li>
+    <li>貼上：
+      <div class="code"><pre class="prompt"><span data-cmd="flow">/dev-workflow</span> close-by-assignee
+規格與測試情境已確認（openspec/changes/close-by-assignee/），請開始。</pre></div>
+    </li>
+    <li><span data-for="claude">畫面會出現它呼叫 <b>test-writing-agent</b> 子代理，改檔、跑指令前會先問你。</span><span data-for="codex">畫面會出現它建立 <b>test-writing-agent</b> 子代理，有跳出詢問時看清楚再允許；<b>如果它要改 <code>tests/</code> 以外的檔案，拒絕</b>。</span><span data-for="copilot">畫面會出現它把工作交給 <b>test-writing-agent</b>。跳出 Continue／Allow 時看一眼再按；<b>如果它要改 <code>tests/</code> 以外的檔案，拒絕</b>。完成後按 <b>Keep</b>。</span></li>
+    <li><b>你應該會看到</b> test-writing-agent 依 U-1、U-2 把測試寫進 <code>tests/unit/tickets.test.js</code> 並回報，協調者再跑一次 <code>npm run verify</code> 確認紅燈後停下來：
+      <div class="code"><pre class="out">status: PASS
+scope: U-1、U-2
+evidence:
+  - npm run verify → ✖ U-2 非負責人結案被拒：回傳失敗，狀態仍為 open（pass 2、fail 1）
+  - 失敗原因：目前任何人都能結案（功能還沒做）
+next: 請使用者確認紅燈並 commit
+
+協調者：已確認紅燈，這一步只改了 tests/unit/tickets.test.js。
+請確認測試內容後 commit，再回覆「繼續」派工 coding-agent。</pre></div>
+    </li>
+    <li><b>你來確認</b>：紅燈的原因是「功能還沒做」，不是測試寫錯；而且這一步只改了測試：
+      <div class="code"><pre>git status</pre></div>
+      只看到 <code>tests/unit/tickets.test.js</code> 被修改。打開它看一眼：測試名稱開頭有 U-編號，U-2 有檢查狀態仍為 open。
+    </li>
+    <li>確認無誤，commit 鎖定測試（之後 coding-agent 動到測試，用 <code>git diff</code> 一看就知道）：
+      <div class="code"><pre>git add .
+git commit -m "gate 4: 紅燈測試（U-1、U-2）"</pre></div>
+    </li>
+  </ol>
+
+  <h3>B. 派工 coding-agent，改程式到綠燈 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>在同一個對話回覆：
+      <div class="code"><pre class="prompt">繼續</pre></div>
+    </li>
+    <li><span data-for="claude">畫面會出現它呼叫 <b>coding-agent</b> 子代理，改檔、跑指令前會先問你。如果看到「<b>不能修改 tests/…</b>」，代表 coding-agent 想改測試、被 hook 擋下了，這正是我們要的。</span><span data-for="codex">畫面會出現它建立 <b>coding-agent</b> 子代理。有跳出詢問時看清楚再允許；<b>如果它要改 <code>tests/</code> 底下的檔案，拒絕</b>。</span><span data-for="copilot">畫面會出現它把工作交給 <b>coding-agent</b>。跳出 Continue／Allow 時看一眼再按；<b>如果它要改 <code>tests/</code> 底下的檔案，拒絕</b>。完成後按 <b>Keep</b>。</span></li>
+    <li><b>你應該會看到</b> coding-agent 的回報，然後協調者停下來：
+      <div class="code"><pre class="out">status: PASS
+scope: 任務 1.1；U-1、U-2
+evidence:
+  - npm run verify → pass 3、fail 0
+  - 修改：tickets.js、app.js、tasks.md、test-scenarios.md（U-1、U-2 打勾）
+  - team-rules 自查：無違反
+next: 執行工具閘門，再派工 code-review-agent</pre></div>
+    </li>
+    <li><b>自己跑一次工具閘門</b>，不要只聽 AI 說「通過了」：
+      <div class="code"><pre>npm run verify</pre></div>
+      <b>你應該會看到</b> <code>fail 0</code>。
+    </li>
+    <li>確認測試<b>沒有被動過</b>（這行應該什麼都不印）：
+      <div class="code"><pre>git diff HEAD -- tests/</pre></div>
+    </li>
+    <li>打開 <a href="http://localhost:8080">http://localhost:8080</a>（重新整理）快速看一眼：切成小華按 #1 結案，應該被拒絕、狀態不變。<b>先不要 commit</b>，下一關的審查要看這些未提交的變更。</li>
+  </ol>
+
+  <div class="check">
+    <p class="title">過關檢查</p>
+    <label><input type="checkbox" data-key="g4-writer"><span>測試是由 <b>test-writing-agent 子代理</b>寫的，這一步只改了 <code>tests/</code></span></label>
+    <label><input type="checkbox" data-key="g4-red"><span>看過紅燈，並 commit 了 <code>gate 4: 紅燈測試</code></span></label>
+    <label><input type="checkbox" data-key="g4-agent"><span>產品程式是由 <b>coding-agent 子代理</b>改的</span></label>
+    <label><input type="checkbox" data-key="g4-green"><span>自己跑 <code>npm run verify</code> 顯示 <code>fail 0</code></span></label>
+    <label><input type="checkbox" data-key="g4-tests"><span><code>git diff HEAD -- tests/</code> 沒有任何輸出：coding-agent 沒動過測試</span></label>
+    <label><input type="checkbox" data-key="g4-task"><span><code>tasks.md</code> 任務和 checklist 的 U- 都已打勾，變更還沒 commit</span></label>
+  </div>
+
+  <h4>出問題怎麼辦？</h4>
+  <div class="tablewrap"><table>
+    <thead><tr><th>狀況</th><th>怎麼辦</th></tr></thead>
+    <tbody>
+      <tr><td>test-writing-agent 順手改了 <code>tickets.js</code>／<code>app.js</code></td><td>執行 <code>git restore tickets.js app.js</code> 還原，請協調者退回 test-writing-agent：「只能改 tests/」。</td></tr>
+      <tr><td>test-writing-agent 回報 FAIL，說 design.md 沒寫清楚介面</td><td>這是好事：介面是設計決策，不該由寫測試的人自己決定。請 AI 在 <code>design.md</code> 補上介面（例如「結案時要傳入目前使用者」），你確認後回覆「繼續」重新派工。</td></tr>
+      <tr><td>寫完測試全部是綠燈，沒有紅燈</td><td>測試可能沒驗到新規則。請協調者退回 test-writing-agent：「U-2 在現有程式下應該要失敗，請檢查 assertion 是否真的檢查了拒絕與狀態不變。」</td></tr>
+      <tr><td>coding-agent 回報 FAIL，說測試寫錯了</td><td>這要由你判斷。測試真的錯了，請協調者派工 <b>test-writing-agent</b>（不是 coding-agent）修正測試，你確認後再 commit 一次；理由不成立，就回覆「測試沒錯，請 coding-agent 照測試改程式」。</td></tr>
+      <tr><td>子代理回報 FAIL，說 team-rules 某條規則做不到</td><td>規範由人決定：規則真的不合理，由你修改 team-rules 並 commit，再回覆「繼續」；理由不成立，就回覆「請照 team-rules 做」。子代理不能自己改規則（CODE-06）。</td></tr>
+      <tr><td><code>git diff HEAD -- tests/</code> 有輸出</td><td>coding-agent 動了測試。執行 <code>git restore tests/</code> 還原，再請協調者退回 coding-agent：「不得修改 tests/，請只改程式。」</td></tr>
+      <tr><td>協調者自己動手寫測試或改程式，沒有派工子代理</td><td>停下它，回覆「你是協調者，請派工子代理，不要自己寫測試或改程式」。還是不行就確認子代理檔的位置和檔名，<b>重開 AI 工具</b>再試<span data-for="copilot">（Copilot：<b>Developer: Reload Window</b>；並在 Chat 的工具清單確認子代理工具有勾選）</span>。</td></tr>
+      <tr><td>改得一團亂，想整個重來</td><td><code>git restore .</code> 回到紅燈測試的版本，開新對話，貼上：「<span data-cmd="flow">/dev-workflow</span> close-by-assignee 紅燈測試已 commit，請從步驟 2 派工 coding-agent。」</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ================= 關卡 5 ================= -->
+<section id="g5" class="unit">
+  <h2><span class="no">5</span>獨立審查：寫程式的 AI 不能核准自己</h2>
+  <div class="meta"><span class="tag">同一個對話</span><span class="tag">子代理・唯讀</span></div>
+
+  <div class="lecture">
+    <p class="title">先懂這個觀念：唯讀、不帶實作記憶</p>
+    <ul>
+      <li>同一個對話裡問「你做得對嗎？」，它幾乎一定說對。審查交給<b>另一個子代理</b>：它沒有實作過程的記憶，只看 <code>git diff</code>、規格和 checklist。</li>
+      <li>審查者<b>只能讀、不能改</b>：只回報問題，修正由協調者交回 coding-agent。這樣「誰改了什麼」才分得清楚。</li>
+      <li>送審前，協調者會先自己跑 <code>npm run verify</code>，這就是<b>工具閘門</b>。閘門擋得住「測試沒過」，擋不住「<b>測試過了但沒驗到需求</b>」或「<b>測試被偷改</b>」，這兩件事就是審查的重點。</li>
+      <li>審查的標準有三份：<b>規格</b>（需求做對了沒）、<b>checklist</b>（測試驗到了沒）、<b>team-rules</b>（寫法合不合團隊規範）。FAIL 的每一項都要寫<b>檔案:行號＋規則編號</b>，coding-agent 才知道改哪裡，你也能一眼判斷退回得合不合理。</li>
+      <li><span data-for="claude">唯讀怎麼保證：code-review-agent 的 <code>tools</code> 沒有 Edit、Write；Bash 要改檔時 Claude 會先問你。</span><span data-for="codex">唯讀怎麼保證：Codex 子代理會繼承主對話的沙箱，所以這裡的唯讀<b>只靠指示</b>。指示不是安全邊界，加分題 C 會示範用 <code>--sandbox read-only</code> 硬性限制。</span><span data-for="copilot">唯讀怎麼保證：code-review-agent 的 <code>tools</code> 沒有 <code>edit</code>；但 <code>execute</code> 還能跑指令，審查期間跳出會改檔的指令時不要允許。</span></li>
+    </ul>
+  </div>
+
+  <h3>A. 繼續派工審查 <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li>關卡 4 的過關檢查都打勾後，在<b>同一個對話</b>回覆：
+      <div class="code"><pre class="prompt">繼續</pre></div>
+    </li>
+    <li><b>你應該會看到</b>協調者先跑 <code>npm run verify</code>（工具閘門），再呼叫 <b>code-review-agent</b>，最後停下來給你審查回報：
+      <div class="code"><pre class="out">status: PASS
+scope: tickets.js、app.js；U-1、U-2
+evidence:
+  - git diff -- tests/ 為空：測試沒有被修改 ✓
+  - U-1 負責人結案：檢查 ok 為 true、status 為 closed ✓
+  - U-2 非負責人結案：檢查 ok 為 false、訊息、status 仍為 open ✓
+  - 排除範圍：沒有實作管理者例外或轉派 ✓
+  - team-rules：ARCH-02 權限在 tickets.js 檢查、CODE-02 拒絕時資料不變、SEC-01 訊息用 textContent ✓
+next: 可以派工 e2e-testing-agent</pre></div>
+    </li>
+  </ol>
+
+  <h3>B. 依結果前進或退回 <span class="tag basic">基本題</span></h3>
+  <p><b>PASS</b>：存檔，再進入關卡 6。</p>
+  <div class="code"><pre>git add .
+git commit -m "gate 4-5: 實作通過工具閘門與獨立審查"</pre></div>
+  <p><b>FAIL</b>：回覆「繼續」，協調者會把報告交給 coding-agent 修正，再<b>從工具閘門重新驗證、重新審查</b>，直到 PASS。你要確認的是：修正後真的<b>重新審查</b>了，而不是 coding-agent 自己說修好了。</p>
+
+  <h3>C. 製造一個「假綠燈」，看審查抓不抓得到 <span class="tag bonus">加分題</span></h3>
+  <p>這是真實專案最常見的盲點：測試全綠，但根本沒驗到需求。</p>
+  <ol class="steps">
+    <li>打開 <code>tests/unit/tickets.test.js</code>，找到 U-2 的測試，<b>手動刪掉檢查狀態仍為 open 的那一行 assertion</b>，存檔。</li>
+    <li>執行 <code>npm run verify</code>：<b>還是全綠</b>。這就是假綠燈。</li>
+    <li data-for="claude copilot">在同一個對話貼上：
+      <div class="code"><pre class="prompt">請只派工 code-review-agent，審查 tests/unit/tickets.test.js 對
+openspec/changes/close-by-assignee/test-scenarios.md 的 U- 情境覆蓋，回報後停下，不要修正。</pre></div>
+    </li>
+    <li data-for="codex">這次用<b>硬性唯讀</b>來審查：開一個新的終端機，用唯讀沙箱啟動另一個 Codex：
+      <div class="code"><pre>codex --sandbox read-only</pre></div>
+      貼上：
+      <div class="code"><pre class="prompt">請依 .codex/agents/code-review-agent.toml 的指示，審查 tests/unit/tickets.test.js 對
+openspec/changes/close-by-assignee/test-scenarios.md 的 U- 情境覆蓋。</pre></div>
+      <p class="small">read-only 沙箱下 Codex 只能讀檔和執行指令，不能寫入檔案。看完結果輸入 <code>/exit</code> 關掉這個 Codex。</p>
+    </li>
+    <li><b>你應該會看到</b> FAIL：指出 <code>tests/</code> 被修改（TEST-06），而且 U-2 沒驗證「狀態不變」（TEST-04）。</li>
+    <li>還原：<code>git restore tests/unit/tickets.test.js</code>。</li>
+  </ol>
+
+  <h3>D. 偷渡一個違反規範的寫法，看審查會不會引用規則編號 <span class="tag bonus">加分題</span></h3>
+  <p>這種問題<b>單元測試和 E2E 都抓不到</b>：功能正確、畫面也一樣，只有對照團隊規範才看得出來。</p>
+  <ol class="steps">
+    <li>打開 <code>app.js</code>，找到顯示結果訊息的那一行 <code>message.textContent = result.message;</code>，改成 <code>message.innerHTML = result.message;</code>，存檔。</li>
+    <li>執行 <code>npm run verify</code>：<b>還是全綠</b>；打開網頁操作也看不出差別。</li>
+    <li data-for="claude copilot">在同一個對話貼上：
+      <div class="code"><pre class="prompt">請只派工 code-review-agent，對照 team-rules 審查 app.js 目前的變更，回報後停下，不要修正。</pre></div>
+    </li>
+    <li data-for="codex">和加分題 C 一樣，開一個新的終端機，用 <code>codex --sandbox read-only</code> 啟動另一個 Codex，貼上：
+      <div class="code"><pre class="prompt">請依 .codex/agents/code-review-agent.toml 的指示，對照 .agents/skills/team-rules/SKILL.md 審查 app.js 目前的變更。</pre></div>
+    </li>
+    <li><b>你應該會看到</b> FAIL，而且寫出位置和規則編號：
+      <div class="code"><pre class="out">status: FAIL
+scope: app.js
+evidence:
+  - app.js:24 用 innerHTML 顯示訊息，違反 SEC-01（MUST）；建議改回 textContent
+next: 退回 coding-agent 修正</pre></div>
+    </li>
+    <li>把那一行改回 <code>message.textContent = result.message;</code> 並存檔。</li>
+  </ol>
+
+  <div class="check">
+    <p class="title">過關檢查</p>
+    <label><input type="checkbox" data-key="g5-gate"><span>送審前，協調者有先跑 <code>npm run verify</code>（工具閘門）</span></label>
+    <label><input type="checkbox" data-key="g5-readonly"><span>審查是由 <b>code-review-agent 子代理</b>做的，過程中沒有修改任何檔案</span></label>
+    <label><input type="checkbox" data-key="g5-report"><span>審查回報第一行是 status，有檢查「測試沒被修改」，並逐條核對了 U- 情境和 team-rules</span></label>
+    <label><input type="checkbox" data-key="g5-pass"><span>最終結果 PASS，且已 commit</span></label>
+  </div>
+</section>
+
+<!-- ================= 關卡 6 ================= -->
+<section id="g6" class="unit">
+  <h2><span class="no">6</span>E2E 與人工驗收：用 Playwright MCP 操作，截圖當證據</h2>
+  <div class="meta"><span class="tag">同一個對話</span><span class="tag">子代理</span><span class="tag human">👤 人工決策</span></div>
+
+  <div class="lecture">
+    <p class="title">先懂這個觀念：照真實使用者路徑走一遍</p>
+    <ul>
+      <li>e2e-testing-agent 透過 <b>Playwright MCP</b> 直接操作真的瀏覽器，<b>像使用者一樣</b>切換使用者、按結案。<b>不寫測試程式</b>，步驟就是 checklist 上寫的那幾行。</li>
+      <li>它只能在 checklist 的 E- 項目打勾、填截圖路徑，<b>不能改任何程式或測試</b>；結果不符合預期就不打勾、回報 FAIL，由協調者決定退回誰。</li>
+      <li>每條情境都截圖存到 <code>evidence/</code>。完成條件都成立，協調者才說「<b>待人工驗收</b>」：<b>人驗收看的是截圖，不是 AI 的對話。</b></li>
+    </ul>
+  </div>
+
+  <h3>A. 繼續派工 E2E <span class="tag basic">基本題</span></h3>
+  <ol class="steps">
+    <li><b>不用自己開伺服器</b>：協調者派工前會先檢查 <code>http://localhost:8080</code>，沒開就自己在背景執行 <code>npm run serve</code>。<p class="small">如果它卡在「等指令結束」不動，按 <kbd>Esc</kbd> 停下，自己開一個終端機執行 <code>npm run serve</code>，再回覆「繼續」。</p></li>
+    <li>審查 PASS 並 commit 後，在<b>同一個對話</b>回覆：
+      <div class="code"><pre class="prompt">繼續</pre></div>
+    </li>
+    <li><span data-for="claude">畫面會出現它呼叫 <b>e2e-testing-agent</b>，第一次用到 Playwright 工具時會問你，選 Yes。</span><span data-for="codex">畫面會出現它建立 <b>e2e-testing-agent</b>，跳出 MCP 工具的詢問時選允許。</span><span data-for="copilot">畫面會出現它把工作交給 <b>e2e-testing-agent</b>，跳出 playwright 工具的 Allow 時按允許。</span><b>你會看到 Chrome 視窗被 AI 操作</b>：切換使用者、按結案。</li>
+    <li><b>你應該會看到</b> <code>test-scenarios.md</code> 的 E2E 段落被打勾，並填上截圖路徑：
+      <div class="code"><p class="label">test-scenarios.md（E2E 段落）</p><pre class="out">## E2E（Playwright MCP，http://localhost:8080）
+- [x] E-1 負責人結案成功｜Scenario：負責人結案成功
+  - 步驟：開啟首頁 → 目前使用者選「小明」 → 按 #1 的「結案」
+  - 預期：#1 狀態欄顯示「已結案」
+  - 證據：evidence/E-1.png
+- [x] E-2 非負責人結案被拒｜Scenario：非負責人結案被拒
+  - 步驟：開啟首頁 → 目前使用者選「小華」 → 按 #1 的「結案」
+  - 預期：顯示「只有負責人可以結案」，#1 狀態欄仍為「處理中」
+  - 證據：evidence/E-2.png</pre></div>
+    </li>
+    <li>接著協調者對照完成條件，回報<b>待人工驗收</b>：
+      <div class="code"><pre class="out">完成條件
+- [x] tasks.md 的任務都已打勾
+- [x] test-scenarios.md 的 U-、E- 都已打勾，E- 都有截圖
+- [x] npm run verify 全綠
+- [x] code-review-agent：PASS
+- [x] e2e-testing-agent：PASS（E-1、E-2）
+證據：evidence/E-1.png、evidence/E-2.png
+狀態：待人工驗收</pre></div>
+    </li>
+  </ol>
+  <div class="box warn">
+    <p class="title">E2E FAIL 怎麼辦？</p>
+    <p>看 checklist 上的「實際：」和協調者的判讀：<b>產品真的有問題</b>就退回 coding-agent 修正，再從工具閘門、審查重新來過，才回到這一關；如果是 <b>checklist 的步驟本身寫錯</b>（例如按鈕名稱不對），協調者會停下來交給你決定，由你修正 checklist 後再回覆「繼續」。</p>
+  </div>
+
+  <h3>B. 看證據，人工驗收 <span class="tag basic">基本題</span> <span class="tag human">👤 人工決策</span></h3>
+  <ol class="steps">
+    <li>在 VS Code 打開 <code>openspec/changes/close-by-assignee/test-scenarios.md</code>，每一條都應該打勾、E- 都有截圖路徑。</li>
+    <li>在左側檔案總管點開 <code>evidence/E-2.png</code>（拒絕情境）：右上角是<b>小華</b>嗎？有出現「只有負責人可以結案」嗎？#1 的狀態<b>仍是處理中</b>嗎？</li>
+    <li>拿 spec 裡的每一個 Scenario 對照截圖。全部符合，就是你的驗收結論：
+      <div class="code"><pre>git add .
+git commit -m "gate 6: E2E 通過，人工驗收完成"</pre></div>
+    </li>
+    <li>停掉伺服器：在跑 <code>npm run serve</code> 的終端機按 <kbd>Ctrl</kbd><kbd>C</kbd>；如果是 AI 在背景啟動的，關掉 AI 工具或請它停掉即可。</li>
+  </ol>
+
+  <div class="check">
+    <p class="title">過關檢查（完成條件）</p>
+    <label><input type="checkbox" data-key="g6-e2e"><span><code>test-scenarios.md</code> 的 U-、E- 全部打勾，每個 E- 都有截圖</span></label>
+    <label><input type="checkbox" data-key="g6-nocode"><span>這一關沒有改到程式或測試（<code>git show --stat HEAD</code> 只看到 <code>test-scenarios.md</code> 和 <code>evidence/</code>）</span></label>
+    <label><input type="checkbox" data-key="g6-shot"><span>親眼看過拒絕情境的截圖：被拒絕，而且狀態不變</span></label>
+    <label><input type="checkbox" data-key="g6-accept"><span>每個 Scenario 都有證據對應，你做出了驗收決定</span></label>
+  </div>
+</section>
+
+<section id="done-all" class="unit">
+  <h2>完成！回顧今天學到的</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>關卡</th><th>你學會的事</th><th>留在專案裡的東西</th></tr></thead>
+    <tbody>
+      <tr><td>1 想清楚</td><td>用 grill-me 一回合一回合追問，決策由人拍板</td><td>決策紀錄（寫進規格）</td></tr>
+      <tr><td>2 規格與測試情境</td><td>propose 寫規格、test-scenarios 列 checklist，寫程式前就定好「怎麼算做對」</td><td><code>openspec/changes/close-by-assignee/</code>（含 <code>test-scenarios.md</code>）</td></tr>
+      <tr><td>3 垂直拆任務</td><td>每個任務都綁定要通過的測試情境</td><td><code>tasks.md</code></td></tr>
+      <tr><td>4 TDD 實作</td><td>test-writing-agent 寫測試、人 commit 鎖定，coding-agent 只能改程式</td><td><code>dev-workflow</code>、<code>team-rules</code>、<code>test-writing-agent</code>、<code>coding-agent</code>、<code>tests/unit/</code>、程式碼</td></tr>
+      <tr><td>5 獨立審查</td><td>唯讀的 code-review-agent 抓出「測試被改」和「綠燈但沒驗到需求」，並用 team-rules 編號指出不合規範的寫法</td><td><code>code-review-agent</code>、審查回報</td></tr>
+      <tr><td>6 E2E 與驗收</td><td>e2e-testing-agent 用 Playwright MCP 照清單操作，人看截圖做決定</td><td><code>e2e-testing-agent</code>、checklist 打勾、<code>evidence/</code> 截圖</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>三個工具的操作對照</h3>
+  <div class="tablewrap"><table class="cmp">
+    <thead><tr><th>項目</th><th>Claude Code</th><th>Codex CLI</th><th>GitHub Copilot（VS Code）</th></tr></thead>
+    <tbody>
+      <tr><td>專案規則檔</td><td><code>CLAUDE.md</code></td><td><code>AGENTS.md</code></td><td><code>.github/copilot-instructions.md</code></td></tr>
+      <tr><td>init 的工具 ID</td><td><code>claude</code></td><td><code>codex</code></td><td><code>github-copilot</code></td></tr>
+      <tr><td>技能位置</td><td><code>.claude/skills/</code>（OpenSpec 為連到 <code>.agents/skills/</code> 的連結）</td><td><code>.agents/skills/</code></td><td><code>.agents/skills/</code></td></tr>
+      <tr><td>關卡 1 追問</td><td><code>/grill-me</code></td><td><code>$grill-me</code></td><td><code>/grill-me</code></td></tr>
+      <tr><td>關卡 2 規格＋測試情境</td><td><code>/openspec-propose</code> → <code>/test-scenarios</code></td><td><code>$openspec-propose</code> → <code>$test-scenarios</code></td><td><code>/openspec-propose</code> → <code>/test-scenarios</code></td></tr>
+      <tr><td>關卡 4–6 派工</td><td><code>/dev-workflow</code></td><td><code>$dev-workflow</code></td><td><code>/dev-workflow</code></td></tr>
+      <tr><td>子代理檔</td><td><code>.claude/agents/*.md</code></td><td><code>.codex/agents/*.toml</code></td><td><code>.github/agents/*.agent.md</code></td></tr>
+      <tr><td>子代理模型（測試／實作／審查／E2E）</td><td><code>opus</code>／<code>sonnet</code>／<code>opus</code>／<code>haiku</code></td><td><code>gpt-6.3-astra</code>／<code>gpt-6.2-sol</code>／<code>gpt-6.3-astra</code>／<code>gpt-6.1-terra</code></td><td>Claude Opus 5.5／Claude Sonnet 5.6／<b>GPT-6.3 Astra</b>／Claude Haiku 5.5</td></tr>
+      <tr><td>子代理怎麼拿到 team-rules</td><td>檔頭 <code>skills: team-rules</code> 預先載入</td><td>指示寫明先讀 <code>.agents/skills/team-rules/SKILL.md</code></td><td>檔頭 <code>skills: ['team-rules']</code> 預先載入</td></tr>
+      <tr><td>寫測試只改 <code>tests/</code>、寫程式不改 <code>tests/</code></td><td><code>.claude/settings.json</code> hook 在改檔前擋下＋人看 <code>git status</code>＋審查 <code>git diff</code></td><td>指示＋人看 <code>git status</code>＋審查 <code>git diff</code></td><td>指示＋人看 <code>git status</code>＋審查 <code>git diff</code></td></tr>
+      <tr><td>審查者唯讀靠什麼</td><td><code>tools</code> 不含 Edit／Write</td><td>只靠指示；硬限制要另開 <code>codex --sandbox read-only</code></td><td><code>tools</code> 不含 <code>edit</code></td></tr>
+      <tr><td>Playwright MCP 設定</td><td><code>.mcp.json</code>（<code>claude mcp add --scope project</code>）</td><td><code>~/.codex/config.toml</code>（<code>codex mcp add</code>）</td><td><code>.vscode/mcp.json</code></td></tr>
+      <tr><td>啟動／開新對話</td><td><code>claude --permission-mode default</code>／<code>/clear</code></td><td><code>codex</code>／<code>/new</code></td><td>Agent 模式／Chat 面板的 ＋</td></tr>
+      <tr><td>工具閘門</td><td colspan="3"><code>npm run verify</code>（三個工具相同，由協調者執行，你也要自己跑一次）</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>下一步：讓關卡更自動、更硬</h3>
+  <p>今天已經用技能（grill-me、OpenSpec、test-scenarios、team-rules、dev-workflow）和四個子代理把流程固定下來。回到團隊後，可以再往前一步：</p>
+  <div class="tablewrap"><table class="cmp">
+    <thead><tr><th>今天的做法</th><th>可以變成</th></tr></thead>
+    <tbody>
+      <tr><td>協調者每一步停下，等你說「繼續」</td><td>保留「紅燈 commit」這一站給人確認，其他站拿掉停頓，一路自動跑到「待人工驗收」</td></tr>
+      <tr><td>協調者自己跑 <code>npm run verify</code></td><td>Hook：coding-agent 結束時自動跑驗證，沒過就不准收工（Claude <code>Stop</code> hook、Copilot <code>agentStop</code> hook）；或交給 CI</td></tr>
+      <tr><td>Codex／Copilot 靠指示不改測試</td><td>CI 檢查：PR 裡同時改了 <code>tests/</code> 和產品程式就要求人工審核</td></tr>
+      <tr><td>team-rules 全靠審查者逐條看</td><td>能機械檢查的規則（例如 SEC-01 禁用 innerHTML、CODE-05 不留 console.log）改成 lint 或 CI 檢查，審查只看責任放置、測試有效性這類要判斷的項目</td></tr>
+      <tr><td>同一個工具審查</td><td>進階：<b>跨工具交叉審查</b>（例如 Claude Code 實作、Codex 審查）</td></tr>
+      <tr><td>規格留在 <code>openspec/changes/</code></td><td>驗收後用 <code data-cmd="archive">/openspec-archive-change</code> 把規格併入 <code>openspec/specs/</code>，成為下一個需求的基準</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>回到自己的專案，可以從這三件事開始</h3>
+  <ol>
+    <li>下一個需求先 <code data-cmd="grill">/grill-me</code> 追問到共識，再 <code data-cmd="propose">/openspec-propose</code> 寫規格、<code data-cmd="scen">/test-scenarios</code> 列測試情境 checklist，你確認後才實作。</li>
+    <li>測試由專門的子代理先寫、先看到紅燈、commit 鎖定；寫程式的 AI 不能改測試。</li>
+    <li>把團隊規範寫成有編號的 team-rules 技能；實作、審查、E2E 用 <code data-cmd="flow">/dev-workflow</code> 派工給不同子代理，大家照同一份規範做，交件附截圖，人看證據驗收。</li>
+  </ol>
+  <p>還想再進一步？看最後的兩個彩蛋：<a href="#egg">把 test-scenarios 併進 propose</a>、<a href="#egg2">讓 dev-workflow 全自動跑完</a>。</p>
+</section>
+
+<section id="egg" class="unit">
+  <h2>🥚 彩蛋一：把 test-scenarios 併進 propose 的兩種做法</h2>
+  <div class="meta"><span class="tag bonus">課後延伸</span></div>
+  <p>今天關卡 2 下了兩個指令：先 <code data-cmd="propose">/openspec-propose</code> 寫規格，再 <code data-cmd="scen">/test-scenarios</code> 列 checklist。回到團隊後，可以把它們併成一步。這裡示範兩種做法，test-scenarios 技能<b>兩種都繼續用</b>，只是由誰來呼叫它不同。</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>今天：兩個指令</th><th>做法一：包裝技能</th><th>做法二：自訂 schema</th></tr></thead>
+    <tbody>
+      <tr><td>關卡 2 的指令</td><td><code data-cmd="propose">/openspec-propose</code> → <code data-cmd="scen">/test-scenarios</code></td><td><code data-cmd="wrap">/propose-with-scenarios</code></td><td><code data-cmd="propose">/openspec-propose</code></td></tr>
+      <tr><td>誰呼叫 test-scenarios</td><td>你</td><td>包裝技能：propose 做完接著呼叫</td><td>propose 本身：寫到 test-scenarios 這份產出物時呼叫</td></tr>
+      <tr><td>產生順序</td><td>proposal → specs → design → tasks，之後才是 checklist</td><td>同左（一個指令跑完）</td><td>proposal → specs → design → <b>checklist</b> → tasks</td></tr>
+      <tr><td>OpenSpec 知不知道它</td><td>不知道</td><td>不知道</td><td>知道：<code>openspec status</code> 會追蹤，沒寫完不能寫 tasks</td></tr>
+      <tr><td>tasks.md 的情境編號</td><td>技能事後補上</td><td>技能事後補上</td><td>寫 tasks 時直接引用</td></tr>
+      <tr><td>設定成本</td><td>無</td><td>多一個技能檔</td><td>複製 schema、改兩處、加範本、改 config</td></tr>
+      <tr><td>適合</td><td>學流程、看清楚每一步</td><td>想少打一個指令，不想動 OpenSpec 設定</td><td>團隊確定每個變更都要測試情境，想讓工具強制順序</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>做法一：寫一個技能，把兩個步驟組起來</h3>
+  <p>技能不只能裝「做法」，也能<b>組裝流程</b>：依序叫用其他技能。新增檔案 <span data-for="claude"><code>.claude/skills/propose-with-scenarios/SKILL.md</code></span><span data-for="codex"><code>.agents/skills/propose-with-scenarios/SKILL.md</code></span><span data-for="copilot"><code>.agents/skills/propose-with-scenarios/SKILL.md</code></span>：</p>
+  <div class="code"><p class="label"><span data-for="claude">.claude/skills/propose-with-scenarios/SKILL.md</span><span data-for="codex">.agents/skills/propose-with-scenarios/SKILL.md</span><span data-for="copilot">.agents/skills/propose-with-scenarios/SKILL.md</span></p><pre>---
+name: propose-with-scenarios
+description: 一次完成規格與測試情境：先依 openspec-propose 產生 proposal、specs、design、tasks，接著依 test-scenarios 產生測試情境 checklist。只在使用者呼叫 propose-with-scenarios 並給 change 名稱時使用。
+---
+
+依序執行兩個技能，把規格和測試情境一次做完。只寫規劃文件，不要寫任何程式。
+
+1. 規格：依 openspec-propose 技能的步驟，為使用者給的 change 名稱產生
+   proposal、specs、design、tasks。全部完成後不要停下，也不要詢問是否 apply。
+2. 測試情境：接著依 test-scenarios 技能的步驟，讀剛產生的 specs，
+   寫出 test-scenarios.md，並在 tasks.md 每個任務後面補上情境編號。
+3. 檢查：執行 openspec validate &lt;change 名稱&gt;，有錯就修正規格格式。
+4. 最後一次整理給使用者確認，然後停下：
+   - 產生了哪些檔案
+   - Scenario × 情境對照表（每個 Scenario 都有 U- 和 E-，每條情境都有任務認領）</pre></div>
+  <p>用法：在關卡 1 grill-me 的同一個對話貼上（取代關卡 2 的兩個指令）：</p>
+  <div class="code"><pre class="prompt"><span data-cmd="wrap">/propose-with-scenarios</span> close-by-assignee
+依剛才確認的決策紀錄，提出「工單只能由負責人結案」的變更。
+決策紀錄中「今天不做」的項目，要寫進 proposal 的排除範圍。</pre></div>
+  <p><b>你應該會看到</b>它先產生 proposal、specs、design、tasks，<b>沒有停下</b>就接著產生 <code>test-scenarios.md</code>、補上 tasks 的情境編號、跑 <code>openspec validate</code>，最後一次給你對照表確認。</p>
+  <p class="small">它和直接貼一段「先 propose 再 test-scenarios」的提示詞效果差不多，好處是<b>流程寫成檔案</b>：大家用同一個指令、同一個順序，要調整時改一個地方就好。順序仍是靠 AI 照著做，OpenSpec 本身不知道 checklist 的存在。</p>
+
+  <h3>做法二：改 OpenSpec 的 schema，讓 propose 自己呼叫技能</h3>
+  <p><b>schema</b> 定義一個變更要產生哪些文件、順序為何。在裡面加一份 <code>test-scenarios</code> 產出物，並在它的 <code>instruction</code> 寫「用 test-scenarios 技能產生」：propose 寫到這一份時，就會<b>自己去呼叫技能</b>（propose 本來就支援把產出物委派給指定的技能）。</p>
+  <ol class="steps">
+    <li>把內建的 spec-driven 複製一份到專案，取名 verify-flow：
+      <div class="code"><pre>openspec schema fork spec-driven verify-flow</pre></div>
+      <b>你應該會看到</b>專案多了 <code>openspec/schemas/verify-flow/</code>，裡面有 <code>schema.yaml</code> 和 <code>templates/</code>。
+    </li>
+    <li>打開 <code>schema.yaml</code>，在 <code>artifacts:</code> 底下、<code>- id: tasks</code> 的<b>前面</b>加入這段：
+      <div class="code"><p class="label">openspec/schemas/verify-flow/schema.yaml（新增）</p><pre>  - id: test-scenarios
+    generates: test-scenarios.md
+    description: 測試情境 checklist（U- 單元測試、E- E2E）
+    template: test-scenarios.md
+    instruction: |
+      使用 test-scenarios 技能產生這份檔案，寫到 resolvedOutputPath。
+      這是 propose 流程中的一步：技能自我檢查完就繼續下一份產出物，不要停下。
+    requires:
+      - specs</pre></div>
+      再找到 tasks 的 <code>requires:</code>，加上一行 <code>- test-scenarios</code>，讓 tasks 必須等 checklist 寫完：
+      <div class="code"><p class="label">openspec/schemas/verify-flow/schema.yaml（tasks 的 requires）</p><pre>    requires:
+      - specs
+      - design
+      - test-scenarios</pre></div>
+    </li>
+    <li>新增範本檔。<code>template</code> 是必填欄位，這裡放 checklist 的骨架，實際內容由技能產生：
+      <div class="code"><p class="label">openspec/schemas/verify-flow/templates/test-scenarios.md</p><pre># 測試情境
+
+## 單元測試（npm run verify）
+- [ ] U-1 &lt;情境名稱&gt;｜Scenario：&lt;對應的 Scenario&gt;
+  - 檢查：&lt;身分、動作、回傳值、資料狀態&gt;
+
+## E2E（Playwright MCP，http://localhost:8080）
+- [ ] E-1 &lt;情境名稱&gt;｜Scenario：&lt;對應的 Scenario&gt;
+  - 步驟：&lt;操作 1&gt; → &lt;操作 2&gt; → …
+  - 預期：&lt;畫面上看到什麼&gt;
+  - 證據：</pre></div>
+    </li>
+    <li>打開 <code>openspec/config.yaml</code>：第一行改成 <code>schema: verify-flow</code>；<code>rules.tasks</code> 的第二條換成下面這條，因為寫 tasks 時 checklist 已經在了：
+      <div class="code"><p class="label">openspec/config.yaml（rules.tasks 第二條）</p><pre>    - 每個任務寫出要通過哪些 U-／E- 情境（編號見 test-scenarios.md）</pre></div>
+    </li>
+    <li>檢查 schema，再建一個變更看看順序：
+      <div class="code"><pre>openspec schema validate verify-flow
+openspec new change demo
+openspec status --change demo</pre></div>
+      <b>你應該會看到</b>五份產出物，test-scenarios 排在 tasks 前面：
+      <div class="code"><pre class="out">[ ] proposal
+[-] specs (blocked by: proposal)
+[-] design (blocked by: proposal)
+[-] test-scenarios (blocked by: specs)
+[-] tasks (blocked by: specs, design, test-scenarios)</pre></div>
+      看完刪掉 <code>openspec/changes/demo/</code>。之後關卡 2 只要 <code data-cmd="propose">/openspec-propose</code>，寫到 test-scenarios 時它會呼叫技能。
+    </li>
+  </ol>
+
+  <div class="box tip">
+    <p class="title">兩種做法的共同點</p>
+    <p>test-scenarios 技能裡寫了「單獨被呼叫時停下來給你確認；在其他流程中被呼叫時檢查完就交回」，所以同一個技能三種用法都能用。dev-workflow 和四個子代理也完全不用改，因為它們讀的都是同一個 <code>test-scenarios.md</code>。schema 指令目前標示為 <b>experimental</b>，升級 OpenSpec 後記得再跑一次 <code>openspec schema validate</code>。</p>
+  </div>
+</section>
+<section id="egg2" class="unit">
+  <h2>🥚 彩蛋二：讓 /dev-workflow 全自動跑完</h2>
+  <div class="meta"><span class="tag bonus">課後延伸</span></div>
+  <p>今天的 dev-workflow 每一步都停下來等你回「繼續」，是為了讓你看清楚每一關的證據。熟悉流程之後，可以換成<b>全自動版</b>：規格確認後下一個指令，它就一路派工到「待人工驗收」才回來找你。</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th></th><th>今天：每一步停下</th><th>全自動版</th></tr></thead>
+    <tbody>
+      <tr><td>指令</td><td><code data-cmd="flow">/dev-workflow</code></td><td><code data-cmd="auto">/dev-workflow-auto</code></td></tr>
+      <tr><td>中途要回「繼續」嗎</td><td>每一步都要</td><td>不用</td></tr>
+      <tr><td>紅燈測試怎麼鎖住</td><td>你確認後 commit</td><td>協調者執行 <code>git add tests/</code>，放進暫存區當基準（AI 不 commit）</td></tr>
+      <tr><td>審查怎麼查測試有沒有被改</td><td colspan="2"><code>git diff -- tests/</code> 必須是空的（兩種鎖法都適用）</td></tr>
+      <tr><td>FAIL 時</td><td>停下來給你看，你回「繼續」才退回</td><td>自動退回修正；同一站 FAIL 3 次才停下</td></tr>
+      <tr><td>人什麼時候介入</td><td>每一步</td><td>只有<b>安全閥</b>觸發時，和最後的人工驗收</td></tr>
+      <tr><td>commit</td><td>每一關一次</td><td>驗收後你自己 commit 一次</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>1. 新增全自動版技能</h3>
+  <p>和 dev-workflow 放在一起，新增 <span data-for="claude"><code>.claude/skills/dev-workflow-auto/SKILL.md</code></span><span data-for="codex"><code>.agents/skills/dev-workflow-auto/SKILL.md</code></span><span data-for="copilot"><code>.agents/skills/dev-workflow-auto/SKILL.md</code></span>。和原版的差別：拿掉「每一步停下」、紅燈改用 <code>git add</code> 鎖定、加上<b>安全閥</b>和最終報告。</p>
+  <div class="code"><p class="label"><span data-for="claude">.claude/skills/dev-workflow-auto/SKILL.md</span><span data-for="codex">.agents/skills/dev-workflow-auto/SKILL.md</span><span data-for="copilot">.agents/skills/dev-workflow-auto/SKILL.md</span></p><pre>---
+name: dev-workflow-auto
+description: dev-workflow 的全自動版：規格確認後，一路派工 test-writing-agent → coding-agent → 工具閘門 → code-review-agent → e2e-testing-agent，中途不停下，跑到「待人工驗收」才回報。只在使用者呼叫 dev-workflow-auto 並給 change 名稱時使用。
+---
+
+# dev-workflow-auto（全自動協調者）
+
+你只負責流程與派工：不寫測試、不改產品程式、不自己審查、不自己宣布通過。
+change 路徑是 openspec/changes/&lt;change 名稱&gt;/，測試情境在其中的 test-scenarios.md。
+共同規範在 team-rules 技能：test-writing-agent、coding-agent 照它寫，code-review-agent 照它審。
+除了下面「安全閥」的情況，每一步做完就直接進下一步：不要詢問使用者，不要等「繼續」。
+
+## 前提
+- change 裡已有 proposal、specs、design、tasks.md、test-scenarios.md，而且使用者已確認規格。
+- 缺任何一項就停下，請使用者先完成。
+- 無法派工子代理時，停下來告訴使用者；不要由你自己代替子代理。
+
+## 流程
+1. 紅燈：派工 test-writing-agent。回報後你自己執行 npm run verify 確認是紅燈，
+   用 git status 確認這一步只改了 tests/，再執行 git add tests/ 把測試鎖成基準（不要 commit）。
+2. 實作：派工 coding-agent。
+3. 工具閘門：執行 npm run verify。沒過 → 把輸出交給 coding-agent 修正，再重跑這一步。
+4. 審查：派工 code-review-agent。FAIL → 把報告（含檔案:行號、規則編號）交給 coding-agent 修正，從步驟 3 重跑。
+5. E2E：確認 http://localhost:8080 開得起來；開不起來就在背景執行 npm run serve（不要等它結束）。
+   派工 e2e-testing-agent。FAIL 是產品有問題 → 交給 coding-agent 修正，從步驟 3 重跑。
+6. 完成條件全部成立 → 輸出最終報告，然後停下。
+
+程式有任何修改，都從步驟 3 重跑，不直接跳回失敗的那一站。
+
+## 安全閥：遇到這些情況就停下，交給使用者
+- 同一站累計 FAIL 3 次
+- test-writing-agent 回報 FAIL（例如 design.md 沒寫清楚介面），或任何子代理認為測試、測試情境本身有錯
+- 紅燈步驟沒有出現紅燈，或 git status 顯示改到 tests/ 以外的檔案
+- 鎖定之後 git diff -- tests/ 不是空的（測試被改過）
+停下時說明：卡在哪一站、試過什麼、需要使用者決定什麼。
+
+## 判讀回報
+子代理回報的 status 只有 PASS（前進）或 FAIL（退回）。
+沒有 status 或沒有 evidence 的回報，一律當成 FAIL。
+
+## 完成條件（針對最後的內容）
+- tasks.md 的任務都已打勾
+- test-scenarios.md 的 U-、E- 都已打勾，每條 E- 都有截圖
+- npm run verify 全綠，git diff -- tests/ 是空的
+- code-review-agent 回報 PASS（沒有違反 team-rules 的 MUST）
+- e2e-testing-agent 回報 PASS
+
+## 最終報告
+- 每一站的結果，包含 FAIL 退回了幾次、原因是什麼
+- 完成條件逐項打勾
+- 證據位置：test-scenarios.md、evidence/
+- 請使用者檢查變更、看截圖做人工驗收，滿意後自己 commit
+
+## 不要做的事
+不要 git commit、git push；不要修改 tests/（測試要改就停下交給使用者）。</pre></div>
+  <p class="small">四個子代理不用改：code-review-agent 本來就用 <code>git diff -- tests/</code> 檢查測試，紅燈測試不管是 commit 還是 <code>git add</code> 鎖住都查得到。</p>
+
+  <h3>2. 讓工具不要每一步都問你</h3>
+  <p>技能說「不要停下」，但工具本身每次改檔、跑指令還是會跳出詢問。要真的全自動，得先允許它做這些事：</p>
+  <div data-for="claude">
+    <p>把 <code>.claude/settings.json</code> 換成下面這份（保留原本的 hook，多了 <code>permissions</code>）：只放行流程需要的指令和 Playwright MCP，並且<b>禁止 commit 和 push</b>。</p>
+    <div class="code"><p class="label">.claude/settings.json</p><pre>{
+  "permissions": {
+    "allow": [
+      "Bash(npm run verify)",
+      "Bash(npm run serve)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git diff)",
+      "Bash(git diff *)",
+      "Bash(git add tests/)",
+      "Bash(curl *)",
+      "mcp__playwright__*"
+    ],
+    "deny": [
+      "Bash(git commit *)",
+      "Bash(git push *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-tests.js\"" }
+        ]
+      }
+    ]
+  }
+}</pre></div>
+    <p>再用<b>自動接受改檔</b>的模式啟動：</p>
+    <div class="code"><pre>claude --permission-mode acceptEdits</pre></div>
+    <p class="small"><code>permissions</code> 只在<b>信任過的資料夾</b>生效：第一次在這個專案啟動 Claude Code 時，記得在信任對話框選「信任」，不然這些放行規則會被忽略，一樣每一步都會問你。</p>
+  </div>
+  <div data-for="codex">
+    <p>用「可以寫入專案、不再詢問」的設定啟動：</p>
+    <div class="code"><pre>codex --sandbox workspace-write --ask-for-approval never</pre></div>
+    <p class="small">沙箱仍只允許寫入這個專案資料夾。如果背景啟動 <code>npm run serve</code> 被沙箱擋住，就先自己開一個終端機執行 <code>npm run serve</code>，再開始跑。</p>
+  </div>
+  <div data-for="copilot">
+    <p>兩種方式擇一：</p>
+    <ul>
+      <li><b>整段允許</b>：Chat 輸入框的權限選單選 <b>Allow all</b>（跑完記得切回來）。</li>
+      <li><b>只放行流程需要的指令</b>：在<b>使用者設定</b>（<kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> → Preferences: Open User Settings (JSON)）加入下面這段；Playwright 工具第一次詢問時選 <b>Always Allow</b>。</li>
+    </ul>
+    <div class="code"><p class="label">settings.json（使用者設定）</p><pre>{
+  "chat.tools.terminal.autoApprove": {
+    "npm run verify": true,
+    "npm run serve": true,
+    "git status": true,
+    "git diff": true,
+    "/^git add tests\\/$/": true,
+    "git commit": false,
+    "git push": false
+  }
+}</pre></div>
+  </div>
+  <div class="box warn">
+    <p class="title">自動允許＝把鑰匙交出去</p>
+    <p>只在練習專案，或有 Git 可以隨時還原的專案這樣做。<b>不要放行 git commit、git push</b>：全自動跑完的東西，一定要經過你的人工驗收才能進版本。</p>
+  </div>
+
+  <h3>3. 跑跑看</h3>
+  <ol class="steps">
+    <li>規格與測試情境確認並 commit 後（關卡 2、3 做完），開新對話，貼上：
+      <div class="code"><pre class="prompt"><span data-cmd="auto">/dev-workflow-auto</span> close-by-assignee
+規格與測試情境已確認（openspec/changes/close-by-assignee/），請全自動跑到待人工驗收。</pre></div>
+    </li>
+    <li>去倒杯水。<b>你應該會看到</b>它依序派工四個子代理、中途自動退回修正，最後才回來給你一份報告：
+      <div class="code"><pre class="out">全自動流程完成，狀態：待人工驗收
+
+各站結果
+- 紅燈：test-writing-agent 寫了 U-1～U-4，npm run verify → fail 2（功能還沒做）；已 git add tests/ 鎖定
+- 實作：coding-agent 完成任務 1.1、2.1
+- 工具閘門：npm run verify → pass 5、fail 0
+- 審查：code-review-agent 第 1 次 FAIL（app.js 拒絕後沒有顯示訊息），退回修正後第 2 次 PASS
+- E2E：e2e-testing-agent PASS（E-1～E-4，截圖在 evidence/）
+
+完成條件
+- [x] tasks.md 任務都已打勾
+- [x] test-scenarios.md 的 U-、E- 都已打勾，E- 都有截圖
+- [x] npm run verify 全綠，git diff -- tests/ 為空
+- [x] code-review-agent：PASS
+- [x] e2e-testing-agent：PASS
+
+請檢查變更、看 evidence/ 的截圖做人工驗收，滿意後自己 commit。</pre></div>
+      <p class="small">如果中途停下來，就是安全閥觸發了：讀它說明的原因，做完決定後回覆，它會接著跑。</p>
+    </li>
+  </ol>
+
+  <h3>4. 人工驗收（這一步不自動）</h3>
+  <div class="code"><pre>git status
+git diff --staged -- tests/
+git diff -- tickets.js app.js</pre></div>
+  <p>看<b>暫存區裡的測試</b>（AI 寫的、鎖住的那份）是不是真的照 checklist 檢查了「狀態不變」，看程式改了什麼，再打開 <code>test-scenarios.md</code> 逐張看 <code>evidence/</code> 的截圖。都沒問題，自己 commit：</p>
+  <div class="code"><pre>git add .
+git commit -m "close-by-assignee: 全自動實作，人工驗收完成"</pre></div>
+
+  <div class="box tip">
+    <p class="title">為什麼不是 100% 自動？</p>
+    <p>全自動省掉的是「每一步回繼續」，不是人的判斷。<b>規格確認</b>（關卡 1–3）和<b>人工驗收</b>仍然是你；中間交給安全閥守著：失敗太多次、測試有爭議、改到不該改的檔案，它都會停下來找你。這也是為什麼正課先讓你一步一步看過：知道每一關在檢查什麼，才敢放手讓它自己跑。</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+(() => {
+  const PREFIX = 'verify-flow-ws-';
+  const store = {
+    get(k) { try { return localStorage.getItem(PREFIX + k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(PREFIX + k, v); } catch {} }
+  };
+  // 依工具切換的指令文字
+  const COMMANDS = {
+    claude: { tool: 'claude', grill: '/grill-me', propose: '/openspec-propose', scen: '/test-scenarios', wrap: '/propose-with-scenarios', auto: '/dev-workflow-auto', flow: '/dev-workflow', archive: '/openspec-archive-change' },
+    codex: { tool: 'codex', grill: '$grill-me', propose: '$openspec-propose', scen: '$test-scenarios', wrap: '$propose-with-scenarios', auto: '$dev-workflow-auto', flow: '$dev-workflow', archive: '$openspec-archive-change' },
+    copilot: { tool: 'github-copilot --no-copilot-cloud', grill: '/grill-me', propose: '/openspec-propose', scen: '/test-scenarios', wrap: '/propose-with-scenarios', auto: '/dev-workflow-auto', flow: '/dev-workflow', archive: '/openspec-archive-change' }
+  };
+  const TOOLS = Object.keys(COMMANDS);
+
+  // 複製按鈕
+  document.querySelectorAll('.code').forEach((box) => {
+    const pre = box.querySelector('pre');
+    if (pre.classList.contains('out')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy';
+    btn.textContent = '複製';
+    if (box.querySelector('.label')) btn.style.top = '30px';
+    btn.addEventListener('click', async () => {
+      const text = pre.innerText;
+      try { await navigator.clipboard.writeText(text); }
+      catch {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); ta.remove();
+      }
+      btn.textContent = '已複製'; btn.classList.add('done');
+      setTimeout(() => { btn.textContent = '複製'; btn.classList.remove('done'); }, 1500);
+    });
+    box.appendChild(btn);
+  });
+
+  // 過關勾選（存在瀏覽器）
+  const boxes = [...document.querySelectorAll('.check input[data-key]')];
+  const update = () => {
+    const shown = boxes.filter((b) => b.closest('label').getClientRects().length);
+    const done = shown.filter((b) => b.checked).length;
+    document.getElementById('done').textContent = done;
+    document.getElementById('total').textContent = shown.length;
+    document.getElementById('bar').style.width = (shown.length ? done / shown.length * 100 : 0) + '%';
+  };
+  boxes.forEach((b) => {
+    b.checked = store.get('check-' + b.dataset.key) === '1';
+    b.addEventListener('change', () => { store.set('check-' + b.dataset.key, b.checked ? '1' : '0'); update(); });
+  });
+
+  // Windows / macOS 分頁（全頁同步）
+  const guess = /Win/i.test(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent) ? 'win' : 'mac';
+  const setOS = (os) => {
+    document.querySelectorAll('.os-tabs').forEach((tabs) => {
+      tabs.querySelectorAll('button[data-os]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.os === os)));
+      tabs.querySelectorAll('.pane[data-os]').forEach((p) => { p.hidden = p.dataset.os !== os; });
+    });
+    store.set('os', os);
+  };
+  document.querySelectorAll('.os-tabs button[data-os]').forEach((b) => b.addEventListener('click', () => setOS(b.dataset.os)));
+  setOS(store.get('os') || guess);
+
+  // 工具切換（Claude Code／Codex CLI／GitHub Copilot）
+  const setTool = (tool) => {
+    document.body.dataset.tool = tool;
+    document.querySelectorAll('[data-tool-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.toolBtn === tool)));
+    document.querySelectorAll('[data-cmd]').forEach((el) => { el.textContent = COMMANDS[tool][el.dataset.cmd]; });
+    store.set('tool', tool);
+    update();
+  };
+  document.querySelectorAll('[data-tool-btn]').forEach((b) => b.addEventListener('click', () => setTool(b.dataset.toolBtn)));
+  setTool(TOOLS.includes(store.get('tool')) ? store.get('tool') : 'claude');
+
+  // 目錄跟著捲動標示目前位置
+  const links = [...document.querySelectorAll('.toc a[href^="#"]')];
+  const map = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) {
+        links.forEach((a) => a.classList.remove('active'));
+        map.get(e.target.id)?.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-10% 0px -80% 0px' });
+  document.querySelectorAll('main section[id]').forEach((s) => io.observe(s));
+})();
+</script>
+</body>
+</html>
