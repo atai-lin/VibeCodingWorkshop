@@ -219,6 +219,7 @@ git config --global user.email "you@example.com"</pre></div>
       <li>安裝 <a href="https://code.visualstudio.com/">VS Code</a>，用 GitHub 帳號登入（左下角人像圖示）。</li>
       <li>到 <a href="https://github.com/settings/copilot">github.com/settings/copilot</a> 開通 Copilot。</li>
       <li>按 <kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>I</kbd>（macOS：<kbd>⌃</kbd><kbd>⌘</kbd><kbd>I</kbd>）打開 <b>Chat</b>，確認輸入框下方的模式選單有 <b>Agent</b> 和 <b>Ask</b>。</li>
+      <li>把 <b>Session Target</b>（工作階段目標）選成 <b>Copilot</b>。講義的子代理和 hook 都以它為準，不要選即將停用的 Local。</li>
     </ol>
   </div>
 
@@ -229,7 +230,7 @@ git config --global user.email "you@example.com"</pre></div>
     <label><input type="checkbox" data-key="p-openspec"><span><code>openspec --version</code> 印出版本號</span></label>
     <label data-for="claude"><input type="checkbox" data-key="p-claude"><span>Claude Code 已登入，打招呼有回應</span></label>
     <label data-for="codex"><input type="checkbox" data-key="p-codex"><span>Codex CLI 已登入，打招呼有回應</span></label>
-    <label data-for="copilot"><input type="checkbox" data-key="p-copilot"><span>VS Code 已登入 GitHub，Chat 模式選單看得到 Agent 和 Ask</span></label>
+    <label data-for="copilot"><input type="checkbox" data-key="p-copilot"><span>VS Code 已登入 GitHub，Chat 模式選單看得到 Agent 和 Ask，Session Target 是 Copilot</span></label>
   </div>
 </section>
 
@@ -473,8 +474,13 @@ description: 讀取 OpenSpec change 的 specs，產生測試情境 checklist（t
         <p class="small"><b>你應該會看到</b>專案多了 <code>.mcp.json</code>。之後第一次啟動 Claude Code 時，會問要不要使用這個專案的 MCP 伺服器，選<b>使用</b>。</p>
       </div>
       <div data-for="codex">
-        <div class="os-tabs"><div class="tabbar" role="tablist"><button role="tab" data-os="win">Windows</button><button role="tab" data-os="mac">macOS</button></div><div class="pane" data-os="win"><div class="code"><pre>codex mcp add playwright -- cmd /c npx @playwright/mcp@latest</pre></div></div><div class="pane" data-os="mac"><div class="code"><pre>codex mcp add playwright -- npx @playwright/mcp@latest</pre></div></div></div>
-        <p class="small">這個設定會寫進你電腦的 <code>~/.codex/config.toml</code>（所有專案共用）。執行 <code>codex mcp list</code> 看得到 <code>playwright</code> 就成功了。</p>
+        <p>新增檔案 <code>.codex/config.toml</code>（跟著專案走，不影響其他專案）：</p>
+        <div class="os-tabs"><div class="tabbar" role="tablist"><button role="tab" data-os="win">Windows</button><button role="tab" data-os="mac">macOS</button></div><div class="pane" data-os="win"><div class="code"><p class="label">.codex/config.toml</p><pre>[mcp_servers.playwright]
+command = "cmd"
+args = ["/c", "npx", "@playwright/mcp@latest"]</pre></div></div><div class="pane" data-os="mac"><div class="code"><p class="label">.codex/config.toml</p><pre>[mcp_servers.playwright]
+command = "npx"
+args = ["@playwright/mcp@latest"]</pre></div></div></div>
+        <p class="small">專案裡的 <code>.codex/</code> 設定（MCP、子代理、hook）<b>信任這個資料夾後才會生效</b>。之後第一次在這裡啟動 Codex 時選<b>信任</b>。</p>
       </div>
       <div data-for="copilot">
         <p>新增檔案 <code>.vscode/mcp.json</code>：</p>
@@ -948,7 +954,103 @@ process.stdin.on('end', () =&gt; {
   }
 });</pre></div>
       </div>
-      <p class="small"><span data-for="claude">檔頭的 <code>skills: team-rules</code> 讓子代理一啟動就載入共同規範（子代理不會繼承主對話載入過的技能）。審查者的 <code>tools</code> 沒有 Edit、Write，不能直接改檔；Bash 要執行會改檔的指令時，Claude 會先問你。</span><span data-for="codex">指示裡直接寫出 team-rules 的路徑，確保子代理一定先讀到共同規範。Codex 子代理會<b>繼承主對話的沙箱</b>，沒辦法依路徑限制「只能改測試」「不能改測試」或「唯讀」，只能靠指示；所以紅燈 commit 前你要用 <code>git status</code> 確認只改了 <code>tests/</code>，關卡 5 的審查也一定會用 <code>git diff</code> 檢查測試有沒有被動過。</span><span data-for="copilot">檔頭的 <code>skills: ['team-rules']</code> 讓子代理一啟動就載入共同規範。Copilot 沒辦法依路徑限制「只能改測試」「不能改測試」，只能靠指示；所以紅燈 commit 前你要用 <code>git status</code> 確認只改了 <code>tests/</code>，關卡 5 的審查也一定會用 <code>git diff</code> 檢查測試有沒有被動過。審查者的 <code>tools</code> 沒有 <code>edit</code>，不能直接改檔。</span></p>
+      <div data-for="codex">
+        <p>再加一個 <b>hook</b>：Codex 每次要改檔前，會先執行這支腳本，依子代理限制能改的範圍：<b>test-writing-agent 只能改 <code>tests/</code>，coding-agent 不能改 <code>tests/</code>，code-review-agent 什麼都不能改</b>。新增兩個檔案：</p>
+        <div class="code"><p class="label">.codex/hooks.json</p><pre>{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.codex/hooks/protect-tests.js\"",
+            "commandWindows": "node .codex/hooks/protect-tests.js"
+          }
+        ]
+      }
+    ]
+  }
+}</pre></div>
+        <div class="code"><p class="label">.codex/hooks/protect-tests.js</p><pre>// 依子代理限制可改的範圍：test-writing-agent 只能改 tests/，coding-agent 不能改 tests/，code-review-agent 唯讀
+const fs = require('node:fs');
+const path = require('node:path');
+const block = (reason) =&gt; { console.error(reason); process.exit(2); };
+
+const data = JSON.parse(fs.readFileSync(0, 'utf8') || '{}');
+const who = data.agent_type;
+if (!['test-writing-agent', 'coding-agent', 'code-review-agent'].includes(who)) process.exit(0); // 其他角色不受影響
+if (who === 'code-review-agent') block('code-review-agent 是唯讀：只回報問題，不能修改任何檔案。');
+
+// Codex 用 apply_patch 改檔，一次可能改多個檔案，要從 patch 內容找出每一個路徑
+const patch = String((data.tool_input &amp;&amp; data.tool_input.command) || '');
+const files = [...patch.matchAll(/^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+)$/gm)].map((m) =&gt; m[1].trim());
+if (!files.length) block('看不出要修改哪個檔案，先擋下。');
+
+const root = path.resolve(__dirname, '..', '..');
+const cwd = fs.realpathSync(data.cwd || process.cwd());
+for (const target of files) {
+  const file = path.relative(root, path.resolve(cwd, target));
+  const inTests = file.split(/[\\/]/)[0] === 'tests';
+  if (who === 'coding-agent' &amp;&amp; inTests) {
+    block(`不能修改 ${file}：單元測試由 test-writing-agent 寫好並已 commit。覺得測試有問題，請回報 FAIL 並說明原因。`);
+  }
+  if (who === 'test-writing-agent' &amp;&amp; !inTests) {
+    block(`不能修改 ${file}：test-writing-agent 只能改 tests/ 裡的檔案。`);
+  }
+}</pre></div>
+        <p class="small">新增或修改過的 hook 要<b>先審查並信任才會執行</b>，等一下第一次啟動 Codex 時會做。</p>
+      </div>
+      <div data-for="copilot">
+        <p>再加一個 <b>hook</b>：Copilot 每次要改檔前，會先執行這支腳本，依子代理限制能改的範圍：<b>test-writing-agent 只能改 <code>tests/</code>，coding-agent 不能改 <code>tests/</code></b>。新增兩個檔案：</p>
+        <div class="code"><p class="label">.github/hooks/protect-tests.json</p><pre>{
+  "version": 1,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "type": "command",
+        "command": "node .github/hooks/protect-tests.js",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}</pre></div>
+        <div class="code"><p class="label">.github/hooks/protect-tests.js</p><pre>// 依子代理限制可改的範圍：test-writing-agent 只能改 tests/，coding-agent 不能改 tests/
+const fs = require('node:fs');
+const path = require('node:path');
+const block = (reason) =&gt; {
+  console.log(JSON.stringify({ permissionDecision: 'deny', permissionDecisionReason: reason }));
+  process.exit(0);
+};
+
+const data = JSON.parse(fs.readFileSync(0, 'utf8') || '{}');
+const who = data.agent_type;
+if (who !== 'coding-agent' &amp;&amp; who !== 'test-writing-agent') process.exit(0); // 其他角色不受影響
+
+// 改檔工具有兩種：edit／create 直接給路徑；apply_patch（GPT 系列模型）的路徑寫在 patch 內容裡
+const input = data.tool_input || {};
+const patch = typeof input === 'string' ? input : String(input.patch || input.input || '');
+const files = input.path || input.file_path
+  ? [input.path || input.file_path]
+  : [...patch.matchAll(/^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+)$/gm)].map((m) =&gt; m[1].trim());
+if (!files.length) block('看不出要修改哪個檔案，先擋下。');
+
+const root = path.resolve(__dirname, '..', '..');
+const cwd = fs.realpathSync(data.cwd || process.cwd());
+for (const target of files) {
+  const file = path.relative(root, path.resolve(cwd, target));
+  const inTests = file.split(/[\\/]/)[0] === 'tests';
+  if (who === 'coding-agent' &amp;&amp; inTests) {
+    block(`不能修改 ${file}：單元測試由 test-writing-agent 寫好並已 commit。覺得測試有問題，請回報 FAIL 並說明原因。`);
+  }
+  if (who === 'test-writing-agent' &amp;&amp; !inTests) {
+    block(`不能修改 ${file}：test-writing-agent 只能改 tests/ 裡的檔案。`);
+  }
+}</pre></div>
+        <p class="small">專案的 hook 只在<b>信任過的資料夾</b>執行；VS Code 詢問是否信任作者時選<b>信任</b>。VS Code 的 hook 功能目前是預覽版。</p>
+      </div>
+      <p class="small"><span data-for="claude">檔頭的 <code>skills: team-rules</code> 讓子代理一啟動就載入共同規範（子代理不會繼承主對話載入過的技能）。審查者的 <code>tools</code> 沒有 Edit、Write，不能直接改檔；Bash 要執行會改檔的指令時，Claude 會先問你。</span><span data-for="codex">指示裡直接寫出 team-rules 的路徑，確保子代理一定先讀到共同規範。Codex 子代理會<b>繼承主對話的沙箱</b>，不能在子代理檔裡設唯讀，所以用 hook 依角色擋下改檔。hook 攔的是改檔工具，用 shell 指令寫檔攔不到；所以紅燈 commit 前仍要看 <code>git status</code>，關卡 5 也一定會用 <code>git diff</code> 檢查測試。</span><span data-for="copilot">檔頭的 <code>skills: ['team-rules']</code> 讓子代理一啟動就載入共同規範。審查者的 <code>tools</code> 沒有 <code>edit</code>，不能直接改檔。hook 攔的是改檔工具，用終端機指令寫檔攔不到；所以紅燈 commit 前仍要看 <code>git status</code>，關卡 5 也一定會用 <code>git diff</code> 檢查測試。</span></p>
     </li>
     <li>確認單元測試能跑：
       <div class="code"><pre>npm run verify</pre></div>
@@ -960,7 +1062,13 @@ process.stdin.on('end', () =&gt; {
       <div class="code"><pre>npm run serve</pre></div>
       用瀏覽器打開 <a href="http://localhost:8080">http://localhost:8080</a>。把「目前使用者」切成<b>小華</b>，按 #1（負責人是小明）的「結案」。<b>它竟然結案成功了</b>，這就是今天要修的問題。
     </li>
-    <li>確認 AI 能用 Playwright MCP 操作瀏覽器。回到第一個終端機，<span data-for="claude">啟動 <code>claude --permission-mode default</code></span><span data-for="codex">啟動 <code>codex</code></span><span data-for="copilot">打開 Chat、模式切到 <b>Agent</b></span>，貼上：
+    <li data-for="codex">讓專案設定和 hook 生效。回到第一個終端機啟動 Codex，選<b>信任</b>這個資料夾：
+      <div class="code"><pre>codex</pre></div>
+      輸入 <code>/hooks</code>，看過 <code>protect-tests.js</code> 那一條 <code>PreToolUse</code> hook 後選擇信任。再輸入 <code>/mcp</code>，確認清單裡有 <code>playwright</code>。
+    </li>
+    <li data-for="copilot">確認 hook 有載入：打開 Chat，輸入 <code>/hooks</code>，<b>你應該會看到</b> <code>protect-tests</code>，而且沒有 <b>Won't run</b> 標記。
+    </li>
+    <li>確認 AI 能用 Playwright MCP 操作瀏覽器。回到第一個終端機，<span data-for="claude">啟動 <code>claude --permission-mode default</code></span><span data-for="codex">在剛才的 Codex 裡</span><span data-for="copilot">打開 Chat、模式切到 <b>Agent</b></span>，貼上：
       <div class="code"><pre class="prompt">用 Playwright MCP 打開 http://localhost:8080，告訴我表格列了幾張工單。不要修改任何檔案。</pre></div>
       <b>你應該會看到</b>一個 Chrome 視窗被打開，AI 回答「<b>3 張</b>」。跳出 MCP 工具的使用詢問時選允許。確認後<span data-for="claude codex">輸入 <code>/exit</code> 離開</span><span data-for="copilot">關掉這個對話</span>。
     </li>
@@ -976,7 +1084,7 @@ git commit -m "init: 工單系統起始版本"</pre></div>
     <label><input type="checkbox" data-key="pj-mcp"><span>AI 用 Playwright MCP 打開網頁，回答 3 張工單</span></label>
     <label><input type="checkbox" data-key="pj-openspec"><span><code>openspec/config.yaml</code> 已換成講義的 context 和 rules</span></label>
     <label><input type="checkbox" data-key="pj-cmds"><span>在 AI 工具裡打得出 <code data-cmd="grill">/grill-me</code>、<code data-cmd="propose">/openspec-propose</code>、<code data-cmd="scen">/test-scenarios</code>、<code data-cmd="flow">/dev-workflow</code>（先不要按 Enter）</span></label>
-    <label><input type="checkbox" data-key="pj-agents"><span>四個子代理檔都存好了：<span data-for="claude"><code>.claude/agents/</code>（另有 <code>.claude/settings.json</code> 和 <code>.claude/hooks/protect-tests.js</code>）</span><span data-for="codex"><code>.codex/agents/</code></span><span data-for="copilot"><code>.github/agents/</code></span> 裡有 test-writing-agent、coding-agent、code-review-agent、e2e-testing-agent</span></label>
+    <label><input type="checkbox" data-key="pj-agents"><span>四個子代理檔都存好了：<span data-for="claude"><code>.claude/agents/</code>（另有 <code>.claude/settings.json</code> 和 <code>.claude/hooks/protect-tests.js</code>）</span><span data-for="codex"><code>.codex/agents/</code>（另有 <code>.codex/hooks.json</code> 和 <code>.codex/hooks/protect-tests.js</code>，已在 <code>/hooks</code> 信任）</span><span data-for="copilot"><code>.github/agents/</code>（另有 <code>.github/hooks/protect-tests.json</code> 和 <code>protect-tests.js</code>）</span> 裡有 test-writing-agent、coding-agent、code-review-agent、e2e-testing-agent</span></label>
     <label><input type="checkbox" data-key="pj-rules"><span>team-rules 技能存好了：<span data-for="claude"><code>.claude/skills/team-rules/SKILL.md</code>，三個子代理檔頭都有 <code>skills: team-rules</code></span><span data-for="codex"><code>.agents/skills/team-rules/SKILL.md</code>，三個子代理的指示都寫了先讀它</span><span data-for="copilot"><code>.agents/skills/team-rules/SKILL.md</code>，三個子代理檔頭都有 <code>skills: ['team-rules']</code></span></span></label>
     <label><input type="checkbox" data-key="pj-commit"><span><code>git log --oneline</code> 看得到 <code>init: 工單系統起始版本</code></span></label>
   </div>
@@ -989,7 +1097,9 @@ git commit -m "init: 工單系統起始版本"</pre></div>
       <tr><td><code>npm run serve</code> 顯示「已經在執行」</td><td>代表已經有一個在跑（可能是 AI 在背景啟動的），直接用 <code>http://localhost:8080</code> 就好。</td></tr>
       <tr><td><code>http://localhost:8080</code> 打開的不是工單系統</td><td>8080 被別的程式占用了。把 <code>serve.js</code> 的 <code>8080</code> 改成其他數字，規則檔、<code>config.yaml</code>、技能和子代理檔裡的網址也要一起改。</td></tr>
       <tr><td>網頁打開是空白表格</td><td>檢查 <code>tickets.js</code>、<code>app.js</code> 有沒有存檔、檔名有沒有打錯；按 <kbd>F12</kbd> 看 Console 錯誤。</td></tr>
-      <tr><td>AI 說找不到 Playwright MCP 或沒有瀏覽器工具</td><td><span data-for="claude">執行 <code>claude mcp list</code> 確認有 <code>playwright</code>；重開 Claude Code，被問到要不要使用專案的 MCP 伺服器時選使用。</span><span data-for="codex">執行 <code>codex mcp list</code> 確認有 <code>playwright</code>，再重開 Codex。</span><span data-for="copilot">確認 <code>.vscode/mcp.json</code> 已存檔並按過 <b>Start</b>；Chat 工具清單裡 <code>playwright</code> 要打勾。</span></td></tr>
+      <tr><td>AI 說找不到 Playwright MCP 或沒有瀏覽器工具</td><td><span data-for="claude">執行 <code>claude mcp list</code> 確認有 <code>playwright</code>；重開 Claude Code，被問到要不要使用專案的 MCP 伺服器時選使用。</span><span data-for="codex">確認 <code>.codex/config.toml</code> 已存檔、資料夾已信任，重開 Codex 後用 <code>/mcp</code> 確認有 <code>playwright</code>。</span><span data-for="copilot">確認 <code>.vscode/mcp.json</code> 已存檔並按過 <b>Start</b>；Chat 工具清單裡 <code>playwright</code> 要打勾。</span></td></tr>
+      <tr data-for="codex"><td>Codex 說不能指定自訂子代理，或子代理改檔沒被 hook 擋下</td><td>通常是資料夾沒有信任，專案的 <code>.codex/</code> 整個沒載入。重開 Codex 選信任；再用 <code>/hooks</code> 確認 hook 已信任（改過 <code>hooks.json</code> 就要重新信任）。</td></tr>
+      <tr data-for="copilot"><td>子代理改檔沒被 hook 擋下</td><td>確認 Session Target 是 <b>Copilot</b>、資料夾已信任（<b>Workspaces: Manage Workspace Trust</b>），再用 <code>/hooks</code> 看有沒有 <b>Won't run</b> 標記。改完後開新對話再試。</td></tr>
       <tr><td>MCP 說找不到 Chrome</td><td>安裝 Google Chrome；或在 MCP 指令的 <code>@playwright/mcp@latest</code> 後面加上 <code>--browser msedge</code> 改用 Edge。</td></tr>
       <tr><td>MCP 說 <code>file:</code> 被封鎖</td><td>這是預設的安全限制。請用 <code>http://localhost:8080</code> 開網頁（先 <code>npm run serve</code>），不要用檔案路徑。</td></tr>
       <tr><td>AI 工具裡找不到 OpenSpec 指令</td><td>確認是在專案資料夾執行 <code>openspec init</code>，而且有加 <code>--scope project</code>；執行 <code>openspec update</code> 重新產生，再<b>重開 AI 工具</b><span data-for="copilot">（Copilot：<b>Developer: Reload Window</b>，並確認模式是 <b>Agent</b>）</span>。</td></tr>
@@ -1294,7 +1404,7 @@ git commit -m "gate 3: 確認垂直切片任務"</pre></div>
       <div class="code"><pre class="prompt"><span data-cmd="flow">/dev-workflow</span> close-by-assignee
 規格與測試情境已確認（openspec/changes/close-by-assignee/），請開始。</pre></div>
     </li>
-    <li><span data-for="claude">畫面會出現它呼叫 <b>test-writing-agent</b> 子代理，改檔、跑指令前會先問你。</span><span data-for="codex">畫面會出現它建立 <b>test-writing-agent</b> 子代理，有跳出詢問時看清楚再允許；<b>如果它要改 <code>tests/</code> 以外的檔案，拒絕</b>。</span><span data-for="copilot">畫面會出現它把工作交給 <b>test-writing-agent</b>。跳出 Continue／Allow 時看一眼再按；<b>如果它要改 <code>tests/</code> 以外的檔案，拒絕</b>。完成後按 <b>Keep</b>。</span></li>
+    <li><span data-for="claude">畫面會出現它呼叫 <b>test-writing-agent</b> 子代理，改檔、跑指令前會先問你。</span><span data-for="codex">畫面會出現它建立 <b>test-writing-agent</b> 子代理，有跳出詢問時看清楚再允許；它要改 <code>tests/</code> 以外的檔案時，會被 hook 擋下。</span><span data-for="copilot">畫面會出現它把工作交給 <b>test-writing-agent</b>。跳出 Continue／Allow 時看一眼再按；它要改 <code>tests/</code> 以外的檔案時，會被 hook 擋下。完成後按 <b>Keep</b>。</span></li>
     <li><b>你應該會看到</b> test-writing-agent 依 U-1、U-2 把測試寫進 <code>tests/unit/tickets.test.js</code> 並回報，協調者再跑一次 <code>npm run verify</code> 確認紅燈後停下來：
       <div class="code"><pre class="out">status: PASS
 scope: U-1、U-2
@@ -1321,7 +1431,7 @@ git commit -m "gate 4: 紅燈測試（U-1、U-2）"</pre></div>
     <li>在同一個對話回覆：
       <div class="code"><pre class="prompt">繼續</pre></div>
     </li>
-    <li><span data-for="claude">畫面會出現它呼叫 <b>coding-agent</b> 子代理，改檔、跑指令前會先問你。如果看到「<b>不能修改 tests/…</b>」，代表 coding-agent 想改測試、被 hook 擋下了，這正是我們要的。</span><span data-for="codex">畫面會出現它建立 <b>coding-agent</b> 子代理。有跳出詢問時看清楚再允許；<b>如果它要改 <code>tests/</code> 底下的檔案，拒絕</b>。</span><span data-for="copilot">畫面會出現它把工作交給 <b>coding-agent</b>。跳出 Continue／Allow 時看一眼再按；<b>如果它要改 <code>tests/</code> 底下的檔案，拒絕</b>。完成後按 <b>Keep</b>。</span></li>
+    <li><span data-for="claude">畫面會出現它呼叫 <b>coding-agent</b> 子代理，改檔、跑指令前會先問你。如果看到「<b>不能修改 tests/…</b>」，代表 coding-agent 想改測試、被 hook 擋下了，這正是我們要的。</span><span data-for="codex">畫面會出現它建立 <b>coding-agent</b> 子代理。有跳出詢問時看清楚再允許。如果看到「<b>不能修改 tests/…</b>」，代表 coding-agent 想改測試、被 hook 擋下了，這正是我們要的。</span><span data-for="copilot">畫面會出現它把工作交給 <b>coding-agent</b>。跳出 Continue／Allow 時看一眼再按。如果看到「<b>不能修改 tests/…</b>」，代表 coding-agent 想改測試、被 hook 擋下了，這正是我們要的。完成後按 <b>Keep</b>。</span></li>
     <li><b>你應該會看到</b> coding-agent 的回報，然後協調者停下來：
       <div class="code"><pre class="out">status: PASS
 scope: 任務 1.1；U-1、U-2
@@ -1379,7 +1489,7 @@ next: 執行工具閘門，再派工 code-review-agent</pre></div>
       <li>審查者<b>只能讀、不能改</b>：只回報問題，修正由協調者交回 coding-agent。這樣「誰改了什麼」才分得清楚。</li>
       <li>送審前，協調者會先自己跑 <code>npm run verify</code>，這就是<b>工具閘門</b>。閘門擋得住「測試沒過」，擋不住「<b>測試過了但沒驗到需求</b>」或「<b>測試被偷改</b>」，這兩件事就是審查的重點。</li>
       <li>審查的標準有三份：<b>規格</b>（需求做對了沒）、<b>checklist</b>（測試驗到了沒）、<b>team-rules</b>（寫法合不合團隊規範）。FAIL 的每一項都要寫<b>檔案:行號＋規則編號</b>，coding-agent 才知道改哪裡，你也能一眼判斷退回得合不合理。</li>
-      <li><span data-for="claude">唯讀怎麼保證：code-review-agent 的 <code>tools</code> 沒有 Edit、Write；Bash 要改檔時 Claude 會先問你。</span><span data-for="codex">唯讀怎麼保證：Codex 子代理會繼承主對話的沙箱，所以這裡的唯讀<b>只靠指示</b>。指示不是安全邊界，加分題 C 會示範用 <code>--sandbox read-only</code> 硬性限制。</span><span data-for="copilot">唯讀怎麼保證：code-review-agent 的 <code>tools</code> 沒有 <code>edit</code>；但 <code>execute</code> 還能跑指令，審查期間跳出會改檔的指令時不要允許。</span></li>
+      <li><span data-for="claude">唯讀怎麼保證：code-review-agent 的 <code>tools</code> 沒有 Edit、Write；Bash 要改檔時 Claude 會先問你。</span><span data-for="codex">唯讀怎麼保證：Codex 子代理會繼承主對話的沙箱，不能單獨設成唯讀；這裡用 hook 擋下 code-review-agent 的改檔工具。shell 指令仍可能寫檔，加分題 C 會示範用 <code>--sandbox read-only</code> 完全限制。</span><span data-for="copilot">唯讀怎麼保證：code-review-agent 的 <code>tools</code> 沒有 <code>edit</code>；但 <code>execute</code> 還能跑指令，審查期間跳出會改檔的指令時不要允許。</span></li>
     </ul>
   </div>
 
@@ -1552,9 +1662,10 @@ git commit -m "gate 6: E2E 通過，人工驗收完成"</pre></div>
       <tr><td>子代理檔</td><td><code>.claude/agents/*.md</code></td><td><code>.codex/agents/*.toml</code></td><td><code>.github/agents/*.agent.md</code></td></tr>
       <tr><td>子代理模型（測試／實作／審查／E2E）</td><td><code>opus</code>／<code>sonnet</code>／<code>opus</code>／<code>haiku</code></td><td><code>gpt-6.3-astra</code>／<code>gpt-6.2-sol</code>／<code>gpt-6.3-astra</code>／<code>gpt-6.1-terra</code></td><td>Claude Opus 5.5／Claude Sonnet 5.6／<b>GPT-6.3 Astra</b>／Claude Haiku 5.5</td></tr>
       <tr><td>子代理怎麼拿到 team-rules</td><td>檔頭 <code>skills: team-rules</code> 預先載入</td><td>指示寫明先讀 <code>.agents/skills/team-rules/SKILL.md</code></td><td>檔頭 <code>skills: ['team-rules']</code> 預先載入</td></tr>
-      <tr><td>寫測試只改 <code>tests/</code>、寫程式不改 <code>tests/</code></td><td><code>.claude/settings.json</code> hook 在改檔前擋下＋人看 <code>git status</code>＋審查 <code>git diff</code></td><td>指示＋人看 <code>git status</code>＋審查 <code>git diff</code></td><td>指示＋人看 <code>git status</code>＋審查 <code>git diff</code></td></tr>
-      <tr><td>審查者唯讀靠什麼</td><td><code>tools</code> 不含 Edit／Write</td><td>只靠指示；硬限制要另開 <code>codex --sandbox read-only</code></td><td><code>tools</code> 不含 <code>edit</code></td></tr>
-      <tr><td>Playwright MCP 設定</td><td><code>.mcp.json</code>（<code>claude mcp add --scope project</code>）</td><td><code>~/.codex/config.toml</code>（<code>codex mcp add</code>）</td><td><code>.vscode/mcp.json</code></td></tr>
+      <tr><td>寫測試只改 <code>tests/</code>、寫程式不改 <code>tests/</code></td><td><code>.claude/settings.json</code> hook 在改檔前擋下＋人看 <code>git status</code>＋審查 <code>git diff</code></td><td><code>.codex/hooks.json</code> hook 在改檔前擋下＋人看 <code>git status</code>＋審查 <code>git diff</code></td><td><code>.github/hooks/*.json</code> hook 在改檔前擋下＋人看 <code>git status</code>＋審查 <code>git diff</code></td></tr>
+      <tr><td>審查者唯讀靠什麼</td><td><code>tools</code> 不含 Edit／Write</td><td>hook 擋下改檔工具；完全唯讀要另開 <code>codex --sandbox read-only</code></td><td><code>tools</code> 不含 <code>edit</code></td></tr>
+      <tr><td>Playwright MCP 設定</td><td><code>.mcp.json</code>（<code>claude mcp add --scope project</code>）</td><td><code>.codex/config.toml</code></td><td><code>.vscode/mcp.json</code></td></tr>
+      <tr><td>全自動版的放行與禁止（彩蛋二）</td><td><code>.claude/settings.json</code> 的 <code>permissions</code></td><td><code>.codex/rules/*.rules</code>＋MCP 核准設定</td><td>使用者設定的 <code>autoApprove</code>＋<code>block-publish</code> hook</td></tr>
       <tr><td>啟動／開新對話</td><td><code>claude --permission-mode default</code>／<code>/clear</code></td><td><code>codex</code>／<code>/new</code></td><td>Agent 模式／Chat 面板的 ＋</td></tr>
       <tr><td>工具閘門</td><td colspan="3"><code>npm run verify</code>（三個工具相同，由協調者執行，你也要自己跑一次）</td></tr>
     </tbody>
@@ -1566,8 +1677,8 @@ git commit -m "gate 6: E2E 通過，人工驗收完成"</pre></div>
     <thead><tr><th>今天的做法</th><th>可以變成</th></tr></thead>
     <tbody>
       <tr><td>協調者每一步停下，等你說「繼續」</td><td>保留「紅燈 commit」這一站給人確認，其他站拿掉停頓，一路自動跑到「待人工驗收」</td></tr>
-      <tr><td>協調者自己跑 <code>npm run verify</code></td><td>Hook：coding-agent 結束時自動跑驗證，沒過就不准收工（Claude <code>Stop</code> hook、Copilot <code>agentStop</code> hook）；或交給 CI</td></tr>
-      <tr><td>Codex／Copilot 靠指示不改測試</td><td>CI 檢查：PR 裡同時改了 <code>tests/</code> 和產品程式就要求人工審核</td></tr>
+      <tr><td>協調者自己跑 <code>npm run verify</code></td><td>Hook：coding-agent 結束時自動跑驗證，沒過就不准收工（Claude、Codex 用 <code>SubagentStop</code> hook，Copilot 用 <code>subagentStop</code> hook）；或交給 CI</td></tr>
+      <tr><td>hook 只攔改檔工具，shell 寫檔攔不到</td><td>CI 檢查：PR 裡同時改了 <code>tests/</code> 和產品程式就要求人工審核</td></tr>
       <tr><td>team-rules 全靠審查者逐條看</td><td>能機械檢查的規則（例如 SEC-01 禁用 innerHTML、CODE-05 不留 console.log）改成 lint 或 CI 檢查，審查只看責任放置、測試有效性這類要判斷的項目</td></tr>
       <tr><td>同一個工具審查</td><td>進階：<b>跨工具交叉審查</b>（例如 Claude Code 實作、Codex 審查）</td></tr>
       <tr><td>規格留在 <code>openspec/changes/</code></td><td>驗收後用 <code data-cmd="archive">/openspec-archive-change</code> 把規格併入 <code>openspec/specs/</code>，成為下一個需求的基準</td></tr>
@@ -1796,12 +1907,50 @@ change 路徑是 openspec/changes/&lt;change 名稱&gt;/，測試情境在其中
     <p class="small"><code>permissions</code> 只在<b>信任過的資料夾</b>生效：第一次在這個專案啟動 Claude Code 時，記得在信任對話框選「信任」，不然這些放行規則會被忽略，一樣每一步都會問你。</p>
   </div>
   <div data-for="codex">
-    <p>用「可以寫入專案、不再詢問」的設定啟動：</p>
+    <p>新增 <code>.codex/rules/workflow.rules</code>（原本的 hook 不用動）：只放行流程需要的指令，並且<b>禁止 commit 和 push</b>。</p>
+    <div class="code"><p class="label">.codex/rules/workflow.rules</p><pre># 流程會用到、但會被沙箱擋住的指令：放行
+prefix_rule(pattern = ["git", "add", "tests/"], decision = "allow")
+prefix_rule(pattern = ["npm", "run", "serve"], decision = "allow")
+prefix_rule(pattern = ["curl"], decision = "allow")
+
+# 進版本一定要經過人工驗收：禁止 AI commit、push
+prefix_rule(
+    pattern = ["git", ["commit", "push"]],
+    decision = "forbidden",
+    justification = "請停在「待人工驗收」，由使用者自己 commit、push。",
+)</pre></div>
+    <p>在 <code>.codex/config.toml</code> 的 <code>[mcp_servers.playwright]</code> 段落最後加一行，讓 Playwright 工具不再詢問：</p>
+    <div class="code"><p class="label">.codex/config.toml（加在 playwright 段落）</p><pre>default_tools_approval_mode = "approve"</pre></div>
+    <p>重開 Codex，用「可以寫入專案、不再詢問」的設定啟動：</p>
     <div class="code"><pre>codex --sandbox workspace-write --ask-for-approval never</pre></div>
-    <p class="small">沙箱仍只允許寫入這個專案資料夾。如果背景啟動 <code>npm run serve</code> 被沙箱擋住，就先自己開一個終端機執行 <code>npm run serve</code>，再開始跑。</p>
+    <p class="small">沙箱只允許寫入這個專案資料夾，而且<b>保護 <code>.git</code>、不能連 localhost</b>；少了上面的 rules，<code>git add tests/</code> 會失敗，流程一開始就卡住。放行的指令會在<b>沙箱外</b>執行，所以只列必要的。rules 比對的是指令開頭，<code>git -C . commit</code> 這種寫法比對不到，它是護欄，不是完整的安全邊界。</p>
   </div>
   <div data-for="copilot">
-    <p>兩種方式擇一：</p>
+    <p>先加一個 hook，<b>禁止 commit 和 push</b>（原本的 <code>protect-tests</code> 不用動）。權限設定裡的 <code>false</code> 只是「要先問你」，選 Allow all 時就不會問；hook 才擋得住。新增兩個檔案：</p>
+    <div class="code"><p class="label">.github/hooks/block-publish.json</p><pre>{
+  "version": 1,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "type": "command",
+        "command": "node .github/hooks/block-publish.js",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}</pre></div>
+    <div class="code"><p class="label">.github/hooks/block-publish.js</p><pre>// 禁止 AI 執行 git commit、git push：進版本一定要經過人工驗收
+const fs = require('node:fs');
+const data = JSON.parse(fs.readFileSync(0, 'utf8') || '{}');
+const command = String((data.tool_input &amp;&amp; data.tool_input.command) || '');
+if (/\bgit\b[^;&amp;|\n]*\s(commit|push)\b/.test(command)) {
+  console.log(JSON.stringify({
+    permissionDecision: 'deny',
+    permissionDecisionReason: '不能 commit 或 push：請停在「待人工驗收」，由使用者自己執行。',
+  }));
+}</pre></div>
+    <p>再放行流程需要的動作，兩種方式擇一：</p>
     <ul>
       <li><b>整段允許</b>：Chat 輸入框的權限選單選 <b>Allow all</b>（跑完記得切回來）。</li>
       <li><b>只放行流程需要的指令</b>：在<b>使用者設定</b>（<kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd> → Preferences: Open User Settings (JSON)）加入下面這段；Playwright 工具第一次詢問時選 <b>Always Allow</b>。</li>
@@ -1813,10 +1962,12 @@ change 路徑是 openspec/changes/&lt;change 名稱&gt;/，測試情境在其中
     "git status": true,
     "git diff": true,
     "/^git add tests\\/$/": true,
+    "/^curl .*localhost:8080/": true,
     "git commit": false,
     "git push": false
   }
 }</pre></div>
+    <p class="small">hook 比對的是指令文字，是護欄，不是完整的安全邊界。驗收後你在自己的終端機 commit，不受這個 hook 影響。</p>
   </div>
   <div class="box warn">
     <p class="title">自動允許＝把鑰匙交出去</p>
